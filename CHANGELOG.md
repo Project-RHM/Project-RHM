@@ -231,6 +231,17 @@ is announced one version before the removal.
   budget of 2, uses the existing builtins only, and has a test that
   recomputes its answers from the printed question. All six declare
   mistakes, twenty-six in all. The library now has 88 files.
+- **Three more question types (a thirteenth batch).**
+  `polynomial_roots.rhm` (the remainder and the quotient on division by
+  `x - a`, sums and products of roots by Vieta's formulas, a polynomial
+  from its roots), `solid_geometry.rhm` (volumes and surfaces of boxes,
+  cylinders, cones, spheres, pyramids and frustums, similar solids, solids
+  put together or recast) and `sequence_limits.rhm` (the limit of a
+  sequence given by a recurrence, of the ratio of its terms, and of a
+  quotient of powers). Each has fixed forms at prices 1 to 3 and a
+  default budget of 2, uses the existing builtins only, and has a test
+  that recomputes its answers from the printed question. All three
+  declare mistakes, seventeen in all. The library now has 91 files.
 - **Changed.** `--count` with a negative number is an error of the command
   line (status 2); it was `rhema: error: List.init`. The "not run through
   WeBWorK" line of the summary is said only where PG was written. In the

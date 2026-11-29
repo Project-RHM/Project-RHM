@@ -64,6 +64,8 @@ TITLES = {
     "indeterminate_limits": "Limits of indeterminate forms", "financial_maths": "Financial mathematics",
     "diophantine": "Diophantine equations", "related_rates": "Related rates",
     "matrix_powers": "Powers of matrices", "triangles": "Triangles",
+    "polynomial_roots": "Polynomial division and roots", "solid_geometry": "Solids",
+    "sequence_limits": "Limits of sequences",
 }
 
 

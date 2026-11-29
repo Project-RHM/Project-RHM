@@ -1,0 +1,205 @@
+# ==========================================================================
+#  Polynomials: division and roots
+#
+#  The remainder of a polynomial on division by x - a, the quotient of
+#  such a division, the sums and products of the roots that the
+#  coefficients give (Vieta's formulas), a root from the others, the
+#  coefficient that makes x - a a factor, and the polynomial with given
+#  roots. It goes on from polynomial_expand.rhm and factoring.rhm.
+#
+#  A polynomial is a cubic or a quadratic with whole coefficients, shown
+#  multiplied out. A quotient is chosen first and the polynomial is the
+#  divisor times it plus a remainder; a polynomial whose root is asked
+#  for is the product of its factors. The sums and products of roots are
+#  asked of polynomials whose roots are not found: they are read off the
+#  coefficients.
+#
+#  Four mistakes are looked for: putting -a into the polynomial for the
+#  division by x - a, giving the coefficient its own sign where Vieta's
+#  formulas change it, taking the square of the sum of the roots for the
+#  sum of their squares, and writing the factor x + r for the root r.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the remainder on division by x - a, the sum or the product of the
+#       roots of a quadratic
+#    2  the quotient of a cubic by x - a, the sum, the sum of the products
+#       in pairs or the product of the roots of a cubic, the third root of
+#       a cubic from the other two
+#    3  the sum of the squares or of the reciprocals of the roots of a
+#       cubic, the coefficient that makes x - a a factor, the cubic with
+#       three given roots and a given leading coefficient
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake sign_of_root "puts -a into the polynomial for the division by x - a, or divides by x + a"
+mistake coefficient_sign_kept "gives the coefficient its own sign, where the sum of the roots, and the product of an odd number of them, has the opposite sign"
+mistake square_of_sum "takes the square of the sum of the roots for the sum of their squares"
+mistake factor_sign "writes the factor x + r for the root r, where x - r belongs"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A cubic c3 x^3 + c2 x^2 + c1 x + c0 with c3 positive: its four
+# coefficients and its LaTeX.
+synth lead on P
+synth square on P
+synth linear on P
+synth constant on P
+synth latex on P
+
+start Q
+
+P -> integer_between(1, 3) integer_between(-6, 6) integer_between(-6, 6) nonzero_integer_between(-9, 9) {
+  lead = $1.value
+  square = $2.value
+  linear = $3.value
+  constant = $4.value
+  latex = cond($1.value = 1, "", str($1.value)) ++ "x^{3}"
+          ++ cond($2.value = 0, "", cond($2.value > 0, " + ", " - ") ++ cond(abs($2.value) = 1, "", str(abs($2.value))) ++ "x^{2}")
+          ++ cond($3.value = 0, "", cond($3.value > 0, " + ", " - ") ++ cond(abs($3.value) = 1, "", str(abs($3.value))) ++ "x")
+          ++ cond($4.value > 0, " + ", " - ") ++ str(abs($4.value))
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# The remainder on division by x - a is the value at a. The value at -a is
+# another number.
+Q -> "remainder" P nonzero_integer_between(-3, 3) when cost = 1 {
+  cost = -1
+  kind = "remainder"
+  let a = $3.value
+  let at_a = $2.lead * a ^ 3 + $2.square * a ^ 2 + $2.linear * a + $2.constant
+  let at_minus = -$2.lead * a ^ 3 + $2.square * a ^ 2 - $2.linear * a + $2.constant
+  require at_a != at_minus
+  text = "Find the remainder when [`" ++ $2.latex ++ "`] is divided by [`x " ++ cond(a > 0, "- ", "+ ") ++ str(abs(a)) ++ "`]."
+  answer_value = at_a
+  mistake sign_of_root answer_value = at_minus
+}
+
+# a x^2 + b x + c has roots with sum -b / a and product c / a, whether or
+# not they are whole or real. The last child says which is asked.
+Q -> "quadratic_roots" integer_between(1, 6) nonzero_integer_between(-9, 9) nonzero_integer_between(-9, 9) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = cond($5.value = 0, "quadratic_sum", "quadratic_product")
+  text = "Find the " ++ cond($5.value = 0, "sum", "product") ++ " of the two roots of [`" ++ cond($2.value = 1, "", str($2.value)) ++ "x^{2}"
+         ++ cond($3.value > 0, " + ", " - ") ++ cond(abs($3.value) = 1, "", str(abs($3.value))) ++ "x" ++ cond($4.value > 0, " + ", " - ")
+         ++ str(abs($4.value)) ++ " = 0`], counted in the complex numbers."
+  answer_value = cond($5.value = 0, -$3.value / $2.value, $4.value / $2.value)
+  mistake coefficient_sign_kept answer_value = cond($5.value = 0, $3.value / $2.value, answer_value)
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# The quotient q2 x^2 + q1 x + q0 and the remainder r are chosen, and the
+# cubic is (x - a) times the quotient plus r. Dividing by x + a instead
+# gives the quotient with q1 - 2 a q2 and q0 - 2 a q1 + 2 a^2 q2.
+Q -> "quotient" integer_between(1, 3) integer_between(-5, 5) nonzero_integer_between(-6, 6) integer_between(-9, 9) nonzero_integer_between(-3, 3) when cost = 2 weight 2 {
+  cost = -2
+  kind = "quotient"
+  let a = $6.value
+  let in_square = $3.value - a * $2.value
+  let in_x = $4.value - a * $3.value
+  let alone = $5.value - a * $4.value
+  let wrong_x = in_square - a * $2.value
+  let wrong_1 = in_x - a * wrong_x
+  text = "Find the quotient when [`" ++ cond($2.value = 1, "", str($2.value)) ++ "x^{3}"
+         ++ cond(in_square = 0, "", cond(in_square > 0, " + ", " - ") ++ cond(abs(in_square) = 1, "", str(abs(in_square))) ++ "x^{2}")
+         ++ cond(in_x = 0, "", cond(in_x > 0, " + ", " - ") ++ cond(abs(in_x) = 1, "", str(abs(in_x))) ++ "x")
+         ++ cond(alone = 0, "", cond(alone > 0, " + ", " - ") ++ str(abs(alone)))
+         ++ "`] is divided by [`x " ++ cond(a > 0, "- ", "+ ") ++ str(abs(a)) ++ "`]. Give the quotient alone, without the remainder."
+  answer_value = polynomial_quadratic($2.value, $3.value, $4.value, "x")
+  mistake sign_of_root answer_value = polynomial_quadratic($2.value, wrong_x, wrong_1, "x")
+}
+
+# c3 x^3 + c2 x^2 + c1 x + c0 has roots with sum -c2 / c3, sum of the
+# products in pairs c1 / c3 and product -c0 / c3. The last child says
+# which is asked; a coefficient that would make the answer 0 is not used.
+Q -> "cubic_roots" P integer_between(0, 2) when cost = 2 weight 3 {
+  cost = -2
+  kind = cond($3.value = 0, "cubic_sum", cond($3.value = 1, "cubic_pairs", "cubic_product"))
+  require $3.value != 0 or $2.square != 0
+  require $3.value != 1 or $2.linear != 0
+  text = "The equation [`" ++ $2.latex ++ " = 0`] has three roots, counted in the complex numbers. Find "
+         ++ cond($3.value = 0, "their sum.", cond($3.value = 1, "the sum of their products two at a time.", "their product."))
+  answer_value = cond($3.value = 0, -$2.square / $2.lead, cond($3.value = 1, $2.linear / $2.lead, -$2.constant / $2.lead))
+  mistake coefficient_sign_kept answer_value = cond($3.value = 0, $2.square / $2.lead, cond($3.value = 1, answer_value, $2.constant / $2.lead))
+}
+
+# k (x - r1)(x - r2)(x - r3) with three different whole roots, multiplied
+# out. Two roots are given and the third is asked.
+Q -> "third_root" integer_between(1, 3) integer_between(-5, 5) integer_between(-5, 5) integer_between(-5, 5) when cost = 2 weight 3 {
+  cost = -2
+  kind = "third_root"
+  require $3.value < $4.value and $4.value != $5.value and $3.value != $5.value
+  let k = $2.value
+  let in_square = -k * ($3.value + $4.value + $5.value)
+  let in_x = k * ($3.value * $4.value + $3.value * $5.value + $4.value * $5.value)
+  let alone = -k * $3.value * $4.value * $5.value
+  text = "The equation [`" ++ cond(k = 1, "", str(k)) ++ "x^{3}"
+         ++ cond(in_square = 0, "", cond(in_square > 0, " + ", " - ") ++ cond(abs(in_square) = 1, "", str(abs(in_square))) ++ "x^{2}")
+         ++ cond(in_x = 0, "", cond(in_x > 0, " + ", " - ") ++ cond(abs(in_x) = 1, "", str(abs(in_x))) ++ "x")
+         ++ cond(alone = 0, "", cond(alone > 0, " + ", " - ") ++ str(abs(alone)))
+         ++ " = 0`] has the roots [`" ++ str($3.value) ++ "`] and [`" ++ str($4.value) ++ "`]. Find its third root."
+  answer_value = $5.value
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# With s the sum of the roots, p the sum of their products in pairs and m
+# their product: the squares add up to s^2 - 2p, and the reciprocals to
+# p / m. The last child says which is asked.
+Q -> "symmetric" P integer_between(0, 1) when cost = 3 weight 2 {
+  cost = -3
+  kind = cond($3.value = 0, "sum_of_squares", "sum_of_reciprocals")
+  let s = -$2.square / $2.lead
+  let p = $2.linear / $2.lead
+  let m = -$2.constant / $2.lead
+  require $2.linear != 0
+  require $3.value != 0 or $2.square != 0
+  text = "The equation [`" ++ $2.latex ++ " = 0`] has three roots, counted in the complex numbers. Find the sum of their "
+         ++ cond($3.value = 0, "squares.", "reciprocals.")
+  answer_value = cond($3.value = 0, s ^ 2 - 2 * p, p / m)
+  mistake square_of_sum answer_value = cond($3.value = 0, s ^ 2, answer_value)
+}
+
+# (x - a)(x^2 + u x + v) multiplied out, with the coefficient of x hidden
+# behind k: it is v - a u. Whoever puts -a in finds another k, unless the
+# terms of even degree vanish at a, which is not asked.
+Q -> "factor_coefficient" nonzero_integer_between(-3, 3) integer_between(-5, 5) nonzero_integer_between(-6, 6) when cost = 3 {
+  cost = -3
+  kind = "factor_coefficient"
+  let a = $2.value
+  let in_square = $3.value - a
+  let alone = -a * $4.value
+  require in_square * a ^ 2 + alone != 0
+  text = "For which value of [`k`] is [`x " ++ cond(a > 0, "- ", "+ ") ++ str(abs(a)) ++ "`] a factor of [`x^{3}"
+         ++ cond(in_square = 0, "", cond(in_square > 0, " + ", " - ") ++ cond(abs(in_square) = 1, "", str(abs(in_square))) ++ "x^{2}")
+         ++ " + kx" ++ cond(alone > 0, " + ", " - ") ++ str(abs(alone)) ++ "`]?"
+  answer_value = $4.value - a * $3.value
+  mistake sign_of_root answer_value = (-(a ^ 3) + in_square * a ^ 2 + alone) / a
+}
+
+# k (x - r1)(x - r2)(x - r3), multiplied out. The roots are different and
+# not all of one sign with their opposites, so that the factors x + r give
+# another polynomial.
+Q -> "from_roots" integer_between(1, 3) integer_between(-4, 4) integer_between(-4, 4) integer_between(-4, 4) when cost = 3 weight 10 {
+  cost = -3
+  kind = "from_roots"
+  require $3.value < $4.value and $4.value < $5.value
+  let sound = polynomial_scale($2.value, polynomial_multiply(polynomial_multiply(polynomial_linear(1, -$3.value, "x"), polynomial_linear(1, -$4.value, "x")),
+                                                             polynomial_linear(1, -$5.value, "x")))
+  let wrong = polynomial_scale($2.value, polynomial_multiply(polynomial_multiply(polynomial_linear(1, $3.value, "x"), polynomial_linear(1, $4.value, "x")),
+                                                             polynomial_linear(1, $5.value, "x")))
+  require sound != wrong
+  text = "Find the polynomial of degree [`3`] with leading coefficient [`" ++ str($2.value) ++ "`] and the roots [`" ++ str($3.value) ++ "`], [`"
+         ++ str($4.value) ++ "`] and [`" ++ str($5.value) ++ "`]. Give it multiplied out."
+  answer_value = sound
+  mistake factor_sign answer_value = wrong
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

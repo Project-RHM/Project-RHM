@@ -20,7 +20,7 @@ make `x + 2x \cdot \sin x` cost at least 4.
 
 ## Mistakes
 
-Thirty-nine grammars say what common mistakes lead to (chapter 9 of the tutorial).
+Forty-two grammars say what common mistakes lead to (chapter 9 of the tutorial).
 `rhema run` lists them under each answer, and none of these grammars asks a
 question in which a mistake changes the working and still gives the right
 answer.
@@ -148,6 +148,23 @@ answer.
 | | `pythagoras_used` | uses Pythagoras' theorem in a triangle with no right angle |
 | | `sines_inverted` | turns the ratio of the two sines over |
 | | `perimeter_for_semiperimeter` | uses the whole perimeter where half the perimeter belongs |
+| `polynomial_roots.rhm` | `sign_of_root` | puts `-a` into the polynomial for the division by `x - a`, or divides by `x + a` |
+| | `coefficient_sign_kept` | gives the coefficient its own sign, where the sum of the roots has the opposite sign |
+| | `square_of_sum` | takes the square of the sum of the roots for the sum of their squares |
+| | `factor_sign` | writes the factor `x + r` for the root `r` |
+| `solid_geometry.rhm` | `faces_once` | counts each of the three kinds of face of a box once |
+| | `diameter_for_radius` | uses the diameter where the radius belongs |
+| | `third_forgotten` | leaves out the `1/3` in the volume of a cone or a pyramid |
+| | `height_for_slant` | uses the height where the slant height belongs |
+| | `scale_not_raised` | multiplies by the ratio of the lengths itself, where its square or cube belongs |
+| | `mean_radius` | takes a frustum for a cylinder whose radius is the mean of the two radii |
+| | `whole_sphere` | adds the volume of a whole sphere, where half a sphere is there |
+| `sequence_limits.rhm` | `one_plus_ratio` | solves `L = r L + b` as `b / (1 + r)` |
+| | `smaller_base` | takes the powers of the smaller base to decide a quotient of powers |
+| | `inner_term_dropped` | leaves the term before out of a square root |
+| | `negative_root` | gives the other root of the equation for the limit |
+| | `plain_average` | takes the mean of the first two terms for the limit of a weighted mean |
+| | `coefficient_taken` | takes a coefficient of the recurrence for the limit of the ratio of its terms |
 
 The mistakes of `calculus.rhm` concern its derivative questions; an
 integral question lists none. `power_term_by_term` is declared in

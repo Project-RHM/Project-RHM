@@ -31,6 +31,7 @@ this document is in `DIFFICULTY_BUDGET.zh.md`.
 | `fourier_series.rhm`, `integral_applications.rhm`, `parametric_polar.rhm`, `hypothesis_testing.rhm`, `group_theory.rhm`, `conic_sections.rhm` | fixed forms at prices 1 to 3 | 2 | QUESTION_TYPES.md |
 | `normal_distribution.rhm`, `graph_coloring.rhm`, `vector_spaces.rhm`, `integral_coordinates.rhm`, `integration_techniques.rhm`, `nonhomogeneous_ode.rhm` | fixed forms at prices 1 to 3 | 2 | QUESTION_TYPES.md |
 | `indeterminate_limits.rhm`, `financial_maths.rhm`, `diophantine.rhm`, `related_rates.rhm`, `matrix_powers.rhm`, `triangles.rhm` | fixed forms at prices 1 to 3 | 2 | QUESTION_TYPES.md |
+| `polynomial_roots.rhm`, `solid_geometry.rhm`, `sequence_limits.rhm` | fixed forms at prices 1 to 3 | 2 | QUESTION_TYPES.md |
 | `partial_fractions.rhm`, `taylor.rhm`, `inequality.rhm`, `partial_derivatives.rhm`, `row_reduction.rhm`, `base_conversion.rhm`, `definite_integral.rhm` | fixed forms at prices 1 to 3, questions built from priced parts at 4 to 8 | 2 | 12 |
 
 > **Sets in the language.** Since the `set` declaration

@@ -151,6 +151,7 @@
         'Limits of indeterminate forms':'未定式的极限', 'Financial mathematics':'金融数学',
         'Diophantine equations':'不定方程', 'Related rates':'相关变化率',
         'Powers of matrices':'矩阵的幂', 'Triangles':'三角形',
+        'Polynomial division and roots':'多项式的除法与根', 'Solids':'立体图形', 'Limits of sequences':'数列的极限',
         'Arithmetic and algebra':'算术与代数', 'Logic and sets':'逻辑与集合',
         'Calculus and sequences':'微积分与数列', 'Vectors and linear algebra':'向量与线性代数',
         'Other topics':'其他题型', 'No matching question types':'没有匹配的题型',
