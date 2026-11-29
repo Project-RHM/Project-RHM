@@ -173,15 +173,15 @@ has the details.
 
 ## The question library
 
-The package installs 88 grammar files, the ones in `generator/stdlib/`.
+The package installs 91 grammar files, the ones in `generator/stdlib/`.
 [`QUESTION_TYPES.md`](QUESTION_TYPES.md) gives each grammar's questions,
 prices and WeBWorK context.
 
 | Area | Grammars |
 | --- | --- |
 | Arithmetic | `arithmetic` |
-| Algebra | `polynomial_expand`, `factoring`, `polynomial_forms`, `linear_equation`, `inequality`, `exponential_log`, `partial_fractions`, `binomial_theorem`, `linear_programming`, `library_linear`, `library_quadratic`, `library_polynomial`, `group_theory`, `financial_maths` |
-| Sequences and series | `sequence`, `sequence_parts`, `series`, `recurrence` |
+| Algebra | `polynomial_expand`, `factoring`, `polynomial_forms`, `linear_equation`, `inequality`, `exponential_log`, `partial_fractions`, `binomial_theorem`, `linear_programming`, `library_linear`, `library_quadratic`, `library_polynomial`, `polynomial_roots`, `group_theory`, `financial_maths` |
+| Sequences and series | `sequence`, `sequence_parts`, `series`, `recurrence`, `sequence_limits` |
 | Calculus | `calculus`, `limits`, `definite_integral`, `derivative_applications`, `differential_equation`, `taylor`, `partial_derivatives`, `numerical_methods`, `double_integral`, `implicit_differentiation`, `improper_integral`, `vector_calculus`, `power_series`, `laplace_transform`, `optimization`, `fourier_series`, `integral_applications`, `parametric_polar`, `integral_coordinates`, `integration_techniques`, `nonhomogeneous_ode`, `indeterminate_limits`, `related_rates`, `library_formula` |
 | Logic | `boolean`, `boolean_equiv`, `logic_forms` |
 | Sets and relations | `set`, `relations` |
@@ -189,7 +189,7 @@ prices and WeBWorK context.
 | Complex numbers | `complex`, `complex_polar` |
 | Linear algebra | `matrix_expr`, `determinant`, `matrix_inverse`, `linear_system`, `eigen`, `row_reduction`, `linear_transformations`, `vector_spaces`, `matrix_powers` |
 | Counting, number theory and graphs | `counting`, `counting_principles`, `number_theory`, `modular_arithmetic`, `diophantine`, `base_conversion`, `graph_theory`, `graph_algorithms`, `graph_coloring`, `automata` |
-| Geometry, trigonometry, probability and statistics | `analytic_geometry`, `conic_sections`, `trigonometry`, `triangles`, `probability`, `markov_chain`, `statistics`, `random_variables`, `normal_distribution`, `regression`, `hypothesis_testing` |
+| Geometry, trigonometry, probability and statistics | `analytic_geometry`, `conic_sections`, `trigonometry`, `triangles`, `solid_geometry`, `probability`, `markov_chain`, `statistics`, `random_variables`, `normal_distribution`, `regression`, `hypothesis_testing` |
 | Combined | `derivative_or_boolean` (one question, two imported grammars), `homework_set` (a whole assignment) |
 | Shared rules, no questions of their own | `polynomial_core`, `matrix_core` |
 

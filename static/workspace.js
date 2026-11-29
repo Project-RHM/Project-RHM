@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
         integral_applications:'Calculus and sequences', parametric_polar:'Calculus and sequences',
         integral_coordinates:'Calculus and sequences', integration_techniques:'Calculus and sequences',
         nonhomogeneous_ode:'Calculus and sequences', indeterminate_limits:'Calculus and sequences',
-        related_rates:'Calculus and sequences',
+        related_rates:'Calculus and sequences', sequence_limits:'Calculus and sequences',
         complex:'Vectors and linear algebra', vector:'Vectors and linear algebra', vector_expr:'Vectors and linear algebra',
         determinant:'Vectors and linear algebra', eigen:'Vectors and linear algebra', linear_system:'Vectors and linear algebra',
         matrix_expr:'Vectors and linear algebra', matrix_inverse:'Vectors and linear algebra',
@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
         hypothesis_testing:'Other topics', group_theory:'Arithmetic and algebra', conic_sections:'Other topics',
         normal_distribution:'Other topics', graph_coloring:'Other topics', vector_spaces:'Vectors and linear algebra',
         financial_maths:'Arithmetic and algebra', diophantine:'Other topics', matrix_powers:'Vectors and linear algebra',
-        triangles:'Other topics'
+        triangles:'Other topics', polynomial_roots:'Arithmetic and algebra', solid_geometry:'Other topics'
     };
     const translated = value => window.RhemaI18n?.t(value) || value;
     function updateSelection() {

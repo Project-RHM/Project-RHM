@@ -1,0 +1,252 @@
+# ==========================================================================
+#  Solids
+#
+#  Volumes and surface areas of a box, a cylinder, a cone, a sphere, a
+#  pyramid on a square base and a frustum of a cone; the diagonal of a
+#  box; the volume or the surface of a solid from those of a similar one;
+#  and solids put together or recast: a cylinder with half a sphere on
+#  top, and a sphere melted down into a cylinder. It goes on from
+#  analytic_geometry.rhm and triangles.rhm, which stay in the plane.
+#
+#  The radius, the height and the slant height of a cone, and half the
+#  side, the height and the slant height of a pyramid, are the sides of a
+#  right triangle with whole sides, so a slant height is whole; the
+#  diagonal of a box is whole too, from a list such as 2, 3, 6 with
+#  diagonal 7. A volume or a surface of a round solid is a fraction times
+#  pi, a `plain` answer kept below 300 pi. The other answers are numbers
+#  as they are.
+#
+#  Seven mistakes are looked for: counting each face of a box once, using
+#  a diameter where the radius belongs, leaving out the 1/3 of a cone or a
+#  pyramid, using the height where the slant height belongs, scaling a
+#  volume or a surface by the ratio of the lengths itself, taking a
+#  frustum for a cylinder of the mean radius, and adding a whole sphere
+#  where half of one is there.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the volume, the surface or the diagonal of a box; the volume, the
+#       curved surface or the whole surface of a cylinder
+#    2  the volume, the curved surface or the whole surface of a cone; the
+#       volume or the surface of a sphere; the volume or the surface of a
+#       pyramid on a square base
+#    3  the volume or the surface of a similar solid, the volume of a
+#       frustum of a cone, the volume of a cylinder with half a sphere on
+#       it, the height of the cylinder a sphere is recast into
+# ==========================================================================
+
+attribute cost = 2 split
+
+let pi = formula_pi()
+let exact = " Give the exact value, with [`\pi`] written as pi."
+
+mistake faces_once "counts each of the three kinds of face of a box once, where there are two of each"
+mistake diameter_for_radius "uses the diameter where the radius belongs"
+mistake third_forgotten "leaves out the 1/3 in the volume of a cone or a pyramid"
+mistake height_for_slant "uses the height where the slant height belongs"
+mistake scale_not_raised "multiplies by the ratio of the lengths itself, where its square belongs for a surface and its cube for a volume"
+mistake mean_radius "takes the frustum for a cylinder whose radius is the mean of the two radii"
+mistake whole_sphere "adds the volume of a whole sphere, where half a sphere is there"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# Three sides of a right triangle with whole sides, times a factor: the
+# two shorter ones in either order, and the longest.
+synth one on T
+synth other on T
+synth longest on T
+
+start Q
+
+T -> integer_between(1, 3) integer_between(0, 1) integer_between(1, 2) {
+  let short = cond($1.value = 1, 3, cond($1.value = 2, 5, 8)) * $3.value
+  let long = cond($1.value = 1, 4, cond($1.value = 2, 12, 15)) * $3.value
+  require long <= 16
+  one = cond($2.value = 0, short, long)
+  other = cond($2.value = 0, long, short)
+  longest = cond($1.value = 1, 5, cond($1.value = 2, 13, 17)) * $3.value
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# a b c, and 2 (a b + b c + c a). The last child says which is asked.
+Q -> "box" integer_between(2, 9) integer_between(2, 9) integer_between(2, 9) integer_between(0, 1) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($5.value = 0, "box_volume", "box_surface")
+  let faces = $2.value * $3.value + $3.value * $4.value + $4.value * $2.value
+  text = "A box is [`" ++ str($2.value) ++ "`] centimetres long, [`" ++ str($3.value) ++ "`] centimetres wide and [`" ++ str($4.value)
+         ++ "`] centimetres high. Find its " ++ cond($5.value = 0, "volume, in cubic centimetres.", "surface area, in square centimetres.")
+  answer_value = cond($5.value = 0, $2.value * $3.value * $4.value, 2 * faces)
+  mistake faces_once answer_value = cond($5.value = 0, answer_value, faces)
+}
+
+# The diagonal through the box is sqrt(a^2 + b^2 + c^2), whole for the
+# boxes of this list, times a factor.
+Q -> "box_diagonal" integer_between(1, 6) integer_between(1, 2) when cost = 1 {
+  cost = -1
+  kind = "box_diagonal"
+  let k = $3.value
+  let a = cond($2.value = 1, 1, cond($2.value = 2, 2, cond($2.value = 3, 1, cond($2.value = 4, 4, cond($2.value = 5, 2, 3))))) * k
+  let b = cond($2.value = 1, 2, cond($2.value = 2, 3, cond($2.value = 3, 4, cond($2.value = 4, 4, cond($2.value = 5, 6, 4))))) * k
+  let c = cond($2.value = 1, 2, cond($2.value = 2, 6, cond($2.value = 3, 8, cond($2.value = 4, 7, cond($2.value = 5, 9, 12))))) * k
+  require a >= 2
+  text = "A box is [`" ++ str(c) ++ "`] centimetres long, [`" ++ str(b) ++ "`] centimetres wide and [`" ++ str(a)
+         ++ "`] centimetres high. Find the length, in centimetres, of the diagonal that joins two opposite corners through the inside of the box."
+  answer_value = cond($2.value = 1, 3, cond($2.value = 2, 7, cond($2.value = 3, 9, cond($2.value = 4, 9, cond($2.value = 5, 11, 13))))) * k
+}
+
+# pi r^2 h, 2 pi r h and 2 pi r (r + h). The fourth child says which is
+# asked, and the last whether the radius or the diameter is given.
+Q -> "cylinder" integer_between(2, 6) integer_between(2, 9) integer_between(0, 2) integer_between(0, 1) when cost = 1 weight 3 {
+  cost = -1
+  kind = cond($4.value = 0, "cylinder_volume", cond($4.value = 1, "cylinder_curved", "cylinder_surface"))
+  let r = $2.value
+  let h = $3.value
+  let d = 2 * r
+  let coefficient = cond($4.value = 0, r ^ 2 * h, cond($4.value = 1, 2 * r * h, 2 * r * (r + h)))
+  require coefficient <= 300
+  text = "A cylinder has " ++ cond($5.value = 0, "radius [`" ++ str(r), "diameter [`" ++ str(d)) ++ "`] centimetres and height [`" ++ str(h)
+         ++ "`] centimetres. Find " ++ cond($4.value = 0, "its volume, in cubic centimetres.",
+                                         cond($4.value = 1, "the area of its curved surface, in square centimetres.",
+                                              "the area of its whole surface, the two ends included, in square centimetres."))
+         ++ exact
+  answer_value = plain(formula_multiply(formula_constant(coefficient), pi))
+  mistake diameter_for_radius answer_value = cond($5.value = 0, answer_value,
+                                                  plain(formula_multiply(formula_constant(cond($4.value = 0, d ^ 2 * h, cond($4.value = 1, 2 * d * h, 2 * d * (d + h)))), pi)))
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# Radius r, height h and slant height l, the sides of a right triangle:
+# pi r^2 h / 3, pi r l and pi r (r + l). The radius and the height are
+# given; the last child says which is asked.
+Q -> "cone" T integer_between(0, 2) when cost = 2 weight 3 {
+  cost = -2
+  kind = cond($3.value = 0, "cone_volume", cond($3.value = 1, "cone_curved", "cone_surface"))
+  let r = $2.one
+  let h = $2.other
+  let l = $2.longest
+  let coefficient = cond($3.value = 0, r ^ 2 * h / 3, cond($3.value = 1, r * l, r * (r + l)))
+  require coefficient <= 300
+  text = "A cone has radius [`" ++ str(r) ++ "`] centimetres and height [`" ++ str(h) ++ "`] centimetres. Find "
+         ++ cond($3.value = 0, "its volume, in cubic centimetres.",
+            cond($3.value = 1, "the area of its curved surface, in square centimetres.",
+                 "the area of its whole surface, the base included, in square centimetres."))
+         ++ exact
+  answer_value = plain(formula_multiply(formula_constant(coefficient), pi))
+  mistake third_forgotten answer_value = cond($3.value = 0, plain(formula_multiply(formula_constant(r ^ 2 * h), pi)), answer_value)
+  mistake height_for_slant answer_value = cond($3.value = 0, answer_value,
+                                               plain(formula_multiply(formula_constant(cond($3.value = 1, r * h, r * (r + h))), pi)))
+}
+
+# 4 pi r^3 / 3 and 4 pi r^2. The third child says which is asked, and the
+# last whether the radius or the diameter is given.
+Q -> "sphere" integer_between(2, 6) integer_between(0, 1) integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($3.value = 0, "sphere_volume", "sphere_surface")
+  let r = $2.value
+  let d = 2 * r
+  text = "A sphere has " ++ cond($4.value = 0, "radius [`" ++ str(r), "diameter [`" ++ str(d)) ++ "`] centimetres. Find its "
+         ++ cond($3.value = 0, "volume, in cubic centimetres.", "surface area, in square centimetres.") ++ exact
+  answer_value = plain(formula_multiply(formula_constant(cond($3.value = 0, 4 * r ^ 3 / 3, 4 * r ^ 2)), pi))
+  mistake diameter_for_radius answer_value = cond($4.value = 0, answer_value,
+                                                  plain(formula_multiply(formula_constant(cond($3.value = 0, 4 * d ^ 3 / 3, 4 * d ^ 2)), pi)))
+}
+
+# A square base of side a = 2 m, height h and slant height s, with m, h
+# and s the sides of a right triangle: the volume is a^2 h / 3, the four
+# triangles together 2 a s, and the whole surface a^2 + 2 a s. The last
+# child says which is asked.
+Q -> "pyramid" T integer_between(0, 2) when cost = 2 weight 3 {
+  cost = -2
+  kind = cond($3.value = 0, "pyramid_volume", cond($3.value = 1, "pyramid_sides", "pyramid_surface"))
+  let a = 2 * $2.one
+  let h = $2.other
+  let s = $2.longest
+  text = "A pyramid stands on a square base of side [`" ++ str(a) ++ "`] centimetres, and its top is [`" ++ str(h)
+         ++ "`] centimetres above the centre of the base. Find "
+         ++ cond($3.value = 0, "its volume, in cubic centimetres.",
+            cond($3.value = 1, "the area of its four triangular faces together, in square centimetres.",
+                 "the area of its whole surface, the base included, in square centimetres."))
+  answer_value = cond($3.value = 0, a ^ 2 * h / 3, cond($3.value = 1, 2 * a * s, a ^ 2 + 2 * a * s))
+  mistake third_forgotten answer_value = cond($3.value = 0, a ^ 2 * h, answer_value)
+  mistake height_for_slant answer_value = cond($3.value = 0, answer_value, cond($3.value = 1, 2 * a * h, a ^ 2 + 2 * a * h))
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# Two similar solids whose heights are p u and q u, with p < q sharing no
+# factor: the volumes are as p^3 to q^3 and the surfaces as p^2 to q^2.
+# The smaller one's is given, a multiple of the power of p, so that the
+# larger one's is whole. The last child says volume or surface.
+Q -> "similar" integer_between(1, 4) integer_between(2, 5) integer_between(2, 6) integer_between(1, 6) integer_between(0, 1) when cost = 3 weight 4 {
+  cost = -3
+  kind = cond($6.value = 0, "similar_volume", "similar_surface")
+  let p = $2.value
+  let q = $3.value
+  require p < q and gcd(p, q) = 1
+  let power = cond($6.value = 0, 3, 2)
+  let given = $5.value * p ^ power
+  require given >= 2
+  text = "Two solids have the same shape. One is [`" ++ str(p * $4.value) ++ "`] centimetres high and the other [`" ++ str(q * $4.value)
+         ++ "`] centimetres high. The smaller has a " ++ cond($6.value = 0, "volume of [`" ++ str(given) ++ "`] cubic", "surface area of [`" ++ str(given) ++ "`] square")
+         ++ " centimetres. Find the " ++ cond($6.value = 0, "volume", "surface area") ++ " of the larger, in "
+         ++ cond($6.value = 0, "cubic", "square") ++ " centimetres."
+  answer_value = $5.value * q ^ power
+  mistake scale_not_raised answer_value = given * q / p
+}
+
+# A cone cut off parallel to its base, with radii R > r and height h:
+# pi h (R^2 + R r + r^2) / 3. As a cylinder of radius (R + r) / 2 it would
+# be pi h (R + r)^2 / 4, less by pi h (R - r)^2 / 12; the radii are far
+# enough apart for that to be more than 1% of the volume.
+Q -> "frustum" integer_between(1, 5) integer_between(1, 4) integer_between(2, 9) when cost = 3 weight 2 {
+  cost = -3
+  kind = "frustum"
+  let small = $2.value
+  let large = $2.value + $3.value
+  let h = $4.value
+  let coefficient = h * (large ^ 2 + large * small + small ^ 2) / 3
+  require coefficient <= 300 and small >= 2
+  require 25 * (large - small) ^ 2 > large ^ 2 + large * small + small ^ 2
+  text = "A frustum of a cone, the part of a cone between its base and a cut parallel to the base, has end radii [`" ++ str(large)
+         ++ "`] and [`" ++ str(small) ++ "`] centimetres and height [`" ++ str(h) ++ "`] centimetres. Find its volume, in cubic centimetres." ++ exact
+  answer_value = plain(formula_multiply(formula_constant(coefficient), pi))
+  mistake mean_radius answer_value = plain(formula_multiply(formula_constant(h * (large + small) ^ 2 / 4), pi))
+}
+
+# A cylinder of radius r and height h with half a sphere of the same
+# radius on top: pi r^2 h + 2 pi r^3 / 3.
+Q -> "silo" integer_between(2, 5) integer_between(2, 9) when cost = 3 {
+  cost = -3
+  kind = "silo"
+  let r = $2.value
+  let h = $3.value
+  let coefficient = r ^ 2 * h + 2 * r ^ 3 / 3
+  require coefficient <= 300
+  text = "A silo is a cylinder of radius [`" ++ str(r) ++ "`] metres and height [`" ++ str(h)
+         ++ "`] metres with half a sphere of the same radius on top. Find its volume, in cubic metres." ++ exact
+  answer_value = plain(formula_multiply(formula_constant(coefficient), pi))
+  mistake whole_sphere answer_value = plain(formula_multiply(formula_constant(r ^ 2 * h + 4 * r ^ 3 / 3), pi))
+}
+
+# A sphere of radius R has volume 4 pi R^3 / 3; as a cylinder of radius r
+# it is 4 R^3 / (3 r^2) high. The diameter is given in half the questions.
+Q -> "recast" integer_between(2, 6) integer_between(2, 6) integer_between(0, 1) when cost = 3 {
+  cost = -3
+  kind = "recast"
+  let ball = $2.value
+  let r = $3.value
+  let d = 2 * ball
+  text = "A metal sphere of " ++ cond($4.value = 0, "radius [`" ++ str(ball), "diameter [`" ++ str(d))
+         ++ "`] centimetres is melted down and cast into a cylinder of radius [`" ++ str(r)
+         ++ "`] centimetres, with no metal lost. Find the height of the cylinder, in centimetres."
+  answer_value = 4 * ball ^ 3 / (3 * r ^ 2)
+  mistake diameter_for_radius answer_value = cond($4.value = 0, answer_value, 4 * d ^ 3 / (3 * r ^ 2))
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

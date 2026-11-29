@@ -107,6 +107,9 @@ attribute, or by the budget.
 | `related_rates.rhm` | 1 the rate of an area or a volume from the rate of a radius or a side, the tangent-line estimate of a square root or a cube root; 2 a ladder sliding down a wall, the radius of a balloon filled at a given rate, the distance between two travellers; 3 the depth of water poured into a cone, the shadow of a walker under a lamp: its length and its tip | 2 | Numeric (plain answers) |
 | `matrix_powers.rhm` | 1 the eigenvalues of a power, an inverse or a shift of a matrix, the determinant or the trace of a matrix or of its square from its eigenvalues; 2 a power of a matrix that can be diagonalised, the trace of a power; 3 a power or the inverse as a combination of the matrix and the identity, a power of a matrix with one eigenvalue, a power applied to a combination of eigenvectors | 2 | Interval / Numeric / Matrix / Vector |
 | `triangles.rhm` | 1 the area from two sides and the angle between them, the cosine of an angle from the three sides; 2 a third side by the law of cosines, a side by the law of sines, the area by Heron's formula; 3 the circumradius, the inradius or an altitude of a triangle with whole sides, the number of triangles with two given sides and an angle of 30 degrees | 2 | Numeric (plain answers) |
+| `polynomial_roots.rhm` | 1 the remainder on division by `x - a`, the sum or the product of the roots of a quadratic; 2 the quotient of a cubic by `x - a`, the sum, the sum of the products in pairs or the product of the roots of a cubic, the third root of a cubic from the other two; 3 the sum of the squares or of the reciprocals of the roots of a cubic, the coefficient that makes `x - a` a factor, the cubic with three given roots and a given leading coefficient | 2 | Numeric |
+| `solid_geometry.rhm` | 1 the volume, the surface or the diagonal of a box, the volume, the curved surface or the whole surface of a cylinder; 2 the volume, the curved surface or the whole surface of a cone, the volume or the surface of a sphere, the volume or the surface of a pyramid on a square base; 3 the volume or the surface of a similar solid, the volume of a frustum of a cone, a cylinder with half a sphere on it, the height of the cylinder a sphere is recast into | 2 | Numeric (multiples of pi are plain answers) |
+| `sequence_limits.rhm` | 1 the limit of `a_{n+1} = r a_n + b`, of a quotient of sums of two powers; 2 of `a_{n+1} = sqrt(k + c a_n)`, of `a_{n+1} = (a_n + k / a_n) / 2`, of `a_{n+1} = p + q / a_n`; 3 of `a_{n+2} = w a_{n+1} + (1 - w) a_n`, of the ratio `a_{n+1} / a_n` for `a_{n+2} = p a_{n+1} + q a_n`, of a quotient of powers with shifted exponents | 2 | Numeric |
 <!-- --8<-- [end:tables] -->
 
 ## The five general types added on this branch
@@ -1056,9 +1059,53 @@ an estimate of the square root of 1; and a nominal rate of 2 or 4 per
 cent was within 1% of its effective rate, so the rates now run from 6 to
 30 per cent.
 
+## The thirteenth batch: polynomial roots, solids, limits of sequences
+
+Three more fixed-form grammars with a default budget of 2, built answer
+first wherever there is something to find. None needed a change to the
+engine, and all three declare mistakes.
+
+- **Polynomial division and roots** (`polynomial_roots.rhm`) goes on from
+  `polynomial_expand.rhm` and `factoring.rhm`: the remainder of a
+  polynomial on division by `x - a`, the quotient of such a division, the
+  sums and products of the roots that the coefficients give (Vieta's
+  formulas), a root from the others, the coefficient that makes `x - a` a
+  factor, and the polynomial with given roots. A quotient is chosen first
+  and the polynomial is the divisor times it plus a remainder. The sums
+  and products of roots are asked of polynomials whose roots are not
+  found: they are read off the coefficients.
+- **Solids** (`solid_geometry.rhm`) asks for volumes and surface areas of
+  a box, a cylinder, a cone, a sphere, a pyramid on a square base and a
+  frustum of a cone, the diagonal of a box, the volume or the surface of
+  a solid from those of a similar one, a cylinder with half a sphere on
+  top, and a sphere recast into a cylinder. The radius, the height and
+  the slant height of a cone, and half the side, the height and the slant
+  height of a pyramid, are the sides of a right triangle with whole
+  sides, so a slant height is whole. A multiple of pi is a `plain` answer
+  kept below 300 pi; the other answers are numbers as they are.
+- **Limits of sequences** (`sequence_limits.rhm`) goes on from
+  `sequence.rhm` and `recurrence.rhm`: the limit of a sequence given by a
+  recurrence (a first-order linear one, a square root or a reciprocal of
+  the term before, the rule for square roots, a weighted mean of the two
+  terms before), the limit of the ratio of consecutive terms of a
+  second-order recurrence, and the limit of a quotient of powers. Every
+  sequence converges, and its limit is the fixed point of the recurrence,
+  chosen first; a sequence does not start at its limit, where it would
+  stay.
+
+```
+cost 3   the sum of the squares of the roots of 3x^3 - 3x^2 - 6x - 9 = 0                  5
+cost 3   a frustum with end radii 4 and 2 and height 8: its volume                        224 pi / 3
+cost 3   a_1 = 1, a_2 = 3, a_{n+2} = a_{n+1} + 6 a_n: the limit of a_{n+1} / a_n          3
+```
+
+Each grammar has a test written apart from it, which reads the numbers back from the printed question and finds the answer again in its own way: a division is done term by term, and sums and products of roots are formed from roots found numerically, with no use of Vieta's formulas; a volume is the area of the cross-section integrated over the height, and a surface is put together from circles, bands and triangles measured in coordinates, with the test's own value of pi; a limit is found by running the printed sequence until it no longer moves, and a quotient of powers by working it out for larger and larger `n`. The mistaken answers are found again from what each mistake says, and each has to be far enough from the right answer for WeBWorK to tell them apart.
+
+The tests and the grading in the renderer found these, all put right in the grammars: a `plain` whole-number answer of 1020 was accepted as 1021, so the answers of the solids without pi are now numbers as they are (the engine has since been put right for plain numbers too); the mistake listed for the coefficient that makes `x - a` a factor came out as the right answer; a sequence could start at its limit; a similar solid could have a volume of 1 before a unit in the plural; and for 8 pairs of first terms the plain mean was within 1% of the limit of a weighted mean.
+
 ## Mistakes the library looks for
 
-Thirty-nine grammars say what common mistakes lead to. `rhema run` lists them
+Forty-two grammars say what common mistakes lead to. `rhema run` lists them
 under each answer, and none of these grammars asks a question in which a
 mistake changes the working and still gives the right answer (section 9 of
 `RHEMA_LANGUAGE_EXTENSIONS.md`).
@@ -1186,6 +1233,23 @@ mistake changes the working and still gives the right answer (section 9 of
 | | `pythagoras_used` | uses Pythagoras' theorem in a triangle with no right angle |
 | | `sines_inverted` | turns the ratio of the two sines over |
 | | `perimeter_for_semiperimeter` | uses the whole perimeter where half the perimeter belongs |
+| `polynomial_roots.rhm` | `sign_of_root` | puts `-a` into the polynomial for the division by `x - a`, or divides by `x + a` |
+| | `coefficient_sign_kept` | gives the coefficient its own sign, where the sum of the roots has the opposite sign |
+| | `square_of_sum` | takes the square of the sum of the roots for the sum of their squares |
+| | `factor_sign` | writes the factor `x + r` for the root `r` |
+| `solid_geometry.rhm` | `faces_once` | counts each of the three kinds of face of a box once |
+| | `diameter_for_radius` | uses the diameter where the radius belongs |
+| | `third_forgotten` | leaves out the `1/3` in the volume of a cone or a pyramid |
+| | `height_for_slant` | uses the height where the slant height belongs |
+| | `scale_not_raised` | multiplies by the ratio of the lengths itself, where its square or cube belongs |
+| | `mean_radius` | takes a frustum for a cylinder whose radius is the mean of the two radii |
+| | `whole_sphere` | adds the volume of a whole sphere, where half a sphere is there |
+| `sequence_limits.rhm` | `one_plus_ratio` | solves `L = r L + b` as `b / (1 + r)` |
+| | `smaller_base` | takes the powers of the smaller base to decide a quotient of powers |
+| | `inner_term_dropped` | leaves the term before out of a square root |
+| | `negative_root` | gives the other root of the equation for the limit |
+| | `plain_average` | takes the mean of the first two terms for the limit of a weighted mean |
+| | `coefficient_taken` | takes a coefficient of the recurrence for the limit of the ratio of its terms |
 
 An integral question of `calculus.rhm`, a modulus question of `complex.rhm`
 and a factoring question list none: their answers are not computed from the
