@@ -20,7 +20,7 @@ make `x + 2x \cdot \sin x` cost at least 4.
 
 ## Mistakes
 
-Forty-two grammars say what common mistakes lead to (chapter 9 of the tutorial).
+Forty-eight grammars say what common mistakes lead to (chapter 9 of the tutorial).
 `rhema run` lists them under each answer, and none of these grammars asks a
 question in which a mistake changes the working and still gives the right
 answer.
@@ -165,6 +165,52 @@ answer.
 | | `negative_root` | gives the other root of the equation for the limit |
 | | `plain_average` | takes the mean of the first two terms for the limit of a weighted mean |
 | | `coefficient_taken` | takes a coefficient of the recurrence for the limit of the ratio of its terms |
+| `circles.rhm` | `diameter_for_radius` | uses the diameter where the radius belongs |
+| | `half_chord` | gives half the chord where the whole chord is asked |
+| | `pythagoras_added` | adds the squares of the distance and the radius for a tangent |
+| | `angle_not_halved` | takes the angle at the circumference to be the angle at the centre |
+| | `sums_equal` | takes the sums of the parts of two crossing chords to be equal, where their products are |
+| | `root_forgotten` | gives the product of the two distances along a secant, without its square root |
+| | `triangle_not_removed` | gives the area of the sector for that of the segment |
+| | `whole_chord_squared` | squares the whole chord, where half of it belongs |
+| `surds.rhm` | `square_left_inside` | takes only part of a square out of a root |
+| | `coefficients_only` | adds the numbers in front of roots that have not been simplified |
+| | `term_by_term` | multiplies whole part by whole part and root part by root part |
+| | `power_term_by_term` | squares the two terms one by one |
+| | `conjugate_sign_lost` | multiplies by the denominator itself, where its conjugate belongs |
+| | `extraneous_root` | gives the root of the squared equation that does not fit the equation |
+| `quadratic_forms.rhm` | `cross_not_halved` | puts the whole coefficient of `x y` into the matrix |
+| | `off_diagonal_once` | counts the cross term once |
+| | `diagonal_taken` | reads the largest or smallest value off the diagonal |
+| | `diagonal_signs_counted` | counts the positive entries on the diagonal for the positive eigenvalues |
+| | `bound_included` | admits the value at which the determinant is 0 |
+| | `square_not_divided` | takes the square of the cross term away without dividing it |
+| | `radius_ignored` | gives the value on the unit circle, without the square of the radius |
+| | `determinant_not_rooted` | divides by the determinant itself, where its square root belongs |
+| `algorithm_analysis.rhm` | `lengths_added` | adds the lengths of two nested loops |
+| | `square_taken` | takes the inner loop to run `n` times on every pass |
+| | `diagonal_counted` | counts the pairs with `i = j` among the pairs `i < j` |
+| | `half_of_n` | takes `n / 2` for the mean number of comparisons |
+| | `fencepost` | divides the distance by the step and forgets the first value |
+| | `rounded_up` | rounds the logarithm up, where it is rounded down |
+| | `one_fewer` | leaves out the last comparison of binary search |
+| | `branching_dropped` | leaves out the number of smaller problems in a recurrence |
+| | `other_exponent` | takes the smaller of the two exponents in the master theorem |
+| | `cube_taken` | takes all three loops to run `n` times |
+| | `every_pass_full` | takes every pass of the inner loop to be as long as the longest |
+| `coding_theory.rhm` | `agreements_counted` | counts the places where two words agree |
+| | `odd_parity` | makes the number of 1s odd |
+| | `detect_correct_swapped` | exchanges the numbers of errors detected and corrected |
+| | `first_pair_only` | gives the distance between the first two codewords only |
+| | `weights_ignored` | makes the plain sum of the digits of an ISBN divisible by 11 |
+| | `centre_left_out` | leaves the word itself out of the words near it |
+| | `counted_from_right` | counts the position from the right-hand end |
+| | `sum_left_out` | leaves the sum of the two generators out of a linear code |
+| `game_theory.rhm` | `players_swapped` | gives what the other player can be sure of |
+| | `rows_for_columns` | gives the other player's probability |
+| | `average_taken` | takes the mean of the four entries for the value |
+| | `column_ignored` | takes the column player to play both columns equally often |
+| | `saddle_assumed` | gives the largest of the row minima, as if there were a saddle point |
 
 The mistakes of `calculus.rhm` concern its derivative questions; an
 integral question lists none. `power_term_by_term` is declared in

@@ -66,6 +66,9 @@ TITLES = {
     "matrix_powers": "Powers of matrices", "triangles": "Triangles",
     "polynomial_roots": "Polynomial division and roots", "solid_geometry": "Solids",
     "sequence_limits": "Limits of sequences",
+    "circles": "Circles", "surds": "Surds", "quadratic_forms": "Quadratic forms",
+    "algorithm_analysis": "Counting the steps of an algorithm", "coding_theory": "Error-correcting codes",
+    "game_theory": "Matrix games",
 }
 
 

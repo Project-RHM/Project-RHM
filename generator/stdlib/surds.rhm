@@ -1,0 +1,185 @@
+# ==========================================================================
+#  Surds
+#
+#  Working with square roots that do not come out: taking a square out of
+#  a root, adding roots that are multiples of the same one, multiplying
+#  out and squaring expressions a + b sqrt(c), clearing a root from a
+#  denominator, the square root of an expression that itself has a root in
+#  it, and an equation with a square root, one of whose roots after
+#  squaring does not fit. It goes on from arithmetic.rhm and
+#  exponential_log.rhm.
+#
+#  The number under a root is 2, 3, 5, 6, 7 or 10, which has no square
+#  factor. An expression p + q sqrt(c) is entered as the point (p, q), and
+#  a sqrt(b) as the point (a, b), so that what is asked for is the
+#  simplified form itself and not any expression of the same value.
+#
+#  Six mistakes are looked for: taking only part of a square out of a
+#  root, adding the numbers in front of roots that have not been
+#  simplified, multiplying whole part by whole part and root part by root
+#  part, squaring term by term, multiplying by the denominator itself and
+#  not by its conjugate, and keeping the root of the squared equation that
+#  does not satisfy the equation.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  a square taken out of a root, a sum of two roots
+#    2  a product of two expressions a + b sqrt(c), the square of one, a
+#       root cleared from a denominator of one term
+#    3  a denominator a + b sqrt(c) cleared, the square root of
+#       s + 2 sqrt(t), an equation sqrt(a x + b) = x + c
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake square_left_inside "takes only part of the square out of the root, so that what is left under it still has a square factor"
+mistake coefficients_only "adds the numbers in front of the roots as they stand, without simplifying the roots first"
+mistake term_by_term "multiplies whole part by whole part and root part by root part, and leaves out the two cross products"
+mistake power_term_by_term "squares the two terms one by one and leaves out twice their product"
+mistake conjugate_sign_lost "multiplies by the denominator itself, where its conjugate belongs, and so keeps the sign of the root"
+mistake extraneous_root "gives the root of the squared equation that does not satisfy the equation itself"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A number with no square factor, to stand under a root.
+synth under on R
+
+start Q
+
+R -> integer_between(1, 6) {
+  under = cond($1.value = 1, 2, cond($1.value = 2, 3, cond($1.value = 3, 5, cond($1.value = 4, 6, cond($1.value = 5, 7, 10)))))
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# sqrt(a^2 c) = a sqrt(c). Taking out only the factor 2 of an even a, or
+# 3 of 9, leaves a square under the root.
+Q -> "simplify" integer_between(2, 9) R when cost = 1 {
+  cost = -1
+  kind = "square_taken_out"
+  let a = $2.value
+  let c = $3.under
+  let part = cond(a = 9, 3, cond(a = 4 or a = 6 or a = 8, 2, a))
+  text = "Write [`\sqrt{" ++ str(a ^ 2 * c) ++ "}`] as [`a\sqrt{b}`], where [`a`] and [`b`] are whole numbers and [`b`] is as small as it can be."
+         ++ " Enter the point [`(a, b)`]."
+  answer_value = point2(a, c)
+  mistake square_left_inside answer_value = point2(part, (a / part) ^ 2 * c)
+}
+
+# p sqrt(a^2 c) + q sqrt(b^2 c) = (p a + q b) sqrt(c), with a and b
+# different.
+Q -> "add" integer_between(1, 4) integer_between(1, 5) nonzero_integer_between(-4, 4) integer_between(1, 5) R when cost = 1 {
+  cost = -1
+  kind = "roots_added"
+  let p = $2.value
+  let a = $3.value
+  let q = $4.value
+  let b = $5.value
+  let c = $6.under
+  require a != b
+  require p * a + q * b != 0 and p * a + q * b != p + q
+  text = "[`" ++ cond(p = 1, "", str(p)) ++ "\sqrt{" ++ str(a ^ 2 * c) ++ "}" ++ cond(q > 0, " + ", " - ") ++ cond(abs(q) = 1, "", str(abs(q)))
+         ++ "\sqrt{" ++ str(b ^ 2 * c) ++ "} = k\sqrt{" ++ str(c) ++ "}`] for a whole number [`k`]. Find [`k`]."
+  answer_value = p * a + q * b
+  mistake coefficients_only answer_value = p + q
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# (a + b sqrt(c)) (d + e sqrt(c)) = (a d + b e c) + (a e + b d) sqrt(c).
+Q -> "product" nonzero_integer_between(-6, 6) nonzero_integer_between(-4, 4) nonzero_integer_between(-6, 6) nonzero_integer_between(-4, 4) R when cost = 2 {
+  cost = -2
+  kind = "product"
+  let a = $2.value
+  let b = $3.value
+  let d = $4.value
+  let e = $5.value
+  let c = $6.under
+  text = "Write [`\left(" ++ str(a) ++ cond(b > 0, " + ", " - ") ++ cond(abs(b) = 1, "", str(abs(b))) ++ "\sqrt{" ++ str(c) ++ "}\right)\left("
+         ++ str(d) ++ cond(e > 0, " + ", " - ") ++ cond(abs(e) = 1, "", str(abs(e))) ++ "\sqrt{" ++ str(c) ++ "}\right)`] as [`p + q\sqrt{"
+         ++ str(c) ++ "}`] with whole numbers [`p`] and [`q`]. Enter the point [`(p, q)`]."
+  answer_value = point2(a * d + b * e * c, a * e + b * d)
+  mistake term_by_term answer_value = point2(a * d, b * e)
+}
+
+# (a + b sqrt(c))^2 = (a^2 + b^2 c) + 2 a b sqrt(c).
+Q -> "square" nonzero_integer_between(-7, 7) nonzero_integer_between(-4, 4) R when cost = 2 {
+  cost = -2
+  kind = "square"
+  let a = $2.value
+  let b = $3.value
+  let c = $4.under
+  text = "Write [`\left(" ++ str(a) ++ cond(b > 0, " + ", " - ") ++ cond(abs(b) = 1, "", str(abs(b))) ++ "\sqrt{" ++ str(c)
+         ++ "}\right)^{2}`] as [`p + q\sqrt{" ++ str(c) ++ "}`] with whole numbers [`p`] and [`q`]. Enter the point [`(p, q)`]."
+  answer_value = point2(a ^ 2 + b ^ 2 * c, 2 * a * b)
+  mistake power_term_by_term answer_value = point2(a ^ 2 + b ^ 2 * c, 0)
+}
+
+# n / (m sqrt(c)) = (n / (m c)) sqrt(c). The fraction printed is in lowest
+# terms, and q is not 1.
+Q -> "one_term" integer_between(1, 20) integer_between(1, 4) R when cost = 2 {
+  cost = -2
+  kind = "one_term_denominator"
+  let c = $4.under
+  require gcd($2.value, $3.value) = 1 and $2.value != $3.value * c
+  text = "[`\frac{" ++ str($2.value) ++ "}{" ++ cond($3.value = 1, "", str($3.value)) ++ "\sqrt{" ++ str(c) ++ "}} = q\sqrt{" ++ str(c)
+         ++ "}`] for a rational number [`q`]. Find [`q`]."
+  answer_value = $2.value / ($3.value * c)
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# n / (a + b sqrt(c)) with n = m (a^2 - b^2 c) is m a - m b sqrt(c).
+# Multiplying above and below by a + b sqrt(c) keeps the sign of the root.
+Q -> "rationalise" nonzero_integer_between(-3, 3) integer_between(1, 6) nonzero_integer_between(-3, 3) R when cost = 3 {
+  cost = -3
+  kind = "denominator_cleared"
+  let m = $2.value
+  let a = $3.value
+  let b = $4.value
+  let c = $5.under
+  let n = m * (a ^ 2 - b ^ 2 * c)
+  text = "Write [`\frac{" ++ str(n) ++ "}{" ++ str(a) ++ cond(b > 0, " + ", " - ") ++ cond(abs(b) = 1, "", str(abs(b))) ++ "\sqrt{" ++ str(c)
+         ++ "}}`] as [`p + q\sqrt{" ++ str(c) ++ "}`] with whole numbers [`p`] and [`q`]. Enter the point [`(p, q)`]."
+  answer_value = point2(m * a, -m * b)
+  mistake conjugate_sign_lost answer_value = point2(m * a, m * b)
+}
+
+# sqrt(x + y + 2 sqrt(x y)) = sqrt(x) + sqrt(y), and with the sign changed
+# sqrt(x) - sqrt(y), for x > y. Neither x nor y has a square factor, so
+# sqrt(x) and sqrt(y) are in their simplest form and x y is not a square.
+Q -> "nested" integer_between(3, 15) integer_between(2, 14) integer_between(0, 1) when cost = 3 weight 3 {
+  cost = -3
+  kind = "nested_root"
+  let x = $2.value
+  let y = $3.value
+  require y < x
+  require x != 4 and x != 8 and x != 9 and x != 12 and y != 4 and y != 8 and y != 9 and y != 12
+  text = "[`\sqrt{" ++ str(x + y) ++ cond($4.value = 0, " + ", " - ") ++ "2\sqrt{" ++ str(x * y) ++ "}} = \sqrt{x} "
+         ++ cond($4.value = 0, "+", "-") ++ " \sqrt{y}`] for whole numbers [`x > y`]. Enter the point [`(x, y)`]."
+  answer_value = point2(x, y)
+}
+
+# sqrt(a x + b) = x + c. The root r has r + c = s > 0 and a r + b = s^2.
+# Squaring gives a second root, a - c - s, at which x + c = a - s is
+# negative because a < s: it does not satisfy the equation.
+Q -> "equation" integer_between(2, 7) integer_between(1, 6) integer_between(-5, 5) when cost = 3 {
+  cost = -3
+  kind = "root_equation"
+  let s = $2.value
+  let a = $3.value
+  let c = $4.value
+  require a < s
+  let r = s - c
+  let b = s ^ 2 - a * r
+  text = "Solve [`\sqrt{" ++ cond(a = 1, "", str(a)) ++ "x" ++ cond(b = 0, "", cond(b > 0, " + ", " - ") ++ str(abs(b))) ++ "} = x"
+         ++ cond(c = 0, "", cond(c > 0, " + ", " - ") ++ str(abs(c))) ++ "`]."
+  answer_value = r
+  mistake extraneous_root answer_value = a - c - s
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

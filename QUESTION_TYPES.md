@@ -110,6 +110,12 @@ attribute, or by the budget.
 | `polynomial_roots.rhm` | 1 the remainder on division by `x - a`, the sum or the product of the roots of a quadratic; 2 the quotient of a cubic by `x - a`, the sum, the sum of the products in pairs or the product of the roots of a cubic, the third root of a cubic from the other two; 3 the sum of the squares or of the reciprocals of the roots of a cubic, the coefficient that makes `x - a` a factor, the cubic with three given roots and a given leading coefficient | 2 | Numeric |
 | `solid_geometry.rhm` | 1 the volume, the surface or the diagonal of a box, the volume, the curved surface or the whole surface of a cylinder; 2 the volume, the curved surface or the whole surface of a cone, the volume or the surface of a sphere, the volume or the surface of a pyramid on a square base; 3 the volume or the surface of a similar solid, the volume of a frustum of a cone, a cylinder with half a sphere on it, the height of the cylinder a sphere is recast into | 2 | Numeric (multiples of pi are plain answers) |
 | `sequence_limits.rhm` | 1 the limit of `a_{n+1} = r a_n + b`, of a quotient of sums of two powers; 2 of `a_{n+1} = sqrt(k + c a_n)`, of `a_{n+1} = (a_n + k / a_n) / 2`, of `a_{n+1} = p + q / a_n`; 3 of `a_{n+2} = w a_{n+1} + (1 - w) a_n`, of the ratio `a_{n+1} / a_n` for `a_{n+2} = p a_{n+1} + q a_n`, of a quotient of powers with shifted exponents | 2 | Numeric |
+| `circles.rhm` | 1 the length of an arc or the area of a sector, the area of a circle from its circumference or the other way; 2 a chord from its distance from the centre or the other way, a tangent from a point outside, the angle at the circumference or at the centre, the opposite angle of a quadrilateral in a circle; 3 two chords that cross, a tangent and a secant from one point, the area of a segment, the area between two circles with one centre | 2 | Numeric (multiples of pi and the segment are plain answers) |
+| `surds.rhm` | 1 a square taken out of a root, a sum of two roots; 2 a product of two expressions `a + b sqrt(c)`, the square of one, a root cleared from a denominator of one term; 3 a denominator `a + b sqrt(c)` cleared, the square root of `s + 2 sqrt(t)`, an equation `sqrt(a x + b) = x + c` | 2 | Numeric (point answers) |
+| `quadratic_forms.rhm` | 1 the determinant of the matrix of a form, the value `x^T A x`; 2 the largest or smallest value on the unit circle, the number of positive eigenvalues, the largest whole cross coefficient for which a form is positive definite; 3 the coefficient left when the square is completed, the largest or smallest value on a circle `x^2 + y^2 = N`, the area of an ellipse | 2 | Numeric (the area is a plain answer) |
+| `algorithm_analysis.rhm` | 1 two nested loops, the mean number of comparisons of linear search, a loop with a step; 2 a loop that halves, the worst case of binary search, the value of `T(n) = a T(n/2) + f(n)` at 8 or 16; 3 the exponent of the master theorem, three nested loops, an outer loop that doubles | 2 | Numeric |
+| `coding_theory.rhm` | 1 the Hamming distance between two words, a parity bit, the errors a code detects or corrects; 2 the minimum distance of three codewords, the check digit of an ISBN-10, the number of words within distance 1 or 2 of a word; 3 the sphere-packing bound, the wrong bit of a word of the Hamming code of length 7, the minimum distance of a linear code with two generators | 2 | Numeric |
+| `game_theory.rhm` | 1 what the row or the column player can be sure of with one row or column, the value of a game with a saddle point; 2 the row player's or the column player's mixed strategy or the value of a 2 by 2 game, the expected payoff of two mixed strategies; 3 the value of a 3 by 3 game after dominance, the value or the row player's strategy of a game with two rows and three columns | 2 | Numeric |
 <!-- --8<-- [end:tables] -->
 
 ## The five general types added on this branch
@@ -1103,9 +1109,77 @@ Each grammar has a test written apart from it, which reads the numbers back from
 
 The tests and the grading in the renderer found these, all put right in the grammars: a `plain` whole-number answer of 1020 was accepted as 1021, so the answers of the solids without pi are now numbers as they are (the engine has since been put right for plain numbers too); the mistake listed for the coefficient that makes `x - a` a factor came out as the right answer; a sequence could start at its limit; a similar solid could have a volume of 1 before a unit in the plural; and for 8 pairs of first terms the plain mean was within 1% of the limit of a weighted mean.
 
+## The fourteenth batch: circles, surds, quadratic forms, steps of an algorithm, codes, matrix games
+
+Six more fixed-form grammars with a default budget of 2, built answer
+first wherever there is something to find. None needed a change to the
+engine, and all six declare mistakes.
+
+- **Circles** (`circles.rhm`) goes on from `triangles.rhm` and
+  `solid_geometry.rhm`: arcs and sectors, chords and their distance from
+  the centre, tangents, the angle an arc subtends at the centre and at
+  the circumference, a quadrilateral in a circle, two chords that cross,
+  a tangent and a secant from one point, the area of a segment, and the
+  area between two circles with one centre. A chord, a tangent and the
+  lengths that go with them are the sides of right triangles with whole
+  sides; an angle at the centre is a multiple of 15 degrees. A length of
+  an arc or an area is a fraction times pi, a `plain` answer.
+- **Surds** (`surds.rhm`) asks for work with square roots that do not
+  come out: a square taken out of a root, roots added, products and
+  squares of expressions `a + b sqrt(c)`, a root cleared from a
+  denominator, the square root of `s + 2 sqrt(t)`, and an equation with a
+  root, one of whose roots after squaring does not fit. An expression
+  `p + q sqrt(c)` is entered as the point `(p, q)`, so what is asked for
+  is the simplified form itself: an expression of the same value is not
+  enough.
+- **Quadratic forms** (`quadratic_forms.rhm`) goes on from `eigen.rhm`:
+  the symmetric matrix of a form, its values, the largest and smallest
+  value on a circle, the number of positive eigenvalues, the cross
+  coefficients for which a form is positive definite, completing the
+  square, and the area of the ellipse `q(x, y) = N`. A form whose extreme
+  values are asked is made from its eigenvalues, `lambda I + k v v^T` for
+  a direction `v` with whole entries, so the eigenvalues are whole and
+  the diagonal never gives them away.
+- **Counting the steps of an algorithm** (`algorithm_analysis.rhm`) goes
+  on from `counting.rhm` and `recurrence.rhm`: how often a statement
+  inside two or three loops is carried out, the comparisons of linear
+  and binary search, a loop that halves and one that doubles, a
+  recurrence `T(n) = a T(n/2) + f(n)` worked out at a power of 2, and
+  the exponent the master theorem gives. A loop is described in words,
+  with its bounds as numbers.
+- **Error-correcting codes** (`coding_theory.rhm`) asks for the Hamming
+  distance between two words, a parity bit, the errors a code of a given
+  minimum distance detects and corrects, the minimum distance of a small
+  code and of a linear code, the check digit of an ISBN-10, the number of
+  words near a word, the sphere-packing bound, and the position of the
+  wrong bit in a word of the Hamming code of length 7. The words are
+  drawn bit by bit; a Hamming codeword is made from four data bits and
+  then one bit is changed.
+- **Matrix games** (`game_theory.rhm`) asks about two-person zero-sum
+  games: what each player can be sure of with one row or column, the
+  value of a game with a saddle point, the mixed strategies and the value
+  of a 2 by 2 game without one, the expected payoff of two given
+  strategies, a 3 by 3 game that dominance brings down to 2 by 2, and a
+  game with two rows and three columns. A game with a saddle point is
+  built round it; in a game with a dominated row and column the rows and
+  columns are then put in another order.
+
+```
+cost 3   a chord subtends 120 degrees in a circle of radius 6: the smaller segment        12 pi - 9 sqrt(3)
+cost 3   118 / (2 + 3 sqrt(7)) as p + q sqrt(7)                                           (-4, 6)
+cost 3   the area enclosed by 8x^2 - 4xy + 5y^2 = 5                                       5 pi / 6
+cost 3   T(n) = 16 T(n/4) + n^3 is Theta(n^p)                                             3
+cost 3   one bit of the Hamming word 1111011 is wrong: its position                       5
+cost 3   the value of the game with rows (8, 7, 5), (10, 0, 9), (5, 4, 4)                 63/11
+```
+
+Each grammar has a test written apart from it, which reads the numbers back from the printed question and finds the answer again in its own way: lengths and areas of a circle by measuring in coordinates (an arc as a line of chords, an area by integration, a tangent by finding its point of contact); a surd by searching the whole numbers for the pair that fits the printed expression, and by exact arithmetic with `a + b sqrt(c)`; a quadratic form by sampling it round a circle; a count of steps by running the loops, the searches and the recurrence as the question describes them; a code by brute force on the words as strings of characters; and a game by an exact solver that goes through the corners of the row player's problem. The mistaken answers are found again from what each mistake says, and each has to be far enough from the right answer for WeBWorK to tell them apart.
+
+The tests found these in the first version of the grammars, all put right: a loop with a step printed all four of its values in one question in 18, so the answer could be counted off the page; a surd was asked "for a fraction" that was a whole number in about one question in nine, and the fraction printed was not in lowest terms in a third of them; a nested root gave `sqrt(8)` and had only 28 different questions, now 90; the sphere-packing bound and the ISBN turned sound questions away only because a mistake came to the right answer or to no digit; and several forms had few different questions (a ring 9, chords and tangents 16 each, three loops 11 each), which were widened. The grading in the renderer found nothing this time.
+
 ## Mistakes the library looks for
 
-Forty-two grammars say what common mistakes lead to. `rhema run` lists them
+Forty-eight grammars say what common mistakes lead to. `rhema run` lists them
 under each answer, and none of these grammars asks a question in which a
 mistake changes the working and still gives the right answer (section 9 of
 `RHEMA_LANGUAGE_EXTENSIONS.md`).
@@ -1250,6 +1324,52 @@ mistake changes the working and still gives the right answer (section 9 of
 | | `negative_root` | gives the other root of the equation for the limit |
 | | `plain_average` | takes the mean of the first two terms for the limit of a weighted mean |
 | | `coefficient_taken` | takes a coefficient of the recurrence for the limit of the ratio of its terms |
+| `circles.rhm` | `diameter_for_radius` | uses the diameter where the radius belongs |
+| | `half_chord` | gives half the chord where the whole chord is asked |
+| | `pythagoras_added` | adds the squares of the distance and the radius for a tangent |
+| | `angle_not_halved` | takes the angle at the circumference to be the angle at the centre |
+| | `sums_equal` | takes the sums of the parts of two crossing chords to be equal, where their products are |
+| | `root_forgotten` | gives the product of the two distances along a secant, without its square root |
+| | `triangle_not_removed` | gives the area of the sector for that of the segment |
+| | `whole_chord_squared` | squares the whole chord, where half of it belongs |
+| `surds.rhm` | `square_left_inside` | takes only part of a square out of a root |
+| | `coefficients_only` | adds the numbers in front of roots that have not been simplified |
+| | `term_by_term` | multiplies whole part by whole part and root part by root part |
+| | `power_term_by_term` | squares the two terms one by one |
+| | `conjugate_sign_lost` | multiplies by the denominator itself, where its conjugate belongs |
+| | `extraneous_root` | gives the root of the squared equation that does not fit the equation |
+| `quadratic_forms.rhm` | `cross_not_halved` | puts the whole coefficient of `x y` into the matrix |
+| | `off_diagonal_once` | counts the cross term once |
+| | `diagonal_taken` | reads the largest or smallest value off the diagonal |
+| | `diagonal_signs_counted` | counts the positive entries on the diagonal for the positive eigenvalues |
+| | `bound_included` | admits the value at which the determinant is 0 |
+| | `square_not_divided` | takes the square of the cross term away without dividing it |
+| | `radius_ignored` | gives the value on the unit circle, without the square of the radius |
+| | `determinant_not_rooted` | divides by the determinant itself, where its square root belongs |
+| `algorithm_analysis.rhm` | `lengths_added` | adds the lengths of two nested loops |
+| | `square_taken` | takes the inner loop to run `n` times on every pass |
+| | `diagonal_counted` | counts the pairs with `i = j` among the pairs `i < j` |
+| | `half_of_n` | takes `n / 2` for the mean number of comparisons |
+| | `fencepost` | divides the distance by the step and forgets the first value |
+| | `rounded_up` | rounds the logarithm up, where it is rounded down |
+| | `one_fewer` | leaves out the last comparison of binary search |
+| | `branching_dropped` | leaves out the number of smaller problems in a recurrence |
+| | `other_exponent` | takes the smaller of the two exponents in the master theorem |
+| | `cube_taken` | takes all three loops to run `n` times |
+| | `every_pass_full` | takes every pass of the inner loop to be as long as the longest |
+| `coding_theory.rhm` | `agreements_counted` | counts the places where two words agree |
+| | `odd_parity` | makes the number of 1s odd |
+| | `detect_correct_swapped` | exchanges the numbers of errors detected and corrected |
+| | `first_pair_only` | gives the distance between the first two codewords only |
+| | `weights_ignored` | makes the plain sum of the digits of an ISBN divisible by 11 |
+| | `centre_left_out` | leaves the word itself out of the words near it |
+| | `counted_from_right` | counts the position from the right-hand end |
+| | `sum_left_out` | leaves the sum of the two generators out of a linear code |
+| `game_theory.rhm` | `players_swapped` | gives what the other player can be sure of |
+| | `rows_for_columns` | gives the other player's probability |
+| | `average_taken` | takes the mean of the four entries for the value |
+| | `column_ignored` | takes the column player to play both columns equally often |
+| | `saddle_assumed` | gives the largest of the row minima, as if there were a saddle point |
 
 An integral question of `calculus.rhm`, a modulus question of `complex.rhm`
 and a factoring question list none: their answers are not computed from the

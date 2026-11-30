@@ -1,0 +1,203 @@
+# ==========================================================================
+#  Matrix games
+#
+#  Two-person zero-sum games given by a payoff matrix: what each player
+#  can be sure of with one row or one column, the value of a game with a
+#  saddle point, the mixed strategies and the value of a 2 by 2 game
+#  without one, the expected payoff of two given mixed strategies, a 3 by
+#  3 game that dominance brings down to 2 by 2, and a game with two rows
+#  and three columns. It goes on from probability.rhm and
+#  linear_programming.rhm.
+#
+#  A 2 by 2 game without a saddle point has its two larger entries on one
+#  diagonal. A game with a saddle point is built round it: the entry is
+#  the smallest of its row and the largest of its column. In a game with
+#  a dominated row and column, and in one with a third column that does
+#  not come into play, the rows and columns are then put in another order.
+#  Probabilities and values are fractions.
+#
+#  Five mistakes are looked for: giving what the other player can be sure
+#  of, giving the column player's probability for the row player's or the
+#  other way, taking the mean of the entries for the value, taking the
+#  column player to play both columns equally often, and looking for a
+#  saddle point where there is none.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  what the row or the column player can be sure of with one row or
+#       column, the value of a game with a saddle point
+#    2  the row player's or the column player's mixed strategy or the
+#       value of a 2 by 2 game, the expected payoff of two mixed
+#       strategies
+#    3  the value of a 3 by 3 game after dominance, the value or the row
+#       player's strategy of a game with two rows and three columns
+# ==========================================================================
+
+attribute cost = 2 split
+
+let game = "In a two-person zero-sum game the row player chooses a row and the column player a column of the matrix [`M`], and the entry there is what the column player pays the row player. "
+
+mistake players_swapped "gives what the other player can be sure of: the smallest of the column maxima for the largest of the row minima, or the other way"
+mistake rows_for_columns "works with the rows where the columns belong, and gives the other player's probability"
+mistake average_taken "takes the mean of the four entries for the value of the game"
+mistake column_ignored "takes the column player to play the two columns equally often"
+mistake saddle_assumed "gives the largest of the row minima, as if the game had a saddle point"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A 2 by 2 game with no saddle point: the entries on one diagonal are
+# both larger than those on the other.
+synth one_one on C
+synth one_two on C
+synth two_one on C
+synth two_two on C
+
+start Q
+
+C -> integer_between(-6, 6) integer_between(-6, 6) integer_between(1, 6) integer_between(1, 6) {
+  one_one = max($1.value, $2.value) + $3.value
+  one_two = $1.value
+  two_one = $2.value
+  two_two = max($1.value, $2.value) + $4.value
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# The row player can be sure of the largest of the row minima, and the
+# column player of paying no more than the smallest of the column maxima.
+Q -> "pure" integer_between(-9, 9) integer_between(-9, 9) integer_between(-9, 9) integer_between(-9, 9) integer_between(-9, 9) integer_between(-9, 9) integer_between(-9, 9) integer_between(-9, 9) integer_between(-9, 9) integer_between(0, 1) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($11.value = 0, "lower_value", "upper_value")
+  let lower = max(min($2.value, min($3.value, $4.value)), max(min($5.value, min($6.value, $7.value)), min($8.value, min($9.value, $10.value))))
+  let upper = min(max($2.value, max($5.value, $8.value)), min(max($3.value, max($6.value, $9.value)), max($4.value, max($7.value, $10.value))))
+  text = game ++ "Here [`M = " ++ matrix_latex(matrix3($2.value, $3.value, $4.value, $5.value, $6.value, $7.value, $8.value, $9.value, $10.value))
+         ++ "`]. " ++ cond($11.value = 0,
+                           "What is the largest payoff the row player can be sure of by keeping to one row?",
+                           "What is the smallest payment the column player can be sure not to go over by keeping to one column?")
+  answer_value = cond($11.value = 0, lower, upper)
+  mistake players_swapped answer_value = cond($11.value = 0, upper, lower)
+}
+
+# The entry v is the smallest of its row and the largest of its column,
+# so the value of the game is v whatever the other four entries are. The
+# rows and the columns are then moved round.
+Q -> "saddle" integer_between(-5, 5) integer_between(0, 4) integer_between(0, 4) integer_between(0, 4) integer_between(0, 4) integer_between(-9, 9) integer_between(-9, 9) integer_between(-9, 9) integer_between(-9, 9) integer_between(0, 2) integer_between(0, 2) when cost = 1 {
+  cost = -1
+  kind = "saddle_value"
+  let v = $2.value
+  let base = matrix3(v, v + $3.value, v + $4.value, v - $5.value, $7.value, $8.value, v - $6.value, $9.value, $10.value)
+  let rows = cond($11.value = 0, matrix_identity(3), cond($11.value = 1, matrix3(0, 1, 0, 0, 0, 1, 1, 0, 0), matrix3(0, 0, 1, 1, 0, 0, 0, 1, 0)))
+  let columns = cond($12.value = 0, matrix_identity(3), cond($12.value = 1, matrix3(0, 1, 0, 0, 0, 1, 1, 0, 0), matrix3(0, 0, 1, 1, 0, 0, 0, 1, 0)))
+  text = game ++ "Here [`M = " ++ matrix_latex(matrix_multiply(rows, matrix_multiply(base, columns)))
+         ++ "`], which has a saddle point. Find the value of the game."
+  answer_value = v
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# For the game with rows (a, b) and (c, d) and no saddle point, with
+# D = a - b - c + d: the row player plays the first row with probability
+# (d - c) / D, the column player the first column with probability
+# (d - b) / D, and the value is (a d - b c) / D. The third child says
+# whether the two columns change places.
+Q -> "mixed" C integer_between(0, 1) integer_between(0, 2) when cost = 2 weight 3 {
+  cost = -2
+  kind = cond($4.value = 0, "row_probability", cond($4.value = 1, "column_probability", "game_value"))
+  let a = cond($3.value = 0, $2.one_one, $2.one_two)
+  let b = cond($3.value = 0, $2.one_two, $2.one_one)
+  let c = cond($3.value = 0, $2.two_one, $2.two_two)
+  let d = cond($3.value = 0, $2.two_two, $2.two_one)
+  let whole = a - b - c + d
+  let p = (d - c) / whole
+  let q = (d - b) / whole
+  let v = (a * d - b * c) / whole
+  let mean = (a + b + c + d) / 4
+  require $4.value != 2 or mean = v or abs(mean - v) * 100 > abs(v)
+  text = game ++ "Here [`M = " ++ matrix_latex(matrix2(a, b, c, d)) ++ "`], which has no saddle point. "
+         ++ cond($4.value = 0, "With what probability should the row player play the first row?",
+                 cond($4.value = 1, "With what probability should the column player play the first column?", "Find the value of the game."))
+  answer_value = cond($4.value = 0, p, cond($4.value = 1, q, v))
+  mistake rows_for_columns answer_value = cond($4.value = 0, q, cond($4.value = 1, p, answer_value))
+  mistake average_taken answer_value = cond($4.value = 2, mean, answer_value)
+}
+
+# With the first row played with probability p and the first column with
+# probability q, the expected payoff is
+# p q a + p (1 - q) b + (1 - p) q c + (1 - p)(1 - q) d.
+Q -> "expected" integer_between(-9, 9) integer_between(-9, 9) integer_between(-9, 9) integer_between(-9, 9) integer_between(1, 5) integer_between(1, 5) when cost = 2 weight 2 {
+  cost = -2
+  kind = "expected_payoff"
+  let a = $2.value
+  let b = $3.value
+  let c = $4.value
+  let d = $5.value
+  let p = cond($6.value = 1, 1 / 2, cond($6.value = 2, 1 / 3, cond($6.value = 3, 2 / 3, cond($6.value = 4, 1 / 4, 3 / 4))))
+  let q = cond($7.value = 1, 1 / 2, cond($7.value = 2, 1 / 3, cond($7.value = 3, 2 / 3, cond($7.value = 4, 1 / 4, 3 / 4))))
+  let payoff = p * q * a + p * (1 - q) * b + (1 - p) * q * c + (1 - p) * (1 - q) * d
+  let even = p * (a + b) / 2 + (1 - p) * (c + d) / 2
+  require even = payoff or abs(even - payoff) * 100 > abs(payoff)
+  text = game ++ "Here [`M = " ++ matrix_latex(matrix2(a, b, c, d)) ++ "`]. The row player plays the first row with probability [`"
+         ++ number_latex(p) ++ "`] and the column player the first column with probability [`" ++ number_latex(q)
+         ++ "`], each without knowing what the other does. Find the expected payoff to the row player."
+  answer_value = payoff
+  mistake column_ignored answer_value = even
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# The 2 by 2 game of rows (a, b) and (c, d), with a third row
+# (a - e1, b - e2, b), smaller than the first, and a third column
+# (b + f1, d + f2, b), larger than the second. With these two struck out
+# the game left has the value (a d - b c) / (a - b - c + d). The largest
+# of the row minima is the larger of b and c.
+Q -> "dominance" C integer_between(1, 3) integer_between(1, 3) integer_between(1, 3) integer_between(1, 3) integer_between(0, 2) integer_between(0, 2) when cost = 3 {
+  cost = -3
+  kind = "dominance_value"
+  let a = $2.one_one
+  let b = $2.one_two
+  let c = $2.two_one
+  let d = $2.two_two
+  let v = (a * d - b * c) / (a - b - c + d)
+  let lower = max(b, c)
+  require abs(v - lower) * 100 > abs(v)
+  let base = matrix3(a, b, b + $5.value, c, d, d + $6.value, a - $3.value, b - $4.value, b)
+  let rows = cond($7.value = 0, matrix_identity(3), cond($7.value = 1, matrix3(0, 1, 0, 0, 0, 1, 1, 0, 0), matrix3(0, 0, 1, 1, 0, 0, 0, 1, 0)))
+  let columns = cond($8.value = 0, matrix_identity(3), cond($8.value = 1, matrix3(0, 1, 0, 0, 0, 1, 1, 0, 0), matrix3(0, 0, 1, 1, 0, 0, 0, 1, 0)))
+  text = game ++ "Here [`M = " ++ matrix_latex(matrix_multiply(rows, matrix_multiply(base, columns))) ++ "`]. Find the value of the game."
+  answer_value = v
+  mistake saddle_assumed answer_value = lower
+}
+
+# Rows (a, b, g) and (c, d, h). With the first row played with the
+# probability p = (d - c) / (a - b - c + d) the first two columns both
+# pay v, and the third pays more, so the column player keeps to the first
+# two and the value is v. The third column is not larger entry by entry
+# than either of the others. The columns are then moved round.
+Q -> "three_columns" C integer_between(-6, 12) integer_between(-6, 12) integer_between(0, 2) integer_between(0, 1) when cost = 3 weight 12 {
+  cost = -3
+  kind = cond($6.value = 0, "three_columns_value", "three_columns_row")
+  let a = $2.one_one
+  let b = $2.one_two
+  let c = $2.two_one
+  let d = $2.two_two
+  let g = $3.value
+  let h = $4.value
+  let whole = a - b - c + d
+  let p = (d - c) / whole
+  let v = (a * d - b * c) / whole
+  let lower = max(min(a, min(b, g)), min(c, min(d, h)))
+  require p * g + (1 - p) * h > v
+  require (g < a or h < c) and (g < b or h < d)
+  require $6.value = 1 or abs(v - lower) * 100 > abs(v)
+  let columns = cond($5.value = 0, matrix_identity(3), cond($5.value = 1, matrix3(0, 1, 0, 0, 0, 1, 1, 0, 0), matrix3(0, 0, 1, 1, 0, 0, 0, 1, 0)))
+  text = game ++ "Here [`M = " ++ matrix_latex(matrix_multiply(matrix_augment(matrix2(a, b, c, d), matrix_column(vector2(g, h))), columns))
+         ++ "`]. " ++ cond($6.value = 0, "Find the value of the game.", "With what probability should the row player play the first row?")
+  answer_value = cond($6.value = 0, v, p)
+  mistake saddle_assumed answer_value = cond($6.value = 0, lower, answer_value)
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

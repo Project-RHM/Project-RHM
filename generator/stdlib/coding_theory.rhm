@@ -1,0 +1,228 @@
+# ==========================================================================
+#  Codes that detect and correct errors
+#
+#  Binary words and codes: the Hamming distance between two words, a
+#  parity bit, how many errors a code of a given minimum distance detects
+#  and corrects, the minimum distance of a small code and of a linear
+#  code, the check digit of an ISBN-10, the number of words near a given
+#  word, the sphere-packing bound, and the position of the wrong bit in a
+#  word of the Hamming code of length 7. It goes on from
+#  base_conversion.rhm and modular_arithmetic.rhm.
+#
+#  A word of 8 bits is two halves of 4 bits, each drawn bit by bit. A word
+#  of the Hamming code is made from 4 data bits, with its check bits in
+#  the positions 1, 2 and 4, and then one bit is changed. An ISBN-10 is
+#  given by its first nine digits; one whose check digit would be 10 (an
+#  X) is not asked.
+#
+#  Eight mistakes are looked for: counting the places where two words
+#  agree, making the number of 1s odd, exchanging the numbers of errors
+#  detected and corrected, looking at the first two codewords only,
+#  leaving the weights out of an ISBN, leaving the word itself out of the
+#  words near it, counting positions from the right, and leaving the sum
+#  out of a linear code.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the distance between two words, a parity bit, the errors a code
+#       detects or corrects
+#    2  the minimum distance of three codewords, the check digit of an
+#       ISBN-10, the number of words within distance 1 or 2 of a word
+#    3  the sphere-packing bound, the wrong bit of a Hamming codeword,
+#       the minimum distance of a linear code with two generators
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake agreements_counted "counts the places where the two words agree, where the distance counts those where they differ"
+mistake odd_parity "makes the number of 1s odd, where it is to be even"
+mistake detect_correct_swapped "exchanges the two numbers: d - 1 errors are detected, and half of that, rounded down, corrected"
+mistake first_pair_only "gives the distance between the first two codewords, where a smaller one is found with the third"
+mistake weights_ignored "makes the plain sum of the ten digits divisible by 11, without the weights 1 to 10"
+mistake centre_left_out "leaves the word itself out of the words near it"
+mistake counted_from_right "counts the position from the right-hand end"
+mistake sum_left_out "takes the smaller of the weights of the two given words, where their sum is a codeword too and may weigh less"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# Four bits: as they are written, and as a number from 0 to 15.
+synth bits on W
+synth number on W
+
+start Q
+
+W -> integer_between(0, 1) integer_between(0, 1) integer_between(0, 1) integer_between(0, 1) {
+  bits = str($1.value) ++ str($2.value) ++ str($3.value) ++ str($4.value)
+  number = 8 * $1.value + 4 * $2.value + 2 * $3.value + $4.value
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# The distance is the number of 1s in the sum of the two words bit by
+# bit. It is not 0, and not 4, where agreeing and differing places are as
+# many.
+Q -> "distance" W W W W when cost = 1 weight 2 {
+  cost = -1
+  kind = "hamming_distance"
+  let upper = bit_xor($2.number, $4.number)
+  let lower = bit_xor($3.number, $5.number)
+  let apart = bit_and(upper, 1) + bit_and(upper, 2) / 2 + bit_and(upper, 4) / 4 + bit_and(upper, 8) / 8
+              + bit_and(lower, 1) + bit_and(lower, 2) / 2 + bit_and(lower, 4) / 4 + bit_and(lower, 8) / 8
+  require apart != 0 and apart != 4
+  text = "Find the Hamming distance between the words [`\mathtt{" ++ $2.bits ++ $3.bits ++ "}`] and [`\mathtt{" ++ $4.bits ++ $5.bits ++ "}`]."
+  answer_value = apart
+  mistake agreements_counted answer_value = 8 - apart
+}
+
+# The bit that makes the number of 1s even is the number of 1s modulo 2.
+Q -> "parity" W W when cost = 1 {
+  cost = -1
+  kind = "parity_bit"
+  let ones = bit_and($2.number, 1) + bit_and($2.number, 2) / 2 + bit_and($2.number, 4) / 4 + bit_and($2.number, 8) / 8
+             + bit_and($3.number, 1) + bit_and($3.number, 2) / 2 + bit_and($3.number, 4) / 4 + bit_and($3.number, 8) / 8
+  text = "The word [`\mathtt{" ++ $2.bits ++ $3.bits ++ "}`] is sent with one more bit after it, chosen so that the number of [`1`]s"
+         ++ " sent is even. What is that bit?"
+  answer_value = bit_and(ones, 1)
+  mistake odd_parity answer_value = 1 - bit_and(ones, 1)
+}
+
+# A code of minimum distance d detects d - 1 errors and corrects t, where
+# d is 2 t + 1 or 2 t + 2.
+Q -> "capability" integer_between(1, 5) integer_between(1, 2) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = cond($4.value = 0, "errors_detected", "errors_corrected")
+  let d = 2 * $2.value + $3.value
+  text = "A code has the minimum distance [`" ++ str(d) ++ "`]. What is the largest number of errors in a word that it is sure to "
+         ++ cond($4.value = 0, "detect?", "correct?")
+  answer_value = cond($4.value = 0, d - 1, $2.value)
+  mistake detect_correct_swapped answer_value = cond($4.value = 0, $2.value, d - 1)
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# Three different words of 8 bits: the smallest of their three distances.
+Q -> "minimum" W W W W W W when cost = 2 {
+  cost = -2
+  kind = "minimum_distance"
+  let a = bit_xor($2.number, $4.number)
+  let b = bit_xor($3.number, $5.number)
+  let c = bit_xor($2.number, $6.number)
+  let d = bit_xor($3.number, $7.number)
+  let e = bit_xor($4.number, $6.number)
+  let f = bit_xor($5.number, $7.number)
+  let one_two = bit_and(a, 1) + bit_and(a, 2) / 2 + bit_and(a, 4) / 4 + bit_and(a, 8) / 8
+                + bit_and(b, 1) + bit_and(b, 2) / 2 + bit_and(b, 4) / 4 + bit_and(b, 8) / 8
+  let one_three = bit_and(c, 1) + bit_and(c, 2) / 2 + bit_and(c, 4) / 4 + bit_and(c, 8) / 8
+                  + bit_and(d, 1) + bit_and(d, 2) / 2 + bit_and(d, 4) / 4 + bit_and(d, 8) / 8
+  let two_three = bit_and(e, 1) + bit_and(e, 2) / 2 + bit_and(e, 4) / 4 + bit_and(e, 8) / 8
+                  + bit_and(f, 1) + bit_and(f, 2) / 2 + bit_and(f, 4) / 4 + bit_and(f, 8) / 8
+  require one_two != 0 and one_three != 0 and two_three != 0
+  text = "A code has the three codewords [`\mathtt{" ++ $2.bits ++ $3.bits ++ "}`], [`\mathtt{" ++ $4.bits ++ $5.bits ++ "}`] and [`\mathtt{"
+         ++ $6.bits ++ $7.bits ++ "}`]. Find its minimum distance."
+  answer_value = min(one_two, min(one_three, two_three))
+  mistake first_pair_only answer_value = one_two
+}
+
+# d1 + 2 d2 + ... + 10 d10 is divisible by 11, and 10 is -1 modulo 11, so
+# d10 is d1 + 2 d2 + ... + 9 d9 modulo 11. With the plain sum of the
+# digits made divisible, d10 would be minus that sum modulo 11; where that
+# is 10, which is no digit, the mistake is not listed.
+Q -> "isbn" integer_between(0, 9) integer_between(0, 9) integer_between(0, 9) integer_between(0, 9) integer_between(0, 9) integer_between(0, 9) integer_between(0, 9) integer_between(0, 9) integer_between(0, 9) when cost = 2 {
+  cost = -2
+  kind = "isbn_check_digit"
+  let weighted = $2.value + 2 * $3.value + 3 * $4.value + 4 * $5.value + 5 * $6.value + 6 * $7.value + 7 * $8.value + 8 * $9.value
+                 + 9 * $10.value
+  let unweighted = $2.value + $3.value + $4.value + $5.value + $6.value + $7.value + $8.value + $9.value + $10.value
+  let digit = pow_mod(weighted + 11, 1, 11)
+  let other = pow_mod(110 - unweighted, 1, 11)
+  require digit != 10
+  text = "The ten digits [`d_1 d_2 \ldots d_{10}`] of an ISBN-10 make [`d_1 + 2d_2 + 3d_3 + \cdots + 10d_{10}`] divisible by [`11`]."
+         ++ " The first nine digits of one are [`\mathtt{" ++ str($2.value) ++ str($3.value) ++ str($4.value) ++ str($5.value) ++ str($6.value)
+         ++ str($7.value) ++ str($8.value) ++ str($9.value) ++ str($10.value) ++ "}`]. Find its tenth digit."
+  answer_value = digit
+  mistake weights_ignored answer_value = cond(other = 10, digit, other)
+}
+
+# The words within distance 1 of a word of length n: itself and n more;
+# within distance 2, (n choose 2) more again.
+Q -> "ball" integer_between(5, 15) integer_between(1, 2) when cost = 2 {
+  cost = -2
+  kind = "words_nearby"
+  let n = $2.value
+  let around = n + cond($3.value = 1, 0, choose(n, 2))
+  text = "How many binary words of length [`" ++ str(n) ++ "`] are at a Hamming distance of at most [`" ++ str($3.value)
+         ++ "`] from a given word of that length?"
+  answer_value = 1 + around
+  mistake centre_left_out answer_value = around
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# A code of length n that corrects t errors has at most 2^n / V words,
+# rounded down, where V is the number of words within distance t of one
+# word. A quotient is rounded down by taking the remainder off first.
+# Where leaving the word itself out of V gives the same bound, that
+# mistake is not listed.
+Q -> "bound" integer_between(5, 12) integer_between(1, 2) when cost = 3 weight 2 {
+  cost = -3
+  kind = "sphere_bound"
+  let n = $2.value
+  let volume = 1 + n + cond($3.value = 1, 0, choose(n, 2))
+  let most = (2 ^ n - pow_mod(2 ^ n, 1, volume)) / volume
+  let wrong = (2 ^ n - pow_mod(2 ^ n, 1, volume - 1)) / (volume - 1)
+  text = "A binary code of length [`" ++ str(n) ++ "`] corrects every pattern of up to [`" ++ str($3.value) ++ "`] "
+         ++ cond($3.value = 1, "error", "errors") ++ ". By the sphere-packing bound, what is the largest number of codewords it can have?"
+  answer_value = most
+  mistake centre_left_out answer_value = wrong
+}
+
+# The check bits in the positions 1, 2 and 4 make the position numbers of
+# the 1s add up to 0 bit by bit. With one bit changed they add up to the
+# number of its position.
+Q -> "syndrome" W integer_between(1, 7) when cost = 3 weight 2 {
+  cost = -3
+  kind = "hamming_position"
+  let third = bit_and($2.number, 8) / 8
+  let fifth = bit_and($2.number, 4) / 4
+  let sixth = bit_and($2.number, 2) / 2
+  let seventh = bit_and($2.number, 1)
+  let first = bit_xor(third, bit_xor(fifth, seventh))
+  let second = bit_xor(third, bit_xor(sixth, seventh))
+  let fourth = bit_xor(fifth, bit_xor(sixth, seventh))
+  let e = $3.value
+  text = "In the Hamming code of length [`7`], a word is a codeword when the position numbers of its [`1`]s, written in binary and added"
+         ++ " bit by bit without carrying, give [`0`]; the positions are numbered [`1`] to [`7`] from the left."
+         ++ " Exactly one bit of the received word [`\mathtt{"
+         ++ str(cond(e = 1, 1 - first, first)) ++ str(cond(e = 2, 1 - second, second)) ++ str(cond(e = 3, 1 - third, third))
+         ++ str(cond(e = 4, 1 - fourth, fourth)) ++ str(cond(e = 5, 1 - fifth, fifth)) ++ str(cond(e = 6, 1 - sixth, sixth))
+         ++ str(cond(e = 7, 1 - seventh, seventh)) ++ "}`] is wrong. In which position is it?"
+  answer_value = e
+  mistake counted_from_right answer_value = 8 - e
+}
+
+# The code of 0, u, v and u + v: its minimum distance is the smallest of
+# the weights of u, v and u + v. The two words are different and neither
+# is 0.
+Q -> "linear" W W W W when cost = 3 weight 2 {
+  cost = -3
+  kind = "linear_minimum"
+  let a = bit_xor($2.number, $4.number)
+  let b = bit_xor($3.number, $5.number)
+  let one = bit_and($2.number, 1) + bit_and($2.number, 2) / 2 + bit_and($2.number, 4) / 4 + bit_and($2.number, 8) / 8
+            + bit_and($3.number, 1) + bit_and($3.number, 2) / 2 + bit_and($3.number, 4) / 4 + bit_and($3.number, 8) / 8
+  let two = bit_and($4.number, 1) + bit_and($4.number, 2) / 2 + bit_and($4.number, 4) / 4 + bit_and($4.number, 8) / 8
+            + bit_and($5.number, 1) + bit_and($5.number, 2) / 2 + bit_and($5.number, 4) / 4 + bit_and($5.number, 8) / 8
+  let both = bit_and(a, 1) + bit_and(a, 2) / 2 + bit_and(a, 4) / 4 + bit_and(a, 8) / 8
+             + bit_and(b, 1) + bit_and(b, 2) / 2 + bit_and(b, 4) / 4 + bit_and(b, 8) / 8
+  require one != 0 and two != 0 and both != 0
+  text = "A code consists of [`\mathtt{00000000}`], [`u = \mathtt{" ++ $2.bits ++ $3.bits ++ "}`], [`v = \mathtt{" ++ $4.bits ++ $5.bits
+         ++ "}`] and the sum [`u + v`], taken bit by bit modulo [`2`]. Find its minimum distance."
+  answer_value = min(both, min(one, two))
+  mistake sum_left_out answer_value = min(one, two)
+}
+
+prompt "{Q.text}"
+answer Q.answer_value
