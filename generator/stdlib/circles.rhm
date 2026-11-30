@@ -1,0 +1,230 @@
+# ==========================================================================
+#  Circles
+#
+#  The geometry of a circle: the length of an arc and the area of a
+#  sector, the area from the circumference and the other way, a chord and
+#  its distance from the centre, a tangent from a point outside, the angle
+#  an arc subtends at the centre and at the circumference, the opposite
+#  angles of a quadrilateral in a circle, two chords that cross, a tangent
+#  and a secant from one point, the area of a segment, and the area
+#  between two circles with one centre. It goes on from triangles.rhm and
+#  solid_geometry.rhm; conic_sections.rhm asks for the equation of a
+#  circle.
+#
+#  A chord, its distance from the centre and the radius, and a tangent,
+#  the radius and the distance of the point from the centre, are the sides
+#  of a right triangle with whole sides. An angle at the centre is a
+#  multiple of 15 degrees. A length of an arc or an area is a fraction
+#  times pi, a `plain` answer; the area of a segment has a square root of 3
+#  in it as well, for an angle of 60 or 120 degrees.
+#
+#  Eight mistakes are looked for: using a diameter where the radius
+#  belongs, giving half a chord for the chord, adding the squares for a
+#  tangent, taking the angle at the circumference to be the angle at the
+#  centre, taking the sums of the parts of two crossing chords to be
+#  equal, leaving out the square root for a tangent and a secant, giving
+#  a sector for a segment, and squaring a whole chord where half of it
+#  belongs.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the length of an arc or the area of a sector, the area of a circle
+#       from its circumference or the circumference from its area
+#    2  a chord from its distance from the centre or the distance from the
+#       chord, a tangent from a point outside, the angle at the
+#       circumference or at the centre, the opposite angle of a
+#       quadrilateral in a circle
+#    3  two chords that cross, a tangent and a secant from one point, the
+#       area of a segment, the area between two circles with one centre
+# ==========================================================================
+
+attribute cost = 2 split
+
+let pi = formula_pi()
+let exact = " Give the exact value, with [`\pi`] written as pi."
+
+mistake diameter_for_radius "uses the diameter where the radius belongs"
+mistake half_chord "gives half the chord, the side of the right triangle, where the whole chord is asked"
+mistake pythagoras_added "adds the squares of the distance and the radius, where the tangent is a shorter side of the right triangle"
+mistake angle_not_halved "takes the angle at the circumference to be equal to the angle at the centre"
+mistake sums_equal "takes the sums of the two parts of the chords to be equal, where their products are"
+mistake root_forgotten "gives the product of the two distances along the secant, without its square root"
+mistake triangle_not_removed "gives the area of the sector, without taking the triangle away"
+mistake whole_chord_squared "squares the whole chord, where half of it is the side of the right triangle"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A right triangle with whole sides, not more than 30 long.
+synth short on T
+synth long on T
+synth longest on T
+
+start Q
+
+T -> integer_between(1, 5) integer_between(1, 6) {
+  let a = cond($1.value = 1, 3, cond($1.value = 2, 5, cond($1.value = 3, 8, cond($1.value = 4, 7, 20))))
+  let b = cond($1.value = 1, 4, cond($1.value = 2, 12, cond($1.value = 3, 15, cond($1.value = 4, 24, 21))))
+  let c = cond($1.value = 1, 5, cond($1.value = 2, 13, cond($1.value = 3, 17, cond($1.value = 4, 25, 29))))
+  require c * $2.value <= 30
+  short = a * $2.value
+  long = b * $2.value
+  longest = c * $2.value
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# An angle of 15 t degrees at the centre of a circle of radius r: the arc
+# is r t pi / 12 long and the sector has the area r^2 t pi / 24. The
+# radius or the diameter is given.
+Q -> "arc" integer_between(2, 12) integer_between(2, 22) integer_between(0, 1) integer_between(0, 1) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($4.value = 0, "arc_length", "sector_area")
+  let r = $2.value
+  let arc = r * $3.value / 12
+  let sector = r ^ 2 * $3.value / 24
+  text = "A circle has a " ++ cond($5.value = 0, "radius", "diameter") ++ " of [`" ++ str(cond($5.value = 0, r, 2 * r))
+         ++ "`] centimetres. Find the " ++ cond($4.value = 0, "length of an arc", "area of a sector") ++ " of the circle with an angle of [`"
+         ++ str(15 * $3.value) ++ "^{\circ}`] at the centre, in " ++ cond($4.value = 0, "centimetres.", "square centimetres.") ++ exact
+  answer_value = plain(formula_multiply(formula_constant(cond($4.value = 0, arc, sector)), pi))
+  mistake diameter_for_radius answer_value = cond($5.value = 0, answer_value,
+                                                  plain(formula_multiply(formula_constant(cond($4.value = 0, 2 * arc, 4 * sector)), pi)))
+}
+
+# A circle of radius r has the circumference 2 r pi and the area r^2 pi.
+# The circumference divided by pi is the diameter, not the radius.
+Q -> "round" integer_between(2, 17) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = cond($3.value = 0, "area_from_circumference", "circumference_from_area")
+  let r = $2.value
+  text = cond($3.value = 0,
+              "The circumference of a circle is [`" ++ str(2 * r) ++ "\pi`] centimetres. Find its area, in square centimetres.",
+              "The area of a circle is [`" ++ str(r ^ 2) ++ "\pi`] square centimetres. Find its circumference, in centimetres.")
+         ++ exact
+  answer_value = plain(formula_multiply(formula_constant(cond($3.value = 0, r ^ 2, 2 * r)), pi))
+  mistake diameter_for_radius answer_value = cond($3.value = 0, plain(formula_multiply(formula_constant(4 * r ^ 2), pi)), answer_value)
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# Half the chord, its distance from the centre and the radius are the
+# sides of a right triangle. The third child says which of the two
+# shorter sides is the distance, the fourth which of the two is asked.
+Q -> "chord" T integer_between(0, 1) integer_between(0, 1) when cost = 2 weight 4 {
+  cost = -2
+  kind = cond($4.value = 0, "chord_length", "chord_distance")
+  let near = cond($3.value = 0, $2.short, $2.long)
+  let half = cond($3.value = 0, $2.long, $2.short)
+  text = cond($4.value = 0,
+              "A chord of a circle of radius [`" ++ str($2.longest) ++ "`] centimetres is [`" ++ str(near)
+              ++ "`] centimetres from the centre. Find the length of the chord, in centimetres.",
+              "A chord [`" ++ str(2 * half) ++ "`] centimetres long is drawn in a circle of radius [`" ++ str($2.longest)
+              ++ "`] centimetres. Find the distance of the chord from the centre, in centimetres.")
+  answer_value = cond($4.value = 0, 2 * half, near)
+  mistake half_chord answer_value = cond($4.value = 0, half, answer_value)
+}
+
+# A tangent meets the radius to its point of contact at a right angle, so
+# the tangent, the radius and the distance of the point from the centre
+# are the sides of a right triangle, the distance the longest.
+Q -> "tangent" T integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = "tangent_length"
+  let r = cond($3.value = 0, $2.short, $2.long)
+  text = "A point is [`" ++ str($2.longest) ++ "`] centimetres from the centre of a circle of radius [`" ++ str(r)
+         ++ "`] centimetres. Find the length of a tangent from the point to the circle, in centimetres."
+  answer_value = cond($3.value = 0, $2.long, $2.short)
+  mistake pythagoras_added answer_value = plain(formula_sqrt(formula_constant($2.longest ^ 2 + r ^ 2)))
+}
+
+# The angle an arc subtends at the centre is twice the angle it subtends
+# at the circumference; the opposite angles of a quadrilateral in a
+# circle add up to 180 degrees.
+Q -> "angles" integer_between(10, 85) integer_between(0, 2) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($3.value = 0, "angle_at_circumference", cond($3.value = 1, "angle_at_centre", "cyclic_opposite"))
+  let half = $2.value
+  let corner = $2.value + 35
+  require $3.value != 2 or corner != 90
+  text = cond($3.value = 0,
+              "An arc of a circle subtends an angle of [`" ++ str(2 * half)
+              ++ "^{\circ}`] at the centre. Find the angle it subtends at a point on the rest of the circle, in degrees.",
+              cond($3.value = 1,
+                   "An arc of a circle subtends an angle of [`" ++ str(half)
+                   ++ "^{\circ}`] at a point on the rest of the circle. Find the angle it subtends at the centre, in degrees.",
+                   "The four corners of the quadrilateral [`ABCD`] lie on a circle, and its angle at [`A`] is [`" ++ str(corner)
+                   ++ "^{\circ}`]. Find its angle at [`C`], in degrees."))
+  answer_value = cond($3.value = 0, half, cond($3.value = 1, 2 * half, 180 - corner))
+  mistake angle_not_halved answer_value = cond($3.value = 0, 2 * half, cond($3.value = 1, half, answer_value))
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# Two chords AB and CD that cross at P have PA PB = PC PD.
+Q -> "chords" integer_between(2, 9) integer_between(2, 9) integer_between(2, 12) when cost = 3 weight 2 {
+  cost = -3
+  kind = "crossing_chords"
+  let first = $2.value
+  let second = $3.value
+  let third = $4.value
+  let fourth = first * second / third
+  let summed = first + second - third
+  require third != first and third != second
+  require summed > 0 and abs(summed - fourth) * 100 > fourth
+  text = "Two chords [`AB`] and [`CD`] of a circle cross at [`P`], with [`PA = " ++ str(first) ++ "`], [`PB = " ++ str(second)
+         ++ "`] and [`PC = " ++ str(third) ++ "`], in centimetres. Find [`PD`], in centimetres."
+  answer_value = fourth
+  mistake sums_equal answer_value = summed
+}
+
+# A tangent PT and a line through P that cuts the circle at A and B have
+# PT^2 = PA PB. With PA = m u^2 and PB = m v^2 the tangent is m u v.
+Q -> "secant" integer_between(1, 3) integer_between(1, 4) integer_between(2, 5) when cost = 3 weight 2 {
+  cost = -3
+  kind = "tangent_secant"
+  require $3.value < $4.value
+  let near = $2.value * $3.value ^ 2
+  let far = $2.value * $4.value ^ 2
+  require near >= 2
+  text = "A line through a point [`P`] outside a circle cuts the circle at [`A`] and [`B`], with [`PA = " ++ str(near) ++ "`] and [`PB = "
+         ++ str(far) ++ "`], in centimetres. Find the length of a tangent from [`P`] to the circle, in centimetres."
+  answer_value = $2.value * $3.value * $4.value
+  mistake root_forgotten answer_value = near * far
+}
+
+# A chord that subtends 60, 90 or 120 degrees at the centre of a circle of
+# radius r cuts off a segment: the sector, r^2 pi / 6, r^2 pi / 4 or
+# r^2 pi / 3, less the triangle, r^2 sqrt(3) / 4, r^2 / 2 or
+# r^2 sqrt(3) / 4. The radius is even.
+Q -> "segment" integer_between(1, 6) integer_between(0, 2) when cost = 3 {
+  cost = -3
+  kind = "segment_area"
+  let r = 2 * $2.value
+  let sector = formula_multiply(formula_constant(r ^ 2 / cond($3.value = 0, 6, cond($3.value = 1, 4, 3))), pi)
+  let triangle = cond($3.value = 1, formula_constant(r ^ 2 / 2),
+                      formula_multiply(formula_constant(r ^ 2 / 4), formula_sqrt(formula_constant(3))))
+  text = "A chord of a circle of radius [`" ++ str(r) ++ "`] centimetres subtends an angle of [`"
+         ++ cond($3.value = 0, "60", cond($3.value = 1, "90", "120"))
+         ++ "^{\circ}`] at the centre. Find the area of the smaller of the two parts into which the chord cuts the circle, in square centimetres."
+         ++ " Give the exact value, with [`\pi`] written as pi and a square root written as sqrt."
+  answer_value = plain(formula_subtract(sector, triangle))
+  mistake triangle_not_removed answer_value = plain(sector)
+}
+
+# A chord of the larger circle that touches the smaller one: half of it,
+# the smaller radius and the larger radius are the sides of a right
+# triangle, so the area between the circles is pi times the square of
+# half the chord, whatever the two radii are.
+Q -> "ring" integer_between(2, 17) when cost = 3 {
+  cost = -3
+  kind = "ring_area"
+  text = "Two circles have the same centre. A chord of the larger circle touches the smaller circle and is [`" ++ str(2 * $2.value)
+         ++ "`] centimetres long. Find the area between the two circles, in square centimetres." ++ exact
+  answer_value = plain(formula_multiply(formula_constant($2.value ^ 2), pi))
+  mistake whole_chord_squared answer_value = plain(formula_multiply(formula_constant(4 * $2.value ^ 2), pi))
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

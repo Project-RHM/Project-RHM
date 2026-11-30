@@ -1,0 +1,222 @@
+# ==========================================================================
+#  Quadratic forms
+#
+#  A quadratic form in two variables and its symmetric matrix: the
+#  determinant of the matrix, the value of the form at a vector, its
+#  largest and smallest values on a circle, the number of positive
+#  eigenvalues, the largest cross coefficient for which a form is positive
+#  definite, the coefficient left after completing the square, and the
+#  area of the ellipse that a positive definite form cuts out. It goes on
+#  from eigen.rhm and matrix_powers.rhm; optimization.rhm uses the second
+#  derivatives of a function in the same way.
+#
+#  A form whose largest and smallest values are asked is made from its
+#  eigenvalues: lambda I + k v v^T for a direction v with whole entries
+#  has the eigenvalues lambda and lambda + k |v|^2, and whole entries. The
+#  forms of the ellipses come from a list in which the determinant of the
+#  matrix is a square.
+#
+#  Eight mistakes are looked for: putting the whole cross coefficient into
+#  the matrix, counting the cross term once, reading the largest or
+#  smallest value off the diagonal, counting the signs of the diagonal
+#  for those of the eigenvalues, admitting the bound of a strict
+#  inequality, not dividing the square of the cross term when the square
+#  is completed, forgetting the radius of the circle, and not taking the
+#  root of the determinant for an area.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the determinant of the matrix of a form, the value x^T A x
+#    2  the largest or smallest value on the unit circle, the number of
+#       positive eigenvalues, the largest whole cross coefficient for
+#       which a form is positive definite
+#    3  the coefficient left when the square is completed, the largest or
+#       smallest value on a circle x^2 + y^2 = N, the area of an ellipse
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake cross_not_halved "puts the whole coefficient of x y into the matrix, where half of it belongs in each of the two places"
+mistake off_diagonal_once "counts the cross term once, where the two entries off the diagonal both give it"
+mistake diagonal_taken "reads the largest or smallest value off the diagonal of the matrix, where an eigenvalue belongs"
+mistake diagonal_signs_counted "counts the positive entries on the diagonal for the positive eigenvalues"
+mistake bound_included "admits the value at which the determinant is 0, where the form is no longer positive definite"
+mistake square_not_divided "takes the square of the cross term away without dividing it by the coefficient of x^2"
+mistake radius_ignored "gives the value on the unit circle, without the square of the radius"
+mistake determinant_not_rooted "divides by the determinant itself, where its square root belongs"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A form xx x^2 + 2 xy x y + yy y^2 with the eigenvalues low < high: its
+# matrix is low I + k v v^T for v = (m, -s n).
+synth xx on F
+synth xy on F
+synth yy on F
+synth low on F
+synth high on F
+synth latex on F
+
+# A positive definite form from a list, whose matrix has the determinant
+# root^2.
+synth xx on G
+synth xy on G
+synth yy on G
+synth root on G
+synth latex on G
+
+start Q
+
+F -> integer_between(-6, 6) integer_between(1, 3) integer_between(1, 5) integer_between(0, 1) {
+  let m = cond($3.value = 3, 2, cond($3.value = 5, 3, 1))
+  let n = cond($3.value = 2, 2, cond($3.value = 4, 3, 1))
+  let a = $1.value + $2.value * m ^ 2
+  let b = cond($4.value = 0, -1, 1) * $2.value * m * n
+  let c = $1.value + $2.value * n ^ 2
+  require $2.value * (m ^ 2 + n ^ 2) <= 20
+  xx = a
+  xy = b
+  yy = c
+  low = $1.value
+  high = $1.value + $2.value * (m ^ 2 + n ^ 2)
+  latex = cond(a = 0, "", cond(a = 1, "", cond(a = -1, "-", str(a))) ++ "x^{2}")
+          ++ cond(a = 0, str(2 * b), cond(b > 0, " + ", " - ") ++ str(abs(2 * b))) ++ "xy"
+          ++ cond(c = 0, "", cond(c > 0, " + ", " - ") ++ cond(abs(c) = 1, "", str(abs(c))) ++ "y^{2}")
+}
+
+G -> integer_between(1, 8) integer_between(0, 1) {
+  let a = cond($1.value = 1, 5, cond($1.value = 2, 8, cond($1.value = 3, 5, cond($1.value = 4, 13,
+          cond($1.value = 5, 10, cond($1.value = 6, 5, cond($1.value = 7, 8, 10)))))))
+  let size = cond($1.value = 1, 4, cond($1.value = 2, 2, cond($1.value = 3, 2, cond($1.value = 4, 6,
+             cond($1.value = 5, 6, cond($1.value = 6, 3, cond($1.value = 7, 6, 8)))))))
+  let c = cond($1.value = 1, 5, cond($1.value = 2, 5, cond($1.value = 3, 8, cond($1.value = 4, 4,
+          cond($1.value = 5, 10, cond($1.value = 6, 5, cond($1.value = 7, 17, 10)))))))
+  xx = a
+  xy = cond($2.value = 0, -size, size)
+  yy = c
+  root = cond($1.value = 1, 3, cond($1.value = 2, 6, cond($1.value = 3, 6, cond($1.value = 4, 4,
+         cond($1.value = 5, 8, cond($1.value = 6, 4, cond($1.value = 7, 10, 6)))))))
+  latex = str(a) ++ "x^{2}" ++ cond($2.value = 0, " - ", " + ") ++ str(2 * size) ++ "xy + " ++ str(c) ++ "y^{2}"
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# a x^2 + h x y + c y^2 has the matrix with a and c on the diagonal and
+# h / 2 in the two other places: its determinant is a c - h^2 / 4.
+Q -> "determinant" nonzero_integer_between(-6, 6) nonzero_integer_between(-8, 8) nonzero_integer_between(-6, 6) when cost = 1 {
+  cost = -1
+  kind = "matrix_determinant"
+  let a = $2.value
+  let h = $3.value
+  let c = $4.value
+  text = "The quadratic form [`q(x, y) = " ++ cond(a = 1, "", cond(a = -1, "-", str(a))) ++ "x^{2}" ++ cond(h > 0, " + ", " - ")
+         ++ cond(abs(h) = 1, "", str(abs(h))) ++ "xy" ++ cond(c > 0, " + ", " - ") ++ cond(abs(c) = 1, "", str(abs(c)))
+         ++ "y^{2}`] is written [`\mathbf{x}^{T} A \mathbf{x}`] with a symmetric matrix [`A`]. Find the determinant of [`A`]."
+  answer_value = a * c - h ^ 2 / 4
+  mistake cross_not_halved answer_value = a * c - h ^ 2
+}
+
+# x^T A x for A with a, c on the diagonal and b off it, at x = (u, v), is
+# a u^2 + 2 b u v + c v^2.
+Q -> "value_at" integer_between(-5, 5) nonzero_integer_between(-5, 5) integer_between(-5, 5) nonzero_integer_between(-4, 4) nonzero_integer_between(-4, 4) when cost = 1 {
+  cost = -1
+  kind = "form_value"
+  let a = $2.value
+  let b = $3.value
+  let c = $4.value
+  let u = $5.value
+  let v = $6.value
+  text = "Find [`\mathbf{x}^{T} A \mathbf{x}`] for [`A = " ++ matrix_latex(matrix2(a, b, b, c)) ++ "`] and [`\mathbf{x} = \left("
+         ++ str(u) ++ ", " ++ str(v) ++ "\right)`]."
+  answer_value = a * u ^ 2 + 2 * b * u * v + c * v ^ 2
+  mistake off_diagonal_once answer_value = a * u ^ 2 + b * u * v + c * v ^ 2
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# On the unit circle a form takes every value from its smaller eigenvalue
+# to its larger one. The entries on the diagonal lie strictly between.
+Q -> "extremes" F integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($3.value = 0, "largest_value", "smallest_value")
+  text = "Find the " ++ cond($3.value = 0, "largest", "smallest") ++ " value of [`q(x, y) = " ++ $2.latex
+         ++ "`] on the circle [`x^{2} + y^{2} = 1`]."
+  answer_value = cond($3.value = 0, $2.high, $2.low)
+  mistake diagonal_taken answer_value = cond($3.value = 0, max($2.xx, $2.yy), min($2.xx, $2.yy))
+}
+
+# Neither eigenvalue is 0. A form with eigenvalues of both signs can have
+# a diagonal of one sign, or with a 0 on it.
+Q -> "positive_count" F when cost = 2 {
+  cost = -2
+  kind = "positive_eigenvalues"
+  require $2.low != 0 and $2.high != 0
+  text = "How many of the two eigenvalues of the symmetric matrix of [`q(x, y) = " ++ $2.latex ++ "`] are positive?"
+  answer_value = cond($2.low > 0, 1, 0) + cond($2.high > 0, 1, 0)
+  mistake diagonal_signs_counted answer_value = cond($2.xx > 0, 1, 0) + cond($2.yy > 0, 1, 0)
+}
+
+# a x^2 + k x y + c y^2 with a > 0 is positive definite when k^2 < 4 a c.
+# The largest such whole k is t, where t^2 < 4 a c <= (t + 1)^2; when 4 a c
+# is the square of t + 1 the form with k = t + 1 is a perfect square, which
+# takes the value 0 away from the origin.
+Q -> "bound" integer_between(1, 6) integer_between(1, 9) integer_between(1, 14) when cost = 2 weight 12 {
+  cost = -2
+  kind = "definite_bound"
+  let a = $2.value
+  let c = $3.value
+  let t = $4.value
+  require t ^ 2 < 4 * a * c and 4 * a * c <= (t + 1) ^ 2
+  text = "Find the largest whole number [`k`] for which [`q(x, y) = " ++ cond(a = 1, "", str(a)) ++ "x^{2} + kxy + "
+         ++ cond(c = 1, "", str(c)) ++ "y^{2}`] is positive definite."
+  answer_value = t
+  mistake bound_included answer_value = cond(4 * a * c = (t + 1) ^ 2, t + 1, t)
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# a x^2 + 2 b x y + c y^2 = a (x + (b / a) y)^2 + (c - b^2 / a) y^2.
+Q -> "complete" nonzero_integer_between(-5, 5) nonzero_integer_between(-6, 6) integer_between(-9, 9) when cost = 3 {
+  cost = -3
+  kind = "completed_square"
+  let a = $2.value
+  let b = $3.value
+  let c = $4.value
+  require a != 1
+  text = "[`" ++ cond(a = -1, "-", str(a)) ++ "x^{2}" ++ cond(b > 0, " + ", " - ") ++ str(abs(2 * b)) ++ "xy"
+         ++ cond(c = 0, "", cond(c > 0, " + ", " - ") ++ cond(abs(c) = 1, "", str(abs(c))) ++ "y^{2}") ++ " = "
+         ++ cond(a = -1, "-", str(a)) ++ "\left(x + ry\right)^{2} + dy^{2}`] for two numbers [`r`] and [`d`]. Find [`d`]."
+  answer_value = c - b ^ 2 / a
+  mistake square_not_divided answer_value = c - b ^ 2
+}
+
+# On the circle x^2 + y^2 = N the values are N times those on the unit
+# circle. The eigenvalue asked for is not 0.
+Q -> "scaled" F integer_between(1, 5) integer_between(0, 1) when cost = 3 weight 2 {
+  cost = -3
+  kind = cond($4.value = 0, "largest_on_circle", "smallest_on_circle")
+  let size = cond($3.value = 1, 2, cond($3.value = 2, 3, cond($3.value = 3, 4, cond($3.value = 4, 5, 9))))
+  let eigenvalue = cond($4.value = 0, $2.high, $2.low)
+  require eigenvalue != 0
+  text = "Find the " ++ cond($4.value = 0, "largest", "smallest") ++ " value of [`q(x, y) = " ++ $2.latex
+         ++ "`] on the circle [`x^{2} + y^{2} = " ++ str(size) ++ "`]."
+  answer_value = size * eigenvalue
+  mistake radius_ignored answer_value = eigenvalue
+}
+
+# A positive definite form with the eigenvalues l1 and l2 has q = N on an
+# ellipse with the half-axes sqrt(N / l1) and sqrt(N / l2), whose area is
+# pi N / sqrt(l1 l2): pi N over the root of the determinant.
+Q -> "ellipse" G integer_between(1, 12) when cost = 3 {
+  cost = -3
+  kind = "ellipse_area"
+  text = "Find the area enclosed by the curve [`" ++ $2.latex ++ " = " ++ str($3.value)
+         ++ "`]. Give the exact value, with [`\pi`] written as pi."
+  answer_value = plain(formula_multiply(formula_constant($3.value / $2.root), formula_pi()))
+  mistake determinant_not_rooted answer_value = plain(formula_multiply(formula_constant($3.value / $2.root ^ 2), formula_pi()))
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

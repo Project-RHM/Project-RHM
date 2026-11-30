@@ -242,6 +242,22 @@ is announced one version before the removal.
   default budget of 2, uses the existing builtins only, and has a test
   that recomputes its answers from the printed question. All three
   declare mistakes, seventeen in all. The library now has 91 files.
+- **Six more question types (a fourteenth batch).** `circles.rhm` (arcs
+  and sectors, chords, tangents, angles in a circle, crossing chords, a
+  segment), `surds.rhm` (squares taken out of roots, products and squares
+  of `a + b sqrt(c)`, denominators cleared, an equation with a root),
+  `quadratic_forms.rhm` (the matrix of a form, its extreme values on a
+  circle, positive definiteness, completing the square, the area of an
+  ellipse), `algorithm_analysis.rhm` (statements counted in loops,
+  linear and binary search, a recurrence at a power of 2, the master
+  theorem), `coding_theory.rhm` (Hamming distance, parity, minimum
+  distance, an ISBN check digit, the sphere-packing bound, the Hamming
+  code of length 7) and `game_theory.rhm` (zero-sum matrix games: saddle
+  points, mixed strategies, dominance, two rows and three columns). Each
+  has fixed forms at prices 1 to 3 and a default budget of 2, uses the
+  existing builtins only, and has a test that recomputes its answers from
+  the printed question. All six declare mistakes, forty-six in all. The
+  library now has 97 files.
 - **Changed.** `--count` with a negative number is an error of the command
   line (status 2); it was `rhema: error: List.init`. The "not run through
   WeBWorK" line of the summary is said only where PG was written. In the
