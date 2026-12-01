@@ -1,0 +1,239 @@
+# ==========================================================================
+#  Information and entropy
+#
+#  Information measured in bits: the information of independent events,
+#  the length of a fixed-length code, the entropy of a source, the bits a
+#  Huffman code takes, the room left in a prefix code, the entropy of a
+#  choice made in two steps, the mean length of a Shannon code, and what
+#  a Huffman code saves over a fixed-length one. It goes on from
+#  probability.rhm and coding_theory.rhm.
+#
+#  A probability whose entropy is asked is 1/2, 1/4, 1/8 or 1/16, so that
+#  every logarithm to the base 2 is a whole number and an entropy is a
+#  fraction. An answer is `plain`: an expression with a logarithm typed as
+#  it stands is not taken for its value.
+#
+#  Six mistakes are looked for: multiplying the informations of
+#  independent events, rounding a logarithm down where a code needs it
+#  rounded up, averaging the informations of the symbols without their
+#  probabilities, building a Huffman tree by splitting off the most
+#  frequent symbol whatever the frequencies, forgetting the longer words
+#  that a short codeword rules out, and leaving the first choice out of
+#  the entropy of a choice in two steps.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the information of two independent events, the length of a
+#       fixed-length code
+#    2  the entropy of a source, the bits of a Huffman code for four
+#       symbols, the codewords a prefix code still has room for
+#    3  the entropy of a choice in two steps, the mean length of a Shannon
+#       code, the saving of a Huffman code over a fixed-length code
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake informations_multiplied "multiplies the informations of the two events, where those of independent events add"
+mistake rounded_down "rounds the logarithm down, where a codeword needs it rounded up"
+mistake informations_averaged "averages the informations of the symbols as they stand, without weighting each by its probability"
+mistake always_skewed "splits off the most frequent symbol each time, to lengths 1, 2, 3 and 3, whatever the frequencies are"
+mistake prefixes_forgotten "counts the words of that length not yet used, without removing those that begin with a shorter codeword"
+mistake choice_left_out "leaves out the entropy of the first choice, and averages the entropies of the second alone"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A source of symbols with the probabilities 1/2, 1/4, 1/8 and 1/16: how
+# many there are of each, how they are listed, their number, the entropy
+# and the plain mean of the informations.
+synth listed on S
+synth symbols on S
+synth entropy on S
+synth averaged on S
+
+start Q
+
+# n1 / 2 + n2 / 4 + n3 / 8 + n4 / 16 = 1 fixes n4. There are 3 to 9
+# symbols, so 22 sources. The list begins with the largest probability
+# there is: 1/2, 1/4 or 1/8.
+S -> integer_between(0, 1) integer_between(0, 4) integer_between(0, 8) {
+  let halves = $1.value
+  let quarters = $2.value
+  let eighths = $3.value
+  let sixteenths = 16 - 8 * halves - 4 * quarters - 2 * eighths
+  let total = halves + quarters + eighths + sixteenths
+  require sixteenths >= 0 and sixteenths <= 8
+  require total >= 3 and total <= 9
+  let first = cond(halves = 1, 2, cond(quarters >= 1, 4, 8))
+  let more_quarters = cond(first = 4, quarters - 1, quarters)
+  let more_eighths = cond(first = 8, eighths - 1, eighths)
+  let q = ", \frac{1}{4}"
+  let e = ", \frac{1}{8}"
+  let s = ", \frac{1}{16}"
+  let ee = e ++ e
+  let ss = s ++ s
+  listed = "\frac{1}{" ++ str(first) ++ "}"
+           ++ cond(more_quarters = 0, "", cond(more_quarters = 1, q, cond(more_quarters = 2, q ++ q, q ++ q ++ q)))
+           ++ cond(more_eighths = 0, "", cond(more_eighths = 1, e, cond(more_eighths = 2, ee, cond(more_eighths = 3, ee ++ e,
+              cond(more_eighths = 4, ee ++ ee, cond(more_eighths = 5, ee ++ ee ++ e, cond(more_eighths = 6, ee ++ ee ++ ee, ee ++ ee ++ ee ++ e)))))))
+           ++ cond(sixteenths = 0, "", cond(sixteenths = 2, ss, cond(sixteenths = 4, ss ++ ss, cond(sixteenths = 6, ss ++ ss ++ ss, ss ++ ss ++ ss ++ ss))))
+  symbols = total
+  entropy = halves / 2 + 2 * quarters / 4 + 3 * eighths / 8 + 4 * sixteenths / 16
+  averaged = (halves + 2 * quarters + 3 * eighths + 4 * sixteenths) / total
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# An event of probability 1 / 2^a carries a bits; independent events
+# carry the sum. The product is the sum for a = b = 2 only.
+Q -> "joint" integer_between(1, 6) integer_between(1, 6) when cost = 1 {
+  cost = -1
+  kind = "joint_information"
+  let a = $2.value
+  let b = $3.value
+  require a * b != a + b
+  text = "Two independent events have the probabilities [`\frac{1}{" ++ str(2 ^ a) ++ "}`] and [`\frac{1}{" ++ str(2 ^ b)
+         ++ "}`]. How many bits of information are gained on learning that both have happened?"
+  answer_value = plain(a + b)
+  mistake informations_multiplied answer_value = plain(a * b)
+}
+
+# A fixed-length binary code for n symbols needs the logarithm of n to the
+# base 2, rounded up. n is not a power of 2, so rounding matters.
+Q -> "fixed" integer_between(3, 127) when cost = 1 {
+  cost = -1
+  kind = "fixed_length"
+  let n = $2.value
+  let down = cond(n < 4, 1, cond(n < 8, 2, cond(n < 16, 3, cond(n < 32, 4, cond(n < 64, 5, 6)))))
+  require n != 2 ^ down
+  text = "Each of [`" ++ str(n) ++ "`] different symbols is to have a binary codeword, and all the codewords are to have the same length."
+         ++ " What is the smallest length that will do?"
+  answer_value = plain(down + 1)
+  mistake rounded_down answer_value = plain(down)
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# The entropy is the sum of p log2(1 / p).
+Q -> "entropy" S when cost = 2 weight 2 {
+  cost = -2
+  kind = "entropy"
+  text = "The symbols of a source have the probabilities [`" ++ $2.listed ++ "`]. Find the entropy of the source, in bits per symbol."
+  answer_value = plain($2.entropy)
+  mistake informations_averaged answer_value = plain($2.averaged)
+}
+
+# Four symbols with the frequencies w1 >= w2 >= w3 >= w4. A Huffman tree
+# joins the two rarest first. If they are together no more frequent than
+# the most frequent symbol, the lengths are 1, 2, 3 and 3; otherwise all
+# four are 2; where the two are equal both trees take the same number of
+# bits. The frequencies are given to the letters in one of four orders.
+Q -> "huffman" integer_between(2, 8) integer_between(0, 3) integer_between(0, 3) integer_between(0, 4) integer_between(0, 3) when cost = 2 weight 2 {
+  cost = -2
+  kind = "huffman_bits"
+  let fourth = $2.value
+  let third = fourth + $3.value
+  let second = third + $4.value
+  let first = second + $5.value
+  let skewed = first + 2 * second + 3 * (third + fourth)
+  let turn = $6.value
+  text = "In a message the symbols [`A`], [`B`], [`C`] and [`D`] occur [`"
+         ++ str(cond(turn = 0, first, cond(turn = 1, fourth, cond(turn = 2, third, second)))) ++ "`], [`"
+         ++ str(cond(turn = 0, second, cond(turn = 1, first, cond(turn = 2, fourth, third)))) ++ "`], [`"
+         ++ str(cond(turn = 0, third, cond(turn = 1, second, cond(turn = 2, first, fourth)))) ++ "`] and [`"
+         ++ str(cond(turn = 0, fourth, cond(turn = 1, third, cond(turn = 2, second, first))))
+         ++ "`] times. The message is written with a Huffman code for these frequencies. How many bits does it take?"
+  answer_value = plain(cond(third + fourth <= first, skewed, 2 * (first + second + third + fourth)))
+  mistake always_skewed answer_value = plain(skewed)
+}
+
+# A codeword of length l rules out 2^(4 - l) of the 16 words of length 4.
+# 67 of the 96 draws are kept; the weights make the three forms of this
+# price about as frequent as one another.
+Q -> "room" integer_between(0, 1) integer_between(0, 2) integer_between(0, 3) integer_between(0, 3) when cost = 2 weight 3 {
+  cost = -2
+  kind = "prefix_room"
+  let free = 16 - 8 * $2.value - 4 * $3.value - 2 * $4.value - $5.value
+  require free >= 0
+  require $2.value + $3.value + $4.value >= 1
+  text = "A binary prefix code has [`" ++ str($2.value) ++ "`] " ++ cond($2.value = 1, "codeword", "codewords") ++ " of length [`1`], [`"
+         ++ str($3.value) ++ "`] of length [`2`], [`" ++ str($4.value) ++ "`] of length [`3`] and [`" ++ str($5.value)
+         ++ "`] of length [`4`]. How many more codewords of length [`4`] can it be given, at most, and still be a prefix code?"
+  answer_value = plain(free)
+  mistake prefixes_forgotten answer_value = plain(16 - $5.value)
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# A message is of one of three kinds, with the probabilities 1/2, 1/4 and
+# 1/4 in some order, and is then one of 2^e equally likely messages of
+# its kind. The entropy is that of the kind, 3/2, and the mean of the e.
+Q -> "grouped" integer_between(0, 2) integer_between(0, 3) integer_between(0, 3) integer_between(0, 3) when cost = 3 {
+  cost = -3
+  kind = "grouped_entropy"
+  let where = $2.value
+  let a = $3.value
+  let b = $4.value
+  let c = $5.value
+  require a + b + c >= 1
+  let within = cond(where = 0, 2 * a + b + c, cond(where = 1, a + 2 * b + c, a + b + 2 * c)) / 4
+  text = "A message is of kind [`A`], [`B`] or [`C`], with the probabilities [`\frac{1}{" ++ cond(where = 0, "2", "4") ++ "}`], [`\frac{1}{"
+         ++ cond(where = 1, "2", "4") ++ "}`] and [`\frac{1}{" ++ cond(where = 2, "2", "4") ++ "}`]. The numbers of different messages of the three kinds are [`"
+         ++ str(2 ^ a) ++ "`], [`" ++ str(2 ^ b) ++ "`] and [`" ++ str(2 ^ c)
+         ++ "`], in that order, and the messages of one kind are equally likely. Find the entropy of the message, in bits."
+  answer_value = plain(3 / 2 + within)
+  mistake choice_left_out answer_value = plain(within)
+}
+
+# A Shannon code gives a symbol of probability p a codeword of
+# log2(1 / p) bits, rounded up. The probabilities are w / 20 for four
+# whole numbers w that add up to 20; log2(20 / w) is whole for w = 5 and
+# w = 10 only. One draw in twelve is such a list, in falling order, and
+# the others are turned away: hence the weight. In falling order w1 is 5
+# at least and w2 is 4 to 8, so their codewords have 1 or 2 bits and 2 or
+# 3 bits.
+Q -> "shannon" integer_between(1, 10) integer_between(1, 8) integer_between(1, 6) when cost = 3 weight 12 {
+  cost = -3
+  kind = "shannon_length"
+  let w1 = $2.value
+  let w2 = $3.value
+  let w3 = $4.value
+  let w4 = 20 - w1 - w2 - w3
+  require w4 >= 1 and w4 <= w3 and w3 <= w2 and w2 <= w1
+  let l1 = cond(2 * w1 >= 20, 1, 2)
+  let l2 = cond(4 * w2 >= 20, 2, 3)
+  let l3 = cond(2 * w3 >= 20, 1, cond(4 * w3 >= 20, 2, cond(8 * w3 >= 20, 3, cond(16 * w3 >= 20, 4, 5))))
+  let l4 = cond(2 * w4 >= 20, 1, cond(4 * w4 >= 20, 2, cond(8 * w4 >= 20, 3, cond(16 * w4 >= 20, 4, 5))))
+  let d1 = cond(w1 = 5 or w1 = 10, l1, l1 - 1)
+  let d2 = cond(w2 = 5, l2, l2 - 1)
+  let d3 = cond(w3 = 5 or w3 = 10, l3, l3 - 1)
+  let d4 = cond(w4 = 5 or w4 = 10, l4, l4 - 1)
+  text = "A Shannon code gives a symbol of probability [`p`] a codeword of [`\log_2 \frac{1}{p}`] bits, rounded up to a whole number."
+         ++ " Four symbols have the probabilities [`0." ++ str(5 * w1) ++ "`], [`" ++ cond(w2 < 2, "0.0", "0.") ++ str(5 * w2)
+         ++ "`], [`" ++ cond(w3 < 2, "0.0", "0.") ++ str(5 * w3) ++ "`] and [`" ++ cond(w4 < 2, "0.0", "0.") ++ str(5 * w4)
+         ++ "`]. Find the mean length of a codeword, in bits per symbol."
+  answer_value = plain((w1 * l1 + w2 * l2 + w3 * l3 + w4 * l4) / 20)
+  mistake rounded_down answer_value = plain((w1 * d1 + w2 * d2 + w3 * d3 + w4 * d4) / 20)
+}
+
+# With probabilities that are powers of 1/2 a Huffman code has the mean
+# length of the entropy. A fixed-length code needs log2 of the number of
+# symbols, rounded up; the number is from 3 to 9, and is a power of 2 at 4
+# and 8.
+Q -> "saving" S when cost = 3 {
+  cost = -3
+  kind = "huffman_saving"
+  let n = $2.symbols
+  let fixed = cond(n <= 4, 2, cond(n <= 8, 3, 4))
+  let down = cond(n < 4, 1, cond(n < 8, 2, 3))
+  require fixed > $2.entropy
+  text = "The symbols of a source have the probabilities [`" ++ $2.listed ++ "`]. How many bits per symbol does a Huffman code save,"
+         ++ " on average, over the shortest code whose codewords all have the same length?"
+  answer_value = plain(fixed - $2.entropy)
+  mistake rounded_down answer_value = plain(down - $2.entropy)
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

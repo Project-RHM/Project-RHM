@@ -1,0 +1,244 @@
+# ==========================================================================
+#  Rings and fields
+#
+#  The rings Z_n, their products and their polynomials: units and zero
+#  divisors, the characteristic of a product, sums and intersections of
+#  ideals of Z, the square roots of 1 in Z_n, the remainder of a
+#  polynomial over Z_p, nilpotent elements, products and inverses in a
+#  field of p^2 elements, and a binomial coefficient reduced modulo p. It
+#  goes on from modular_arithmetic.rhm and group_theory.rhm.
+#
+#  A modulus whose units or nilpotent elements are counted is p^a q^b for
+#  two of the primes 2, 3, 5 and 7, or a power of one of 2, 3 and 5. A
+#  field of p^2 elements is Z_p with a new element t whose square is a
+#  number d that has no square root in Z_p; its element a + b t is entered
+#  as the point (a, b), with a and b from 0 to p - 1.
+#
+#  Nine mistakes are looked for: counting 0 as a zero divisor, multiplying
+#  two moduli where their least common multiple belongs, exchanging the
+#  greatest common divisor and the least common multiple, giving a
+#  quadratic two roots where the ring is not a field, changing the sign
+#  of the number a polynomial is divided at, giving the smallest
+#  nilpotent element for their number, leaving out the term in t^2,
+#  giving the conjugate for the inverse, and leaving a coefficient
+#  unreduced.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the units or the zero divisors of Z_n, the characteristic of
+#       Z_m x Z_n, the sum or the intersection of two ideals of Z
+#    2  the solutions of x^2 = 1 in Z_n, the remainder of a cubic divided
+#       by x - r or x + r over Z_p, the nilpotent elements of Z_n
+#    3  a product in a field of p^2 elements, an inverse there, a
+#       coefficient of (x + a)^n over Z_p
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake zero_counted "counts 0 among the zero divisors"
+mistake orders_multiplied "multiplies the two moduli, where their least common multiple is enough"
+mistake gcd_lcm_swapped "exchanges the two: the sum of two ideals goes with the greatest common divisor, the intersection with the least common multiple"
+mistake degree_bound "gives two solutions, as a quadratic has at most over a field, where Z_n is not a field"
+mistake root_sign_lost "takes the wrong sign for the number put in: dividing by x - r asks for the value at r, and by x + r at -r"
+mistake radical_given "gives the smallest positive nilpotent element, the product of the primes, where their number is asked"
+mistake square_dropped "leaves out the term with the square of t, as if it were 0"
+mistake conjugate_only "gives the conjugate a - b t, without dividing by a^2 - d b^2"
+mistake not_reduced "leaves the number as it is over the integers, without reducing it modulo p"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A modulus p^a q^b with p < q among 2, 3, 5 and 7, or with b = 0 a power
+# of p alone: the number, how many units it has, and the product of its
+# primes.
+synth modulus on N
+synth units on N
+synth radical on N
+
+# A field of p^2 elements: the prime and a number without a square root.
+synth prime on F
+synth nonsquare on F
+
+start Q
+
+N -> integer_between(1, 3) integer_between(2, 4) integer_between(1, 3) integer_between(0, 2) {
+  let p = cond($1.value = 1, 2, cond($1.value = 2, 3, 5))
+  let q = cond($2.value = 2, 3, cond($2.value = 3, 5, 7))
+  let a = $3.value
+  let b = $4.value
+  require p < q
+  require a + b >= 2
+  require p ^ a * q ^ b <= 200
+  modulus = p ^ a * q ^ b
+  units = p ^ (a - 1) * (p - 1) * cond(b = 0, 1, q ^ (b - 1) * (q - 1))
+  radical = p * cond(b = 0, 1, q)
+}
+
+# 2 has no square root modulo 3, 5, 11 and 13, and 3 has none modulo 7.
+F -> integer_between(1, 5) {
+  prime = cond($1.value = 1, 3, cond($1.value = 2, 5, cond($1.value = 3, 7, cond($1.value = 4, 11, 13))))
+  nonsquare = cond($1.value = 3, 3, 2)
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# An element of Z_n is a unit when it has no common factor with n, and a
+# zero divisor when it has one and is not 0.
+Q -> "units" N integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = cond($3.value = 0, "units_count", "zero_divisors_count")
+  let n = $2.modulus
+  text = "How many " ++ cond($3.value = 0, "units", "zero divisors") ++ " does the ring [`\mathbb{Z}_{" ++ str(n) ++ "}`] have?"
+  answer_value = cond($3.value = 0, $2.units, n - $2.units - 1)
+  mistake zero_counted answer_value = cond($3.value = 0, answer_value, n - $2.units)
+}
+
+# The characteristic of Z_m x Z_n is the least common multiple of m and n.
+# Neither modulus divides the other, or the answer would be the larger of
+# the two as it stands. Where they share no factor the product is right,
+# and the mistake is not listed.
+Q -> "characteristic" integer_between(2, 12) integer_between(2, 12) when cost = 1 {
+  cost = -1
+  kind = "characteristic"
+  let m = $2.value
+  let n = $3.value
+  require gcd(m, n) != m and gcd(m, n) != n
+  text = "Find the characteristic of the ring [`\mathbb{Z}_{" ++ str(m) ++ "} \times \mathbb{Z}_{" ++ str(n) ++ "}`]."
+  answer_value = lcm(m, n)
+  mistake orders_multiplied answer_value = m * n
+}
+
+# a Z + b Z = gcd(a, b) Z and a Z meets b Z in lcm(a, b) Z. Neither number
+# divides the other. Many pairs are turned away, so the weight keeps the
+# form about as frequent as the other two of its price.
+Q -> "ideals" integer_between(4, 30) integer_between(4, 30) integer_between(0, 1) when cost = 1 weight 3 {
+  cost = -1
+  kind = cond($4.value = 0, "ideal_sum", "ideal_intersection")
+  let a = $2.value
+  let b = $3.value
+  let d = gcd(a, b)
+  require d != a and d != b and d != 1
+  text = "In the ring [`\mathbb{Z}`], the " ++ cond($4.value = 0, "sum [`" ++ str(a) ++ "\mathbb{Z} + " ++ str(b),
+                                                    "intersection [`" ++ str(a) ++ "\mathbb{Z} \cap " ++ str(b))
+         ++ "\mathbb{Z}`] of two ideals is the ideal [`d\mathbb{Z}`] for a positive whole number [`d`]. Find [`d`]."
+  answer_value = cond($4.value = 0, d, lcm(a, b))
+  mistake gcd_lcm_swapped answer_value = cond($4.value = 0, lcm(a, b), d)
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# x^2 = 1 in Z_n with n = 2^a 3^b q^c: one solution modulo 2, two modulo
+# 4, four modulo 8, and two modulo each odd prime power; the numbers
+# multiply.
+Q -> "roots" integer_between(0, 3) integer_between(0, 2) integer_between(0, 2) when cost = 2 {
+  cost = -2
+  kind = "roots_of_one"
+  let a = $2.value
+  let b = $3.value
+  let q = cond($4.value = 0, 1, cond($4.value = 1, 5, 7))
+  let n = 2 ^ a * 3 ^ b * q
+  require n >= 8 and n <= 180
+  let count = cond(a <= 1, 1, cond(a = 2, 2, 4)) * cond(b = 0, 1, 2) * cond(q = 1, 1, 2)
+  text = "How many elements [`x`] of the ring [`\mathbb{Z}_{" ++ str(n) ++ "}`] satisfy [`x^2 = 1`]?"
+  answer_value = count
+  mistake degree_bound answer_value = 2
+}
+
+# The remainder of f(x) on division by x - r is f(r). The divisor is
+# printed as x - r or as x + (p - r); with the wrong sign the value is
+# taken at p - r either way.
+Q -> "remainder" integer_between(1, 3) integer_between(0, 10) integer_between(0, 10) integer_between(0, 10) integer_between(1, 10) integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = "remainder"
+  let p = cond($2.value = 1, 5, cond($2.value = 2, 7, 11))
+  let a = $3.value % p
+  let b = $4.value % p
+  let c = $5.value % p
+  let r = 1 + ($6.value - 1) % (p - 1)
+  require a + b >= 1
+  let shown = cond($7.value = 0, r, p - r)
+  let value = (r ^ 3 + a * r ^ 2 + b * r + c) % p
+  let other = ((p - r) ^ 3 + a * (p - r) ^ 2 + b * (p - r) + c) % p
+  text = "Over [`\mathbb{Z}_{" ++ str(p) ++ "}`], the polynomial [`x^3" ++ cond(a = 0, "", " + " ++ cond(a = 1, "", str(a)) ++ "x^2")
+         ++ cond(b = 0, "", " + " ++ cond(b = 1, "", str(b)) ++ "x") ++ cond(c = 0, "", " + " ++ str(c)) ++ "`] is divided by [`x "
+         ++ cond($7.value = 0, "- ", "+ ") ++ str(shown) ++ "`]. Find the remainder, as a number from [`0`] to [`" ++ str(p - 1) ++ "`]."
+  answer_value = value
+  mistake root_sign_lost answer_value = other
+}
+
+# An element of Z_n has a power equal to 0 when every prime of n divides
+# it: the multiples of the product of the primes, n divided by that
+# product in number, 0 among them. n has a square factor, or 0 would be
+# the only one.
+Q -> "nilpotent" N when cost = 2 {
+  cost = -2
+  kind = "nilpotents"
+  let n = $2.modulus
+  require n != $2.radical
+  text = "An element of a ring is nilpotent when one of its powers is [`0`]. How many nilpotent elements does [`\mathbb{Z}_{" ++ str(n)
+         ++ "}`] have, counting [`0`]?"
+  answer_value = n / $2.radical
+  mistake radical_given answer_value = $2.radical
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# (a + b t)(c + e t) = (a c + b e d) + (a e + b c) t, reduced modulo p.
+Q -> "product" F integer_between(1, 12) integer_between(1, 12) integer_between(1, 12) integer_between(1, 12) when cost = 3 {
+  cost = -3
+  kind = "field_product"
+  let p = $2.prime
+  let d = $2.nonsquare
+  let a = 1 + ($3.value - 1) % (p - 1)
+  let b = 1 + ($4.value - 1) % (p - 1)
+  let c = 1 + ($5.value - 1) % (p - 1)
+  let e = 1 + ($6.value - 1) % (p - 1)
+  text = "The field [`F`] of [`" ++ str(p ^ 2) ++ "`] elements consists of [`a + bt`] with [`a`] and [`b`] in [`\mathbb{Z}_{" ++ str(p)
+         ++ "}`], where [`t^2 = " ++ str(d) ++ "`]. Write [`(" ++ str(a) ++ " + " ++ cond(b = 1, "", str(b)) ++ "t)(" ++ str(c) ++ " + "
+         ++ cond(e = 1, "", str(e)) ++ "t)`] as [`u + vt`] with [`u`] and [`v`] from [`0`] to [`" ++ str(p - 1) ++ "`]. Enter the point [`(u, v)`]."
+  answer_value = point2((a * c + b * e * d) % p, (a * e + b * c) % p)
+  mistake square_dropped answer_value = point2(a * c % p, (a * e + b * c) % p)
+}
+
+# 1 / (a + b t) = (a - b t) / (a^2 - d b^2); the denominator is not 0
+# modulo p because d has no square root there.
+Q -> "inverse" F integer_between(1, 12) integer_between(1, 12) when cost = 3 {
+  cost = -3
+  kind = "field_inverse"
+  let p = $2.prime
+  let d = $2.nonsquare
+  let a = 1 + ($3.value - 1) % (p - 1)
+  let b = 1 + ($4.value - 1) % (p - 1)
+  let norm = (a ^ 2 + (p - d) * b ^ 2) % p
+  let back = mod_inverse(norm, p)
+  text = "The field [`F`] of [`" ++ str(p ^ 2) ++ "`] elements consists of [`a + bt`] with [`a`] and [`b`] in [`\mathbb{Z}_{" ++ str(p)
+         ++ "}`], where [`t^2 = " ++ str(d) ++ "`]. Write the inverse of [`" ++ str(a) ++ " + " ++ cond(b = 1, "", str(b))
+         ++ "t`] as [`u + vt`] with [`u`] and [`v`] from [`0`] to [`" ++ str(p - 1) ++ "`]. Enter the point [`(u, v)`]."
+  answer_value = point2(a * back % p, (p - b) * back % p)
+  mistake conjugate_only answer_value = point2(a, p - b)
+}
+
+# The coefficient of x^j in (x + a)^n is (n choose j) a^(n - j). Nearly
+# half of these are multiples of p; such a question is sound and is kept,
+# but only one time in three, so that 0 is not the answer too often. The
+# weight makes up for the draws that are turned away.
+Q -> "binomial" integer_between(1, 3) integer_between(4, 10) integer_between(1, 9) integer_between(1, 6) integer_between(0, 2) when cost = 3 weight 2 {
+  cost = -3
+  kind = "binomial_mod"
+  let p = cond($2.value = 1, 3, cond($2.value = 2, 5, 7))
+  let n = $3.value
+  let j = $4.value
+  let a = 1 + ($5.value - 1) % (p - 1)
+  require j < n
+  let over = choose(n, j) * a ^ (n - j)
+  require over % p != 0 or $6.value = 0
+  text = "Find the coefficient of [`x" ++ cond(j = 1, "", "^{" ++ str(j) ++ "}") ++ "`] in [`(x + " ++ str(a) ++ ")^{" ++ str(n)
+         ++ "}`] over [`\mathbb{Z}_{" ++ str(p) ++ "}`], as a number from [`0`] to [`" ++ str(p - 1) ++ "`]."
+  answer_value = over % p
+  mistake not_reduced answer_value = over
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

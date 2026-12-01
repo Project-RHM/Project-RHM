@@ -20,7 +20,7 @@ make `x + 2x \cdot \sin x` cost at least 4.
 
 ## Mistakes
 
-Forty-eight grammars say what common mistakes lead to (chapter 9 of the tutorial).
+Fifty-four grammars say what common mistakes lead to (chapter 9 of the tutorial).
 `rhema run` lists them under each answer, and none of these grammars asks a
 question in which a mistake changes the working and still gives the right
 answer.
@@ -211,6 +211,61 @@ answer.
 | | `average_taken` | takes the mean of the four entries for the value |
 | | `column_ignored` | takes the column player to play both columns equally often |
 | | `saddle_assumed` | gives the largest of the row minima, as if there were a saddle point |
+| `hyperbolic.rhm` | `half_forgotten` | leaves out the half in the definition of sinh or cosh |
+| | `root_sign` | takes the wrong sign for the square root in `cosh^2 x - sinh^2 x = 1` |
+| | `log_not_halved` | leaves out the half in front of the logarithm in the inverse of tanh |
+| | `osborn_sign` | uses the formula for `cos 2x` with its sign |
+| | `doubled` | takes `sinh 2x` to be `2 sinh x` |
+| | `small_term_dropped` | leaves `e^(-x)` out of both functions in an equation |
+| | `circular_sign` | gives the minus sign that the derivative of cos and the integral of sin have |
+| | `chain_factor_lost` | leaves out the factor of the inner function |
+| | `lower_limit_dropped` | leaves out the lower limit of an integral, where cosh 0 is 1 |
+| | `one_left_out` | leaves the 1 out under the root of a length |
+| `information_theory.rhm` | `informations_multiplied` | multiplies the informations of independent events |
+| | `rounded_down` | rounds a logarithm down, where a codeword needs it rounded up |
+| | `informations_averaged` | averages the informations of the symbols without their probabilities |
+| | `always_skewed` | builds a Huffman tree by splitting off the most frequent symbol each time |
+| | `prefixes_forgotten` | forgets the longer words that a shorter codeword rules out |
+| | `choice_left_out` | leaves the first choice out of the entropy of a choice in two steps |
+| `rings_fields.rhm` | `zero_counted` | counts 0 among the zero divisors |
+| | `orders_multiplied` | multiplies two moduli, where their least common multiple belongs |
+| | `gcd_lcm_swapped` | exchanges the greatest common divisor and the least common multiple |
+| | `degree_bound` | gives a quadratic two roots, where the ring is not a field |
+| | `root_sign_lost` | takes the wrong sign for the number a polynomial is divided at |
+| | `radical_given` | gives the product of the primes for the number of nilpotent elements |
+| | `square_dropped` | leaves out the term in `t^2` |
+| | `conjugate_only` | gives the conjugate for the inverse |
+| | `not_reduced` | leaves a coefficient unreduced modulo `p` |
+| `polygons.rhm` | `two_not_removed` | multiplies 180 degrees by the number of sides itself |
+| | `angles_exchanged` | exchanges the interior and the exterior angle |
+| | `not_halved` | leaves out the half in a count of diagonals or in an area from coordinates |
+| | `angle_not_turned` | divides 360 degrees by the interior angle |
+| | `linear_scale` | scales an area by the ratio of the sides |
+| | `every_pair_crosses` | takes every two diagonals to cross |
+| | `two_not_added` | leaves out the 2 in the number of sides from a ratio of angles |
+| | `one_triangle` | gives one triangle of a hexagon for the whole |
+| | `one_not_removed` | leaves out the 1 of Pick's theorem |
+| `kinematics.rhm` | `deceleration_added` | adds `a t` where the particle slows down |
+| | `half_forgotten` | leaves out the half of `a t^2 / 2` |
+| | `speeds_averaged` | averages two speeds as they stand |
+| | `two_forgotten` | leaves out the 2 of `v^2 = u^2 + 2 a s` |
+| | `differentiated_once` | gives the velocity where the acceleration is asked |
+| | `way_up_only` | gives the time to the top for the time of flight |
+| | `displacement_given` | gives the displacement for the distance travelled |
+| | `root_forgotten` | leaves out the square root in the time of a fall |
+| | `full_speed_throughout` | counts the stages of speeding up and slowing down at full speed |
+| | `speeds_equal` | takes one car to catch the other when their speeds are equal |
+| `cryptography.rhm` | `not_wrapped` | leaves a number outside 0 to 25 |
+| | `shift_direction` | shifts the same way to decrypt as to encrypt |
+| | `difference_reversed` | takes the plain letter less the cipher letter for the key |
+| | `carried` | adds two words of bits with carries |
+| | `multiplier_not_inverted` | multiplies by the multiplier itself, where its inverse belongs |
+| | `shift_after` | takes the shift away after multiplying by the inverse |
+| | `all_multipliers` | counts every number as a multiplier of an affine cipher |
+| | `first_key_always` | uses the first number of a Vigenère key for every letter |
+| | `multiplied_for_power` | multiplies where a power belongs |
+| | `difference_not_inverted` | multiplies by a difference of letters, where its inverse belongs |
+| | `determinant_not_inverted` | leaves the inverse of the determinant out of an inverse matrix |
 
 The mistakes of `calculus.rhm` concern its derivative questions; an
 integral question lists none. `power_term_by_term` is declared in

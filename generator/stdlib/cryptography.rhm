@@ -1,0 +1,259 @@
+# ==========================================================================
+#  Ciphers
+#
+#  Classical ciphers and a key exchange, worked on the numbers of the
+#  letters: a Caesar cipher and its key, a one-time pad on bits, an affine
+#  cipher both ways and the number of its keys, a Vigenere cipher, the
+#  key of a Diffie-Hellman exchange, the key of an affine cipher from two
+#  letters, and a Hill cipher undone. It goes on from
+#  modular_arithmetic.rhm, which has the RSA exponent, and from
+#  coding_theory.rhm.
+#
+#  The letters are numbered A = 0 to Z = 25 and a letter is given by its
+#  number. The letter numbered 0 is not put through a cipher, since it
+#  would show the key. A multiplier of an affine cipher is one of the
+#  eleven numbers other than 1 that have an inverse modulo 26. A Hill
+#  cipher has a key matrix whose determinant has one; a pair of letters is
+#  entered as a point.
+#
+#  Eleven mistakes are looked for: leaving a number outside 0 to 25,
+#  shifting the wrong way to decrypt, taking a difference the wrong way
+#  round, adding two words of bits with carries, multiplying by the
+#  multiplier itself where its inverse belongs, taking the shift away
+#  after the multiplication, counting every multiplier as a key, using
+#  the first number of a Vigenere key for every letter, multiplying where
+#  a power belongs, multiplying by a difference where its inverse
+#  belongs, and leaving the inverse of the determinant out of an inverse
+#  matrix.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  a letter put through a Caesar cipher either way, the key of a
+#       Caesar cipher, a one-time pad on eight bits
+#    2  a letter put through an affine cipher either way, the number of
+#       keys of an affine cipher, a letter of a Vigenere cipher
+#    3  the shared key of a Diffie-Hellman exchange, the key of an affine
+#       cipher from two letters, a pair of letters of a Hill cipher
+#       decrypted
+# ==========================================================================
+
+attribute cost = 2 split
+
+let numbering = "The letters are numbered [`A = 0`], [`B = 1`] and so on to [`Z = 25`]. "
+
+mistake not_wrapped "leaves the number as it comes out, without bringing it back into the range 0 to 25"
+mistake shift_direction "shifts the same way as for encrypting, where decrypting goes back"
+mistake difference_reversed "takes the plain letter less the cipher letter, where the key is the cipher letter less the plain one"
+mistake carried "adds the two words as numbers in binary, with carries, where each bit is added on its own"
+mistake multiplier_not_inverted "multiplies by the multiplier itself, where its inverse modulo 26 belongs"
+mistake shift_after "takes the shift away after multiplying by the inverse, where it is to be taken away first"
+mistake all_multipliers "counts every number as a multiplier, where only those with an inverse will do"
+mistake first_key_always "uses the first number of the key for every letter"
+mistake multiplied_for_power "multiplies the number received by the secret number, where it is to be raised to that power"
+mistake difference_not_inverted "multiplies the difference of the cipher letters by the difference of the plain letters, where it is to be divided by it modulo 26"
+mistake determinant_not_inverted "leaves out the inverse of the determinant, and uses the matrix of cofactors as it stands"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A number with an inverse modulo 26, not 1.
+synth unit on U
+
+# Four bits: as they are written, and as a number from 0 to 15.
+synth bits on W
+synth number on W
+
+start Q
+
+U -> integer_between(1, 12) {
+  require $1.value != 6
+  unit = 2 * $1.value + 1
+}
+
+W -> integer_between(0, 1) integer_between(0, 1) integer_between(0, 1) integer_between(0, 1) {
+  bits = str($1.value) ++ str($2.value) ++ str($3.value) ++ str($4.value)
+  number = 8 * $1.value + 4 * $2.value + 2 * $3.value + $4.value
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# Encrypting adds the key modulo 26 and decrypting takes it away.
+Q -> "caesar" integer_between(1, 25) integer_between(1, 25) integer_between(0, 1) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($4.value = 0, "caesar_encrypt", "caesar_decrypt")
+  let letter = $2.value
+  let key = $3.value
+  let moved = cond($4.value = 0, letter + key, letter - key)
+  text = numbering ++ "A Caesar cipher replaces the letter numbered [`x`] by the letter numbered [`x + " ++ str(key)
+         ++ "`] modulo [`26`]. " ++ cond($4.value = 0, "Find the number of the letter that the letter numbered [`" ++ str(letter) ++ "`] is replaced by.",
+                                       "Find the number of the letter that is replaced by the letter numbered [`" ++ str(letter) ++ "`].")
+  answer_value = pow_mod(moved, 1, 26)
+  mistake not_wrapped answer_value = moved
+  mistake shift_direction answer_value = cond($4.value = 0, answer_value, (letter + key) % 26)
+}
+
+# The key is the cipher letter less the plain letter, modulo 26. The plain
+# letter is not the one numbered 0, whose cipher letter is the key.
+Q -> "key" integer_between(1, 25) integer_between(0, 25) when cost = 1 {
+  cost = -1
+  kind = "caesar_key"
+  let plain_letter = $2.value
+  let cipher_letter = $3.value
+  require plain_letter != cipher_letter
+  text = numbering ++ "A Caesar cipher replaces the letter numbered [`x`] by the letter numbered [`x + k`] modulo [`26`], for a key [`k`]"
+         ++ " from [`1`] to [`25`]. It replaces the letter numbered [`" ++ str(plain_letter) ++ "`] by the letter numbered [`" ++ str(cipher_letter)
+         ++ "`]. Find [`k`]."
+  answer_value = pow_mod(cipher_letter - plain_letter, 1, 26)
+  mistake difference_reversed answer_value = pow_mod(plain_letter - cipher_letter, 1, 26)
+}
+
+# A one-time pad adds the key to the message bit by bit modulo 2. The
+# answer is the word of eight bits read as a number written in decimal
+# digits, so that a student types the bits; zeros in front may be left
+# out. Adding with carries gives the same word where no place has a 1 in
+# both. Neither word is all zeros, which would leave the other as it
+# stands.
+Q -> "pad" W W W W when cost = 1 {
+  cost = -1
+  kind = "one_time_pad"
+  let upper = bit_xor($2.number, $4.number)
+  let lower = bit_xor($3.number, $5.number)
+  let message = 16 * $2.number + $3.number
+  let pad = 16 * $4.number + $5.number
+  require message != 0 and pad != 0
+  text = "A one-time pad adds a key to a message bit by bit modulo [`2`]. Encrypt the message [`\mathtt{" ++ $2.bits ++ $3.bits
+         ++ "}`] with the key [`\mathtt{" ++ $4.bits ++ $5.bits ++ "}`]. Enter the eight bits; zeros in front may be left out."
+  answer_value = exactly(base_number(16 * upper + lower, 2))
+  mistake carried answer_value = exactly(base_number(message + pad, 2))
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# x goes to a x + b modulo 26, and back by y to a^(-1) (y - b).
+Q -> "affine" U integer_between(1, 25) integer_between(1, 25) integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($5.value = 0, "affine_encrypt", "affine_decrypt")
+  let a = $2.unit
+  let b = $3.value
+  let x = $4.value
+  let y = (a * x + b) % 26
+  let back = mod_inverse(a, 26)
+  text = numbering ++ "An affine cipher replaces the letter numbered [`x`] by the letter numbered [`" ++ str(a) ++ "x + " ++ str(b)
+         ++ "`] modulo [`26`]. " ++ cond($5.value = 0, "Find the number of the letter that the letter numbered [`" ++ str(x) ++ "`] is replaced by.",
+                                       "Find the number of the letter that is replaced by the letter numbered [`" ++ str(y) ++ "`].")
+  answer_value = cond($5.value = 0, y, x)
+  mistake not_wrapped answer_value = cond($5.value = 0, a * x + b, answer_value)
+  mistake multiplier_not_inverted answer_value = cond($5.value = 0, answer_value, pow_mod(a * (y - b), 1, 26))
+  mistake shift_after answer_value = cond($5.value = 0, answer_value, pow_mod(back * y - b, 1, 26))
+}
+
+# On an alphabet of n letters a x + b is a cipher when a has an inverse
+# modulo n: as many multipliers as n has units, and n shifts.
+Q -> "keys" integer_between(1, 3) integer_between(2, 5) integer_between(1, 6) integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = "affine_keys"
+  let p = cond($2.value = 1, 2, cond($2.value = 2, 3, 5))
+  let q = cond($3.value = 2, 3, cond($3.value = 3, 5, cond($3.value = 4, 7, 11)))
+  let e = $4.value
+  require p < q
+  let n = p ^ e * cond($5.value = 0, 1, q)
+  require n >= 8 and n <= 100
+  let units = p ^ (e - 1) * (p - 1) * cond($5.value = 0, 1, q - 1)
+  text = "An affine cipher on an alphabet of [`" ++ str(n) ++ "`] symbols, numbered from [`0`], replaces the symbol numbered [`x`] by the one"
+         ++ " numbered [`ax + b`] modulo [`" ++ str(n) ++ "`]. How many pairs [`(a, b)`] of numbers from [`0`] to [`" ++ str(n - 1)
+         ++ "`] give a cipher that can be undone?"
+  answer_value = units * n
+  mistake all_multipliers answer_value = n ^ 2
+}
+
+# The key of three numbers is used again and again: the letter in place i
+# is shifted by the first number when i leaves 1 on division by 3, by
+# the second when it leaves 2, and by the third when it leaves 0.
+Q -> "vigenere" integer_between(1, 25) integer_between(1, 25) integer_between(1, 25) integer_between(4, 12) integer_between(1, 25) when cost = 2 {
+  cost = -2
+  kind = "vigenere"
+  let one = $2.value
+  let two = $3.value
+  let three = $4.value
+  let place = $5.value
+  let x = $6.value
+  require one != two and two != three and one != three
+  let shift = cond(place % 3 = 1, one, cond(place % 3 = 2, two, three))
+  text = numbering ++ "A Vigenere cipher has the key [`(" ++ str(one) ++ ", " ++ str(two) ++ ", " ++ str(three)
+         ++ ")`]: the first letter of a message is shifted forward by the first number, the second by the second, the third by the third,"
+         ++ " the fourth by the first again, and so on. The letter in place [`" ++ str(place) ++ "`] of a message is numbered [`" ++ str(x)
+         ++ "`]. Find the number of the letter it is replaced by."
+  answer_value = (x + shift) % 26
+  mistake not_wrapped answer_value = x + shift
+  mistake first_key_always answer_value = (x + one) % 26
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# With the prime p and the base g, the number B = g^b received is raised
+# to the secret power a. g is a primitive root: 2 modulo 11, 13 and 19,
+# 3 modulo 17, 5 modulo 23.
+Q -> "exchange" integer_between(1, 5) integer_between(2, 9) integer_between(2, 9) when cost = 3 {
+  cost = -3
+  kind = "diffie_hellman"
+  let p = cond($2.value = 1, 11, cond($2.value = 2, 13, cond($2.value = 3, 17, cond($2.value = 4, 19, 23))))
+  let g = cond($2.value = 3, 3, cond($2.value = 5, 5, 2))
+  let a = $3.value
+  let received = pow_mod(g, $4.value, p)
+  text = "In a Diffie-Hellman exchange with the prime [`" ++ str(p) ++ "`] and the base [`" ++ str(g) ++ "`], Alice's secret number is [`"
+         ++ str(a) ++ "`] and Bob sends her the number [`" ++ str(received) ++ "`]. Find the key they share, as a number from [`1`] to [`"
+         ++ str(p - 1) ++ "`]."
+  answer_value = pow_mod(received, a, p)
+  mistake multiplied_for_power answer_value = received * a % p
+}
+
+# x1 goes to y1 and x2 to y2 by a x + b, so a (x1 - x2) = y1 - y2, and
+# x1 - x2 has an inverse modulo 26: it is odd and not 13 either way.
+Q -> "recover" U integer_between(0, 25) integer_between(1, 25) integer_between(1, 25) when cost = 3 {
+  cost = -3
+  kind = "affine_key"
+  let a = $2.unit
+  let b = $3.value
+  let first = $4.value
+  let second = $5.value
+  let apart = pow_mod(first - second, 1, 26)
+  require gcd(apart, 26) = 1
+  let one = (a * first + b) % 26
+  let two = (a * second + b) % 26
+  let wrong = pow_mod((one - two) * apart, 1, 26)
+  text = numbering ++ "An affine cipher replaces the letter numbered [`x`] by the letter numbered [`ax + b`] modulo [`26`], with [`a`] and [`b`]"
+         ++ " from [`0`] to [`25`]. It replaces the letter numbered [`" ++ str(first) ++ "`] by the letter numbered [`" ++ str(one)
+         ++ "`], and the letter numbered [`" ++ str(second) ++ "`] by the letter numbered [`" ++ str(two) ++ "`]. Enter the point [`(a, b)`]."
+  answer_value = point2(a, b)
+  mistake difference_not_inverted answer_value = point2(wrong, pow_mod(one - wrong * first, 1, 26))
+}
+
+# The key matrix K = (a b; c d) has a determinant with an inverse modulo
+# 26. The pair (x1, x2) goes to K (x1, x2), and comes back by the matrix
+# of cofactors (d -b; -c a) times the inverse of the determinant. The
+# pair (0, 0) is not asked for: every key leaves it where it is.
+Q -> "hill" integer_between(1, 9) integer_between(1, 9) integer_between(1, 9) integer_between(1, 9) integer_between(0, 25) integer_between(0, 25) when cost = 3 {
+  cost = -3
+  kind = "hill_decrypt"
+  let a = $2.value
+  let b = $3.value
+  let c = $4.value
+  let d = $5.value
+  let x1 = $6.value
+  let x2 = $7.value
+  let det = pow_mod(a * d - b * c, 1, 26)
+  require gcd(det, 26) = 1
+  require x1 != 0 or x2 != 0
+  let y1 = (a * x1 + b * x2) % 26
+  let y2 = (c * x1 + d * x2) % 26
+  text = numbering ++ "A Hill cipher replaces a pair of letters, numbered [`(x_1, x_2)`], by the pair numbered [`(" ++ cond(a = 1, "", str(a)) ++ "x_1 + "
+         ++ cond(b = 1, "", str(b)) ++ "x_2, " ++ cond(c = 1, "", str(c)) ++ "x_1 + " ++ cond(d = 1, "", str(d)) ++ "x_2)`] modulo [`26`]. Which pair is replaced by the pair numbered [`("
+         ++ str(y1) ++ ", " ++ str(y2) ++ ")`]? Enter it as a point."
+  answer_value = point2(x1, x2)
+  mistake determinant_not_inverted answer_value = point2(pow_mod(d * y1 - b * y2, 1, 26), pow_mod(a * y2 - c * y1, 1, 26))
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

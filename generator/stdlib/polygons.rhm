@@ -1,0 +1,228 @@
+# ==========================================================================
+#  Polygons
+#
+#  Polygons with any number of sides: the sum of the angles, the angles of
+#  a regular polygon, the number of diagonals, the number of sides from an
+#  angle or from the ratio of two angles, the areas of similar polygons,
+#  the crossings of the diagonals, the area of a polygon from the
+#  coordinates of its corners, the area of a regular hexagon or octagon,
+#  and Pick's theorem. It goes on from triangles.rhm and circles.rhm.
+#
+#  A quadrilateral given by coordinates has one corner on each side of a
+#  rectangle, so it is convex, and its corners are listed anticlockwise.
+#  The area of a regular polygon has a square root in it and is a `plain`
+#  answer.
+#
+#  Nine mistakes are looked for: multiplying 180 degrees by the number of
+#  sides itself, exchanging the interior and the exterior angle, leaving
+#  out the half in a count of diagonals or in an area from coordinates,
+#  dividing 360 degrees by the interior angle, scaling an area by the
+#  ratio of the sides, taking every pair of diagonals to cross, leaving
+#  out the 2 in the number of sides from a ratio of angles, giving one
+#  triangle of a hexagon for the whole, and leaving out the 1 of Pick's
+#  theorem.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the sum of the interior angles, the interior or exterior angle of
+#       a regular polygon, the number of diagonals
+#    2  the number of sides from the interior angle, the area of a similar
+#       polygon, the crossings of the diagonals, the number of sides from
+#       the ratio of the interior to the exterior angle
+#    3  the area of a quadrilateral from its corners, the area of a
+#       regular hexagon or octagon, Pick's theorem for the area or for the
+#       points inside
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake two_not_removed "multiplies 180 degrees by the number of sides itself, without taking 2 away first"
+mistake angles_exchanged "gives the exterior angle where the interior angle is asked, or the other way round"
+mistake not_halved "leaves out the half: every diagonal is counted from both its ends, and the sum of the cross products is twice the area"
+mistake angle_not_turned "divides 360 degrees by the interior angle, where the exterior angle belongs"
+mistake linear_scale "multiplies the area by the ratio of the sides, where its square belongs"
+mistake every_pair_crosses "takes every two diagonals to cross inside the polygon"
+mistake two_not_added "gives twice the ratio, without the 2 that is to be added"
+mistake one_triangle "gives the area of one of the six triangles the hexagon is made of"
+mistake one_not_removed "leaves out the 1 that Pick's theorem takes away"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A number of sides that divides 360, so that the angles of the regular
+# polygon are whole numbers of degrees.
+synth sides on D
+
+start Q
+
+D -> integer_between(1, 18) {
+  sides = cond($1.value = 1, 5, cond($1.value = 2, 6, cond($1.value = 3, 8, cond($1.value = 4, 9, cond($1.value = 5, 10,
+          cond($1.value = 6, 12, cond($1.value = 7, 15, cond($1.value = 8, 18, cond($1.value = 9, 20, cond($1.value = 10, 24,
+          cond($1.value = 11, 30, cond($1.value = 12, 36, cond($1.value = 13, 40, cond($1.value = 14, 45, cond($1.value = 15, 60,
+          cond($1.value = 16, 72, cond($1.value = 17, 90, 120)))))))))))))))))
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# The interior angles of a polygon with n sides add up to (n - 2) 180
+# degrees.
+Q -> "sum" integer_between(5, 30) when cost = 1 {
+  cost = -1
+  kind = "angle_sum"
+  let n = $2.value
+  text = "Find the sum of the interior angles of a polygon with [`" ++ str(n) ++ "`] sides, in degrees."
+  answer_value = (n - 2) * 180
+  mistake two_not_removed answer_value = n * 180
+}
+
+# The exterior angle of a regular polygon with n sides is 360 / n degrees,
+# and the interior angle what is left of 180.
+Q -> "regular" integer_between(5, 30) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = cond($3.value = 0, "interior_angle", "exterior_angle")
+  let n = $2.value
+  text = "Find the size of each " ++ cond($3.value = 0, "interior", "exterior") ++ " angle of a regular polygon with [`" ++ str(n)
+         ++ "`] sides, in degrees."
+  answer_value = cond($3.value = 0, 180 - 360 / n, 360 / n)
+  mistake angles_exchanged answer_value = cond($3.value = 0, 360 / n, 180 - 360 / n)
+}
+
+# From each of the n corners n - 3 diagonals go out, and each has two
+# ends. A pentagon has 5 diagonals, the number printed, so the sides begin
+# at 6.
+Q -> "diagonals" integer_between(6, 40) when cost = 1 {
+  cost = -1
+  kind = "diagonals"
+  let n = $2.value
+  text = "How many diagonals does a polygon with [`" ++ str(n) ++ "`] sides have?"
+  answer_value = n * (n - 3) / 2
+  mistake not_halved answer_value = n * (n - 3)
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# The exterior angle is 180 less the interior angle, and 360 divided by it
+# is the number of sides.
+Q -> "sides" D when cost = 2 {
+  cost = -2
+  kind = "sides_from_angle"
+  let n = $2.sides
+  let inside = 180 - 360 / n
+  text = "Each interior angle of a regular polygon is [`" ++ str(inside) ++ "^{\circ}`]. How many sides does the polygon have?"
+  answer_value = n
+  mistake angle_not_turned answer_value = 360 / inside
+}
+
+# Two similar polygons with sides in the ratio a : b have areas in the
+# ratio a^2 : b^2.
+Q -> "similar" integer_between(2, 7) integer_between(3, 9) integer_between(1, 6) when cost = 2 {
+  cost = -2
+  kind = "similar_area"
+  let a = $2.value
+  let b = $3.value
+  let m = $4.value
+  require a < b and gcd(a, b) = 1
+  text = "Two polygons are similar, and a side of the first is [`" ++ str(a) ++ "`] centimetres long where the matching side of the second is [`"
+         ++ str(b) ++ "`] centimetres. The area of the first is [`" ++ str(m * a ^ 2)
+         ++ "`] square centimetres. Find the area of the second, in square centimetres."
+  answer_value = m * b ^ 2
+  mistake linear_scale answer_value = m * a * b
+}
+
+# Four corners of a convex polygon give one crossing of two diagonals, so
+# there are (n choose 4) crossings when no three diagonals meet in one
+# point. There are n (n - 3) / 2 diagonals. The diagonals of a pentagon
+# cross in 5 points, the number printed, so the sides begin at 6.
+Q -> "crossings" integer_between(6, 20) when cost = 2 {
+  cost = -2
+  kind = "crossings"
+  let n = $2.value
+  text = "No three diagonals of a convex polygon with [`" ++ str(n) ++ "`] sides go through one point inside it."
+         ++ " In how many points inside the polygon do its diagonals cross?"
+  answer_value = choose(n, 4)
+  mistake every_pair_crosses answer_value = choose(n * (n - 3) / 2, 2)
+}
+
+# The interior angle is (n - 2) / 2 times the exterior angle.
+Q -> "ratio" integer_between(5, 30) when cost = 2 {
+  cost = -2
+  kind = "sides_from_ratio"
+  let n = $2.value
+  text = "Each interior angle of a regular polygon is [`" ++ number_latex((n - 2) / 2) ++ "`] times each exterior angle."
+         ++ " How many sides does the polygon have?"
+  answer_value = n
+  mistake two_not_added answer_value = n - 2
+}
+
+# A rectangle w by h with its lower left corner at (x, y); the corners of
+# the quadrilateral lie on its lower, right, upper and left sides. The
+# rectangle less four right triangles is the area; the cross products of
+# the shoelace formula add up to twice that.
+Q -> "shoelace" integer_between(-5, 5) integer_between(-5, 5) integer_between(3, 9) integer_between(3, 9) integer_between(1, 8) integer_between(1, 8) integer_between(1, 8) integer_between(1, 8) when cost = 3 weight 3 {
+  cost = -3
+  kind = "area_from_corners"
+  let x = $2.value
+  let y = $3.value
+  let w = $4.value
+  let h = $5.value
+  let a = $6.value
+  let b = $7.value
+  let c = $8.value
+  let d = $9.value
+  require a < w and c < w and b < h and d < h
+  let area = w * h - (a * d + (w - a) * b + (w - c) * (h - b) + c * (h - d)) / 2
+  text = "The corners of a quadrilateral are, in order, [`(" ++ str(x + a) ++ ", " ++ str(y) ++ ")`], [`(" ++ str(x + w) ++ ", " ++ str(y + b)
+         ++ ")`], [`(" ++ str(x + c) ++ ", " ++ str(y + h) ++ ")`] and [`(" ++ str(x) ++ ", " ++ str(y + d) ++ ")`]. Find its area."
+  answer_value = area
+  mistake not_halved answer_value = 2 * area
+}
+
+# A regular hexagon of side s is six equilateral triangles of area
+# sqrt(3) s^2 / 4; if the distance between two opposite sides is 2 a, a
+# triangle has the height a and the area a^2 / sqrt(3). A regular octagon
+# of side s is a square of side (1 + sqrt(2)) s less four corners:
+# 2 (1 + sqrt(2)) s^2. An area of 1000 or more is turned away: the side of
+# a hexagon goes up to 19, the distance between its opposite sides to 32
+# and the side of an octagon to 14.
+Q -> "area" integer_between(2, 19) integer_between(0, 2) when cost = 3 weight 2 {
+  cost = -3
+  kind = cond($3.value = 0, "hexagon_from_side", cond($3.value = 1, "hexagon_from_width", "octagon_area"))
+  let s = $2.value
+  require $3.value = 0 or s <= cond($3.value = 1, 16, 14)
+  let root3 = formula_sqrt(formula_constant(3))
+  text = cond($3.value = 0, "Each side of a regular hexagon is [`" ++ str(s) ++ "`] centimetres long.",
+              cond($3.value = 1, "Two opposite sides of a regular hexagon are [`" ++ str(2 * s) ++ "`] centimetres apart.",
+                   "Each side of a regular octagon is [`" ++ str(s) ++ "`] centimetres long."))
+         ++ " Find its area, in square centimetres. Give the exact value, with a square root written as sqrt."
+  answer_value = plain(cond($3.value = 0, formula_multiply(formula_constant(3 * s ^ 2 / 2), root3),
+                            cond($3.value = 1, formula_multiply(formula_constant(2 * s ^ 2), root3),
+                                 formula_multiply(formula_constant(2 * s ^ 2), formula_add(formula_constant(1), formula_sqrt(formula_constant(2)))))))
+  mistake one_triangle answer_value = cond($3.value = 0, plain(formula_multiply(formula_constant(s ^ 2 / 4), root3)),
+                                           cond($3.value = 1, plain(formula_multiply(formula_constant(s ^ 2 / 3), root3)), answer_value))
+}
+
+# Pick's theorem: a polygon with its corners at points with whole
+# coordinates, i such points inside it and b on its boundary, has the
+# area i + b / 2 - 1. Where the points inside are asked there is one at
+# least.
+Q -> "pick" integer_between(0, 30) integer_between(3, 24) integer_between(0, 1) when cost = 3 weight 2 {
+  cost = -3
+  kind = cond($4.value = 0, "pick_area", "pick_inside")
+  let inside = $2.value
+  let around = $3.value
+  let area = inside + around / 2 - 1
+  require $4.value = 0 or inside >= 1
+  text = "The corners of a polygon are points with whole coordinates. "
+         ++ cond($4.value = 0,
+                 "There are [`" ++ str(inside) ++ "`] points with whole coordinates inside it and [`" ++ str(around)
+                 ++ "`] on its boundary, the corners among them. Find its area.",
+                 "Its area is [`" ++ number_latex(area) ++ "`], and there are [`" ++ str(around)
+                 ++ "`] points with whole coordinates on its boundary, the corners among them. How many such points are inside it?")
+  answer_value = cond($4.value = 0, area, inside)
+  mistake one_not_removed answer_value = cond($4.value = 0, area + 1, inside - 1)
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

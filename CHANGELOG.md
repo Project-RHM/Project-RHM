@@ -258,6 +258,24 @@ is announced one version before the removal.
   existing builtins only, and has a test that recomputes its answers from
   the printed question. All six declare mistakes, forty-six in all. The
   library now has 97 files.
+- **Six more question types (a fifteenth batch).** `hyperbolic.rhm`
+  (values at a logarithm, inverses as logarithms, double arguments, an
+  equation, a derivative, an integral, a catenary),
+  `information_theory.rhm` (information of events, entropy, Huffman and
+  Shannon codes, the room in a prefix code), `rings_fields.rhm` (units,
+  zero divisors and nilpotent elements of `Z_n`, a characteristic,
+  ideals of `Z`, a remainder over `Z_p`, products and inverses in a
+  field of `p^2` elements), `polygons.rhm` (angles, diagonals and their
+  crossings, similar areas, an area from coordinates, regular hexagons
+  and octagons, Pick's theorem), `kinematics.rhm` (constant
+  acceleration, mean speed, a stone thrown up or horizontally, a
+  motion that turns round, three stages, one car catching another) and
+  `cryptography.rhm` (Caesar, affine, Vigenère and Hill ciphers, a
+  one-time pad, a Diffie-Hellman key). Each has fixed forms at prices 1
+  to 3 and a default budget of 2, uses the existing builtins only, and
+  has a test that recomputes its answers from the printed question. All
+  six declare mistakes, fifty-five in all. The library now has 103
+  files.
 - **Changed.** `--count` with a negative number is an error of the command
   line (status 2); it was `rhema: error: List.init`. The "not run through
   WeBWorK" line of the summary is said only where PG was written. In the

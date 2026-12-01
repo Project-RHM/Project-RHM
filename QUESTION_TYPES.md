@@ -116,6 +116,12 @@ attribute, or by the budget.
 | `algorithm_analysis.rhm` | 1 two nested loops, the mean number of comparisons of linear search, a loop with a step; 2 a loop that halves, the worst case of binary search, the value of `T(n) = a T(n/2) + f(n)` at 8 or 16; 3 the exponent of the master theorem, three nested loops, an outer loop that doubles | 2 | Numeric |
 | `coding_theory.rhm` | 1 the Hamming distance between two words, a parity bit, the errors a code detects or corrects; 2 the minimum distance of three codewords, the check digit of an ISBN-10, the number of words within distance 1 or 2 of a word; 3 the sphere-packing bound, the wrong bit of a word of the Hamming code of length 7, the minimum distance of a linear code with two generators | 2 | Numeric |
 | `game_theory.rhm` | 1 what the row or the column player can be sure of with one row or column, the value of a game with a saddle point; 2 the row player's or the column player's mixed strategy or the value of a 2 by 2 game, the expected payoff of two mixed strategies; 3 the value of a 3 by 3 game after dominance, the value or the row player's strategy of a game with two rows and three columns | 2 | Numeric |
+| `hyperbolic.rhm` | 1 the value of sinh, cosh or tanh at a logarithm, cosh from sinh or sinh from cosh; 2 an inverse function written as a logarithm, `cosh 2x` or `sinh 2x` from `sinh x`, an equation in `cosh x` and `sinh x`; 3 a derivative at a logarithm, an integral from 0 to a logarithm, the length of a catenary | 2 | Numeric (plain answers) |
+| `information_theory.rhm` | 1 the information of two independent events, the length of a fixed-length code; 2 the entropy of a source, the bits of a Huffman code for four symbols, the codewords a prefix code still has room for; 3 the entropy of a choice in two steps, the mean length of a Shannon code, what a Huffman code saves over a fixed-length code | 2 | Numeric (plain answers) |
+| `rings_fields.rhm` | 1 the units or the zero divisors of `Z_n`, the characteristic of `Z_m x Z_n`, the sum or the intersection of two ideals of `Z`; 2 the solutions of `x^2 = 1` in `Z_n`, the remainder of a cubic divided by `x - r` or `x + r` over `Z_p`, the nilpotent elements of `Z_n`; 3 a product or an inverse in a field of `p^2` elements, a coefficient of `(x + a)^n` over `Z_p` | 2 | Numeric (point answers) |
+| `polygons.rhm` | 1 the sum of the interior angles, the interior or exterior angle of a regular polygon, the number of diagonals; 2 the number of sides from the interior angle or from the ratio of the interior to the exterior angle, the area of a similar polygon, the crossings of the diagonals; 3 the area of a quadrilateral from its corners, the area of a regular hexagon or octagon, Pick's theorem for the area or for the points inside | 2 | Numeric (the areas of regular polygons are plain answers) |
+| `kinematics.rhm` | 1 the velocity after a time, the distance covered, the mean speed of a journey in two parts; 2 the distance to stop, the velocity or the acceleration from the position, the greatest height or the time of flight of a stone thrown straight up; 3 the distance travelled when the motion turns round, a stone thrown horizontally, a journey in three stages, one car catching another | 2 | Numeric |
+| `cryptography.rhm` | 1 a letter put through a Caesar cipher either way, the key of a Caesar cipher, a one-time pad on eight bits; 2 a letter put through an affine cipher either way, the number of keys of an affine cipher, a letter of a Vigenère cipher; 3 the shared key of a Diffie-Hellman exchange, the key of an affine cipher from two letters, a pair of letters of a Hill cipher decrypted | 2 | Numeric (point answers; the bits are an `exactly` answer) |
 <!-- --8<-- [end:tables] -->
 
 ## The five general types added on this branch
@@ -1177,9 +1183,75 @@ Each grammar has a test written apart from it, which reads the numbers back from
 
 The tests found these in the first version of the grammars, all put right: a loop with a step printed all four of its values in one question in 18, so the answer could be counted off the page; a surd was asked "for a fraction" that was a whole number in about one question in nine, and the fraction printed was not in lowest terms in a third of them; a nested root gave `sqrt(8)` and had only 28 different questions, now 90; the sphere-packing bound and the ISBN turned sound questions away only because a mistake came to the right answer or to no digit; and several forms had few different questions (a ring 9, chords and tangents 16 each, three loops 11 each), which were widened. The grading in the renderer found nothing this time.
 
+## The fifteenth batch: hyperbolic functions, information, rings and fields, polygons, motion in a line, ciphers
+
+Six more fixed-form grammars with a default budget of 2, built answer
+first wherever there is something to find. None needed a change to the
+engine, and all six declare mistakes.
+
+- **Hyperbolic functions** (`hyperbolic.rhm`) goes on from
+  `exponential_log.rhm` and `trigonometry.rhm`: the values of sinh, cosh
+  and tanh at a logarithm, one of them from another, their inverses
+  written as logarithms, the formulas for a double argument, an equation
+  in `cosh x` and `sinh x`, a derivative and an integral at a logarithm,
+  and the length of a catenary. Everything is built from a number `k`
+  with `x = ln k`, so every answer is a fraction. An answer is `plain`:
+  `sinh(ln(3))` typed as it stands is not taken for its value.
+- **Information and entropy** (`information_theory.rhm`) goes on from
+  `probability.rhm` and `coding_theory.rhm`: the information of
+  independent events, the length of a fixed-length code, the entropy of
+  a source, the bits a Huffman code takes, the room left in a prefix
+  code, the entropy of a choice made in two steps, the mean length of a
+  Shannon code, and what a Huffman code saves. A probability whose
+  entropy is asked is a power of 1/2, so every logarithm is a whole
+  number and an entropy is a fraction.
+- **Rings and fields** (`rings_fields.rhm`) goes on from
+  `modular_arithmetic.rhm` and `group_theory.rhm`: units and zero
+  divisors of `Z_n`, the characteristic of a product, sums and
+  intersections of ideals of `Z`, the square roots of 1 in `Z_n`, the
+  remainder of a polynomial over `Z_p`, nilpotent elements, products and
+  inverses in a field of `p^2` elements, and a binomial coefficient
+  reduced modulo `p`. A field of `p^2` elements is `Z_p` with a new
+  element `t` whose square has no square root in `Z_p`; its element
+  `a + b t` is entered as the point `(a, b)`.
+- **Polygons** (`polygons.rhm`) goes on from `triangles.rhm` and
+  `circles.rhm`: the sum of the angles, the angles of a regular polygon,
+  diagonals and their crossings, the number of sides from an angle or
+  from a ratio of angles, the areas of similar polygons, the area of a
+  quadrilateral from the coordinates of its corners, the area of a
+  regular hexagon or octagon, and Pick's theorem. A quadrilateral given
+  by coordinates has one corner on each side of a rectangle, so it is
+  convex.
+- **Motion in a line** (`kinematics.rhm`) goes on from `calculus.rhm`
+  and `related_rates.rhm`: constant acceleration, mean speed, the
+  distance to stop, velocity and acceleration from the position, a
+  stone thrown straight up or horizontally, the distance travelled when
+  the motion turns round, a journey in three stages, and one car
+  catching another. Lengths are in metres and times in seconds, and the
+  acceleration of gravity is taken to be 10.
+- **Ciphers** (`cryptography.rhm`) goes on from `modular_arithmetic.rhm`,
+  which has the RSA exponent: a Caesar cipher and its key, a one-time
+  pad on bits, an affine cipher both ways and the number of its keys, a
+  Vigenère cipher, the key of a Diffie-Hellman exchange, the key of an
+  affine cipher from two letters, and a Hill cipher undone. The letters
+  are numbered from 0 to 25 and a letter is given by its number.
+
+```
+cost 3   the length of y = 2 cosh(x/2) from x = 0 to x = 2 ln 7                           48/7
+cost 3   the mean length of a Shannon code for 0.40, 0.30, 0.20 and 0.10                  12/5
+cost 3   the inverse of 3 + 6t in the field of 121 elements with t^2 = 2                  (1, 9)
+cost 3   the area of the quadrilateral (-3, 2), (4, 5), (0, 9), (-5, 7)                   69/2
+cost 3   a car at 24 m/s is chased from rest at 5 m/s^2: the time to catch it             48/5
+cost 3   the Hill cipher (6x1 + x2, 9x1 + 2x2) sends which pair to (19, 23)               (5, 15)
+```
+
+Each grammar has a test written apart from it, which reads the numbers back from the printed question and finds the answer again in its own way: a hyperbolic function from the exponential in floating point, an inverse by bisection, a derivative by differences and an integral or the length of a curve by Simpson's rule; an entropy as the sum of `p log2(1/p)` over the printed list, a Huffman code by really running the algorithm and by brute force over every tree, and the room in a prefix code by listing the words of length 4; units, zero divisors, nilpotent elements and square roots of 1 by trying every element, a remainder by long division, and an inverse in a field by searching all its elements; the angles of a polygon by drawing it in coordinates and measuring, the crossings of its diagonals by testing every pair, and Pick's theorem on a lattice polygon built for the purpose and counted point by point; a motion by integrating it and finding the moment of stopping, landing or catching by halving; and a cipher by trying every letter, every key or every pair, of which exactly one may fit. The mistaken answers are found again from what each mistake says, and each has to be far enough from the right answer for WeBWorK to tell them apart.
+
+The tests found no wrong answer. They found these in the first version of the grammars, all put right: a one-time pad whose message or key was all zeros, so that the answer stood in the question (one question in 128), and a Hill cipher asked for the pair (0, 0), which every key leaves where it is; the letter numbered 0 put through a Caesar, an affine or a Vigenère cipher, which shows the key (one question in 26); the diagonals of a pentagon and their crossings, 5 of each, the number printed; `x^{1}` printed for `x`, a unit in the plural after 1, and "1 different messages"; a binomial coefficient that was 0 in 44% of its questions, now 22%; forms that came up far less often than their neighbours because most of their draws are turned away (a Shannon code 4% of its price, the two ideals 9%), now about a third each; and forms with few different questions, which were widened (`cosh 2x` and `sinh 2x` 8 each, now 19; a stone thrown up 39, now 59; the alphabets of an affine cipher 16, now 30; regular hexagons and octagons 11 each, now 18, 15 and 13). The grading in the renderer found nothing.
+
 ## Mistakes the library looks for
 
-Forty-eight grammars say what common mistakes lead to. `rhema run` lists them
+Fifty-four grammars say what common mistakes lead to. `rhema run` lists them
 under each answer, and none of these grammars asks a question in which a
 mistake changes the working and still gives the right answer (section 9 of
 `RHEMA_LANGUAGE_EXTENSIONS.md`).
@@ -1370,6 +1442,61 @@ mistake changes the working and still gives the right answer (section 9 of
 | | `average_taken` | takes the mean of the four entries for the value |
 | | `column_ignored` | takes the column player to play both columns equally often |
 | | `saddle_assumed` | gives the largest of the row minima, as if there were a saddle point |
+| `hyperbolic.rhm` | `half_forgotten` | leaves out the half in the definition of sinh or cosh |
+| | `root_sign` | takes the wrong sign for the square root in `cosh^2 x - sinh^2 x = 1` |
+| | `log_not_halved` | leaves out the half in front of the logarithm in the inverse of tanh |
+| | `osborn_sign` | uses the formula for `cos 2x` with its sign |
+| | `doubled` | takes `sinh 2x` to be `2 sinh x` |
+| | `small_term_dropped` | leaves `e^(-x)` out of both functions in an equation |
+| | `circular_sign` | gives the minus sign that the derivative of cos and the integral of sin have |
+| | `chain_factor_lost` | leaves out the factor of the inner function |
+| | `lower_limit_dropped` | leaves out the lower limit of an integral, where cosh 0 is 1 |
+| | `one_left_out` | leaves the 1 out under the root of a length |
+| `information_theory.rhm` | `informations_multiplied` | multiplies the informations of independent events |
+| | `rounded_down` | rounds a logarithm down, where a codeword needs it rounded up |
+| | `informations_averaged` | averages the informations of the symbols without their probabilities |
+| | `always_skewed` | builds a Huffman tree by splitting off the most frequent symbol each time |
+| | `prefixes_forgotten` | forgets the longer words that a shorter codeword rules out |
+| | `choice_left_out` | leaves the first choice out of the entropy of a choice in two steps |
+| `rings_fields.rhm` | `zero_counted` | counts 0 among the zero divisors |
+| | `orders_multiplied` | multiplies two moduli, where their least common multiple belongs |
+| | `gcd_lcm_swapped` | exchanges the greatest common divisor and the least common multiple |
+| | `degree_bound` | gives a quadratic two roots, where the ring is not a field |
+| | `root_sign_lost` | takes the wrong sign for the number a polynomial is divided at |
+| | `radical_given` | gives the product of the primes for the number of nilpotent elements |
+| | `square_dropped` | leaves out the term in `t^2` |
+| | `conjugate_only` | gives the conjugate for the inverse |
+| | `not_reduced` | leaves a coefficient unreduced modulo `p` |
+| `polygons.rhm` | `two_not_removed` | multiplies 180 degrees by the number of sides itself |
+| | `angles_exchanged` | exchanges the interior and the exterior angle |
+| | `not_halved` | leaves out the half in a count of diagonals or in an area from coordinates |
+| | `angle_not_turned` | divides 360 degrees by the interior angle |
+| | `linear_scale` | scales an area by the ratio of the sides |
+| | `every_pair_crosses` | takes every two diagonals to cross |
+| | `two_not_added` | leaves out the 2 in the number of sides from a ratio of angles |
+| | `one_triangle` | gives one triangle of a hexagon for the whole |
+| | `one_not_removed` | leaves out the 1 of Pick's theorem |
+| `kinematics.rhm` | `deceleration_added` | adds `a t` where the particle slows down |
+| | `half_forgotten` | leaves out the half of `a t^2 / 2` |
+| | `speeds_averaged` | averages two speeds as they stand |
+| | `two_forgotten` | leaves out the 2 of `v^2 = u^2 + 2 a s` |
+| | `differentiated_once` | gives the velocity where the acceleration is asked |
+| | `way_up_only` | gives the time to the top for the time of flight |
+| | `displacement_given` | gives the displacement for the distance travelled |
+| | `root_forgotten` | leaves out the square root in the time of a fall |
+| | `full_speed_throughout` | counts the stages of speeding up and slowing down at full speed |
+| | `speeds_equal` | takes one car to catch the other when their speeds are equal |
+| `cryptography.rhm` | `not_wrapped` | leaves a number outside 0 to 25 |
+| | `shift_direction` | shifts the same way to decrypt as to encrypt |
+| | `difference_reversed` | takes the plain letter less the cipher letter for the key |
+| | `carried` | adds two words of bits with carries |
+| | `multiplier_not_inverted` | multiplies by the multiplier itself, where its inverse belongs |
+| | `shift_after` | takes the shift away after multiplying by the inverse |
+| | `all_multipliers` | counts every number as a multiplier of an affine cipher |
+| | `first_key_always` | uses the first number of a Vigenère key for every letter |
+| | `multiplied_for_power` | multiplies where a power belongs |
+| | `difference_not_inverted` | multiplies by a difference of letters, where its inverse belongs |
+| | `determinant_not_inverted` | leaves the inverse of the determinant out of an inverse matrix |
 
 An integral question of `calculus.rhm`, a modulus question of `complex.rhm`
 and a factoring question list none: their answers are not computed from the

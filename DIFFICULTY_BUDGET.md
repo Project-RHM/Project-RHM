@@ -33,6 +33,7 @@ this document is in `DIFFICULTY_BUDGET.zh.md`.
 | `indeterminate_limits.rhm`, `financial_maths.rhm`, `diophantine.rhm`, `related_rates.rhm`, `matrix_powers.rhm`, `triangles.rhm` | fixed forms at prices 1 to 3 | 2 | QUESTION_TYPES.md |
 | `polynomial_roots.rhm`, `solid_geometry.rhm`, `sequence_limits.rhm` | fixed forms at prices 1 to 3 | 2 | QUESTION_TYPES.md |
 | `circles.rhm`, `surds.rhm`, `quadratic_forms.rhm`, `algorithm_analysis.rhm`, `coding_theory.rhm`, `game_theory.rhm` | fixed forms at prices 1 to 3 | 2 | QUESTION_TYPES.md |
+| `hyperbolic.rhm`, `information_theory.rhm`, `rings_fields.rhm`, `polygons.rhm`, `kinematics.rhm`, `cryptography.rhm` | fixed forms at prices 1 to 3 | 2 | QUESTION_TYPES.md |
 | `partial_fractions.rhm`, `taylor.rhm`, `inequality.rhm`, `partial_derivatives.rhm`, `row_reduction.rhm`, `base_conversion.rhm`, `definite_integral.rhm` | fixed forms at prices 1 to 3, questions built from priced parts at 4 to 8 | 2 | 12 |
 
 > **Sets in the language.** Since the `set` declaration

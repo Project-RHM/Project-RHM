@@ -1,0 +1,217 @@
+# ==========================================================================
+#  Motion in a line
+#
+#  A particle that moves in a straight line: constant acceleration, mean
+#  speed, the distance to stop, velocity and acceleration from the
+#  position, a stone thrown straight up, the distance travelled when the
+#  motion turns round, a stone thrown horizontally, a journey in three
+#  stages, and one car catching another. It goes on from calculus.rhm and
+#  related_rates.rhm.
+#
+#  Lengths are in metres and times in seconds; the acceleration of a
+#  falling body is taken to be 10 metres per second squared. The numbers
+#  are chosen so that every time that is asked or needed is a whole
+#  number or a simple fraction.
+#
+#  Ten mistakes are looked for: adding a deceleration, leaving out the
+#  half of a t^2 / 2, averaging two speeds as they stand, leaving out the
+#  2 of v^2 = u^2 + 2 a s, differentiating once where the acceleration
+#  needs twice, giving the time to the top for the time of flight, giving
+#  the displacement for the distance travelled, leaving out the square
+#  root in the time of a fall, counting the stages of speeding up and
+#  slowing down at full speed, and taking one car to catch the other when
+#  their speeds are equal.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the velocity after a time, the distance covered from rest or from
+#       a given velocity, the mean speed of a journey in two parts
+#    2  the distance to stop, the velocity or the acceleration from the
+#       position, the greatest height or the time of flight of a stone
+#       thrown straight up
+#    3  the distance travelled when the motion turns round, a stone thrown
+#       horizontally, a journey in three stages, one car catching another
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake deceleration_added "adds a t where the particle slows down and a t is to be taken away"
+mistake half_forgotten "leaves out the half of a t^2 / 2"
+mistake speeds_averaged "averages the two speeds as they stand, where the whole distance is to be divided by the whole time"
+mistake two_forgotten "leaves out the 2 of v^2 = u^2 + 2 a s"
+mistake differentiated_once "differentiates the position once and gives the velocity, where the acceleration is asked"
+mistake way_up_only "gives the time to the highest point, half the time of flight"
+mistake displacement_given "gives the displacement, in which the way back is taken off the way out"
+mistake root_forgotten "takes the time of the fall to be 2 h / g, without the square root"
+mistake full_speed_throughout "counts the times of speeding up and slowing down at the full speed, where the mean speed there is half of it"
+mistake speeds_equal "gives the time at which the two speeds are equal, when the car in front is still ahead"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+start Q
+
+# ---- Price 1 --------------------------------------------------------------
+
+# v = u + a t when it speeds up and v = u - a t when it slows down; in
+# the second case it is still moving forward at the end.
+Q -> "velocity" integer_between(2, 30) integer_between(2, 6) integer_between(2, 10) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = "final_velocity"
+  let u = $2.value
+  let a = $3.value
+  let t = $4.value
+  require $5.value = 0 or u - a * t > 0
+  text = "A particle moving in a straight line at [`" ++ str(u) ++ "`] metres per second " ++ cond($5.value = 0, "speeds up", "slows down")
+         ++ " at a constant [`" ++ str(a) ++ "`] metres per second squared. Find its velocity [`" ++ str(t) ++ "`] seconds later, in metres per second."
+  answer_value = cond($5.value = 0, u + a * t, u - a * t)
+  mistake deceleration_added answer_value = u + a * t
+}
+
+# s = u t + a t^2 / 2. The particle starts from rest or at 2 or more, so
+# that no unit stands in the plural after a 1.
+Q -> "distance" integer_between(0, 20) integer_between(2, 8) integer_between(2, 10) when cost = 1 {
+  cost = -1
+  kind = "distance_covered"
+  let u = $2.value
+  let a = $3.value
+  let t = $4.value
+  require u != 1
+  text = "A particle " ++ cond(u = 0, "starts from rest", "passes a point at [`" ++ str(u) ++ "`] metres per second")
+         ++ " and moves in a straight line with a constant acceleration of [`" ++ str(a) ++ "`] metres per second squared. How far does it go in the next [`"
+         ++ str(t) ++ "`] seconds, in metres?"
+  answer_value = u * t + a * t ^ 2 / 2
+  mistake half_forgotten answer_value = u * t + a * t ^ 2
+}
+
+# Two parts covered at the speeds v and w in the times s and t: the mean
+# speed is the whole distance over the whole time. The plain mean of the
+# speeds is more than 2% away; so the two speeds are different, and the
+# two times, or the plain mean would be right.
+Q -> "mean" integer_between(2, 12) integer_between(2, 12) integer_between(1, 6) integer_between(1, 6) when cost = 1 {
+  cost = -1
+  kind = "mean_speed"
+  let v = 5 * $2.value
+  let w = 5 * $3.value
+  let s = $4.value
+  let t = $5.value
+  require abs((v * s + w * t) / (s + t) - (v + w) / 2) * 50 > (v * s + w * t) / (s + t)
+  text = "A car covers [`" ++ str(v * s) ++ "`] kilometres at [`" ++ str(v) ++ "`] kilometres per hour and then [`" ++ str(w * t)
+         ++ "`] kilometres at [`" ++ str(w) ++ "`] kilometres per hour. Find its mean speed for the whole journey, in kilometres per hour."
+  answer_value = (v * s + w * t) / (s + t)
+  mistake speeds_averaged answer_value = (v + w) / 2
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# From u to rest with the deceleration a: 0 = u^2 - 2 a s.
+Q -> "stopping" integer_between(2, 30) integer_between(2, 8) when cost = 2 {
+  cost = -2
+  kind = "stopping_distance"
+  let u = $2.value
+  let a = $3.value
+  text = "A car moving at [`" ++ str(u) ++ "`] metres per second brakes with a constant deceleration of [`" ++ str(a)
+         ++ "`] metres per second squared. How far does it go before it stops, in metres?"
+  answer_value = u ^ 2 / (2 * a)
+  mistake two_forgotten answer_value = u ^ 2 / a
+}
+
+# The position s = a t^3 + b t^2 + c t has the velocity
+# 3 a t^2 + 2 b t + c and the acceleration 6 a t + 2 b.
+Q -> "position" integer_between(1, 4) nonzero_integer_between(-6, 6) integer_between(0, 9) integer_between(1, 5) integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($6.value = 0, "velocity_from_position", "acceleration_from_position")
+  let a = $2.value
+  let b = $3.value
+  let c = $4.value
+  let t = $5.value
+  let speed = 3 * a * t ^ 2 + 2 * b * t + c
+  text = "The position of a particle on a straight line after [`t`] seconds is [`s = " ++ cond(a = 1, "", str(a)) ++ "t^3 "
+         ++ cond(b > 0, "+ ", "- ") ++ cond(abs(b) = 1, "", str(abs(b))) ++ "t^2" ++ cond(c = 0, "", " + " ++ cond(c = 1, "", str(c)) ++ "t")
+         ++ "`] metres. Find its " ++ cond($6.value = 0, "velocity, in metres per second,", "acceleration, in metres per second squared,")
+         ++ " when [`t = " ++ str(t) ++ "`]."
+  answer_value = cond($6.value = 0, speed, 6 * a * t + 2 * b)
+  mistake differentiated_once answer_value = cond($6.value = 0, answer_value, speed)
+}
+
+# Thrown straight up at u: the top is reached after u / 10 seconds at the
+# height u^2 / 20, and the stone is back after u / 5 seconds.
+Q -> "thrown" integer_between(2, 60) integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($3.value = 0, "greatest_height", "time_of_flight")
+  let u = $2.value
+  text = "A stone is thrown straight up from the ground at [`" ++ str(u) ++ "`] metres per second. Take the acceleration of gravity to be [`10`]"
+         ++ " metres per second squared. " ++ cond($3.value = 0, "How high does it rise, in metres?", "After how many seconds is it back on the ground?")
+  answer_value = cond($3.value = 0, u ^ 2 / 20, u / 5)
+  mistake two_forgotten answer_value = cond($3.value = 0, u ^ 2 / 10, answer_value)
+  mistake way_up_only answer_value = cond($3.value = 0, answer_value, u / 10)
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# v = a (m - t) is 0 at t = m. Up to then the particle goes a m^2 / 2
+# forward, and in the d seconds after it a d^2 / 2 back.
+Q -> "turning" integer_between(1, 6) integer_between(1, 6) integer_between(1, 6) when cost = 3 {
+  cost = -3
+  kind = "distance_travelled"
+  let a = $2.value
+  let m = $3.value
+  let d = $4.value
+  text = "The velocity of a particle on a straight line after [`t`] seconds is [`v = " ++ str(a * m) ++ " - " ++ cond(a = 1, "", str(a))
+         ++ "t`] metres per second. Find the distance it travels in the first [`" ++ str(m + d) ++ "`] seconds, in metres."
+  answer_value = a * (m ^ 2 + d ^ 2) / 2
+  mistake displacement_given answer_value = a * (m ^ 2 - d ^ 2) / 2
+}
+
+# From the height 5 k^2 a stone falls for k seconds, and goes u k
+# forward in that time.
+Q -> "horizontal" integer_between(2, 30) integer_between(2, 6) when cost = 3 {
+  cost = -3
+  kind = "horizontal_throw"
+  let u = $2.value
+  let k = $3.value
+  text = "A stone is thrown horizontally at [`" ++ str(u) ++ "`] metres per second from a point [`" ++ str(5 * k ^ 2)
+         ++ "`] metres above level ground. Take the acceleration of gravity to be [`10`] metres per second squared."
+         ++ " How far from the point below the throw does it land, in metres?"
+  answer_value = u * k
+  mistake root_forgotten answer_value = u * k ^ 2
+}
+
+# From rest to the speed a p in p seconds, q seconds at that speed, and to
+# rest again in r seconds: the area under the graph of the velocity is
+# a p (p / 2 + q + r / 2).
+Q -> "stages" integer_between(2, 5) integer_between(2, 10) integer_between(2, 30) integer_between(2, 10) when cost = 3 {
+  cost = -3
+  kind = "three_stages"
+  let a = $2.value
+  let p = $3.value
+  let q = $4.value
+  let r = $5.value
+  let top = a * p
+  text = "A train starts from rest and speeds up at a constant [`" ++ str(a) ++ "`] metres per second squared for [`" ++ str(p)
+         ++ "`] seconds, keeps the speed it has reached for [`" ++ str(q) ++ "`] seconds, and then slows down at a constant rate to rest in [`"
+         ++ str(r) ++ "`] seconds. How far does it go in all, in metres?"
+  answer_value = top * (p + 2 * q + r) / 2
+  mistake full_speed_throughout answer_value = top * (p + q + r)
+}
+
+# A car at the constant speed v passes a second car, which starts from
+# rest at that moment with the acceleration a. They are level again when
+# a t^2 / 2 = v t, at t = 2 v / a, and 2 v^2 / a from the start.
+Q -> "chase" integer_between(4, 30) integer_between(2, 6) integer_between(0, 1) when cost = 3 {
+  cost = -3
+  kind = cond($4.value = 0, "catching_time", "catching_distance")
+  let v = $2.value
+  let a = $3.value
+  text = "A car moving at a constant [`" ++ str(v) ++ "`] metres per second passes a second car at rest. At that moment the second car starts"
+         ++ " after it with a constant acceleration of [`" ++ str(a) ++ "`] metres per second squared. "
+         ++ cond($4.value = 0, "After how many seconds does the second car catch the first?",
+                 "How far has the second car gone when it catches the first, in metres?")
+  answer_value = cond($4.value = 0, 2 * v / a, 2 * v ^ 2 / a)
+  mistake speeds_equal answer_value = cond($4.value = 0, v / a, v ^ 2 / (2 * a))
+}
+
+prompt "{Q.text}"
+answer Q.answer_value
