@@ -42,7 +42,9 @@ document.addEventListener('DOMContentLoaded', () => {
         financial_maths:'Arithmetic and algebra', diophantine:'Other topics', matrix_powers:'Vectors and linear algebra',
         triangles:'Other topics', polynomial_roots:'Arithmetic and algebra', solid_geometry:'Other topics',
         circles:'Other topics', surds:'Arithmetic and algebra', quadratic_forms:'Vectors and linear algebra',
-        algorithm_analysis:'Other topics', coding_theory:'Other topics', game_theory:'Other topics'
+        algorithm_analysis:'Other topics', coding_theory:'Other topics', game_theory:'Other topics',
+        hyperbolic:'Calculus and sequences', information_theory:'Other topics', rings_fields:'Arithmetic and algebra',
+        polygons:'Other topics', kinematics:'Calculus and sequences', cryptography:'Other topics'
     };
     const translated = value => window.RhemaI18n?.t(value) || value;
     function updateSelection() {

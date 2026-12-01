@@ -69,6 +69,9 @@ TITLES = {
     "circles": "Circles", "surds": "Surds", "quadratic_forms": "Quadratic forms",
     "algorithm_analysis": "Counting the steps of an algorithm", "coding_theory": "Error-correcting codes",
     "game_theory": "Matrix games",
+    "hyperbolic": "Hyperbolic functions", "information_theory": "Information and entropy",
+    "rings_fields": "Rings and fields", "polygons": "Polygons", "kinematics": "Motion in a line",
+    "cryptography": "Ciphers",
 }
 
 

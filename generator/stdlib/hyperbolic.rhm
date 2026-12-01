@@ -1,0 +1,187 @@
+# ==========================================================================
+#  Hyperbolic functions
+#
+#  The functions sinh, cosh and tanh: their values at a logarithm, one of
+#  them from another by cosh^2 x - sinh^2 x = 1, their inverses written as
+#  logarithms, the formulas for a double argument, an equation in cosh x
+#  and sinh x, a derivative and an integral at a logarithm, and the length
+#  of a catenary. It goes on from exponential_log.rhm and trigonometry.rhm.
+#
+#  Everything is built from a number k > 1 with x = ln k, where
+#  sinh x = (k^2 - 1) / (2 k), cosh x = (k^2 + 1) / (2 k) and
+#  tanh x = (k^2 - 1) / (k^2 + 1), so every answer is a fraction. An answer
+#  is `plain`: sinh(ln(3)) typed as it stands is not taken for its value.
+#
+#  Ten mistakes are looked for: leaving out the half in the definition,
+#  taking the wrong sign for a square root, leaving out the half in front
+#  of the logarithm of the inverse of tanh, taking the formula for cos 2x
+#  with its sign, doubling the value for a double argument, leaving
+#  e^(-x) out of an equation, giving the derivative of cosh the minus sign
+#  that cos has, leaving out the factor of the inner function, leaving
+#  out the lower limit of an integral where cosh 0 is not 0, and leaving
+#  the 1 out under the root of a length.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the value of sinh, cosh or tanh at a logarithm, cosh from sinh or
+#       sinh from cosh
+#    2  an inverse function written as a logarithm, cosh 2x or sinh 2x
+#       from sinh x, an equation in cosh x and sinh x
+#    3  a derivative at a logarithm, an integral from 0 to a logarithm, the
+#       length of a catenary
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake half_forgotten "leaves out the half in the definition, and gives the sum or the difference of the two exponentials"
+mistake root_sign "takes the wrong sign for the square root: cosh x is never negative, and sinh x has the sign of x"
+mistake log_not_halved "leaves out the half in front of the logarithm in the inverse of tanh"
+mistake osborn_sign "uses the formula for cos 2x as it stands, 1 - 2 sin^2 x, where the product of two sinh changes the sign"
+mistake doubled "doubles the value, as if sinh 2x were 2 sinh x"
+mistake small_term_dropped "leaves e^(-x) out of both functions, so that each is taken to be half of e^x"
+mistake circular_sign "gives the minus sign that the derivative of cos and the integral of sin have, where cosh and sinh have none"
+mistake chain_factor_lost "leaves out the factor of the inner function: a derivative is not multiplied by it, an integral not divided"
+mistake lower_limit_dropped "leaves out the lower limit, where cosh 0 is 1 and not 0"
+mistake one_left_out "leaves the 1 out under the root of the length, and so integrates sinh where cosh belongs"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A fraction p / q greater than 1, in lowest terms.
+synth quotient on K
+
+start Q
+
+K -> integer_between(2, 9) integer_between(1, 4) {
+  require $2.value < $1.value and gcd($1.value, $2.value) = 1
+  quotient = $1.value / $2.value
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# The values at x = ln k. Without the half, sinh and cosh come out twice
+# as large; tanh is a quotient and is not changed.
+Q -> "value" integer_between(2, 12) integer_between(0, 2) when cost = 1 {
+  cost = -1
+  kind = cond($3.value = 0, "sinh_value", cond($3.value = 1, "cosh_value", "tanh_value"))
+  let k = $2.value
+  text = "Find [`" ++ cond($3.value = 0, "\\sinh", cond($3.value = 1, "\\cosh", "\\tanh")) ++ "\left(\ln " ++ str(k)
+         ++ "\right)`] as a fraction."
+  answer_value = plain(cond($3.value = 0, (k ^ 2 - 1) / (2 * k), cond($3.value = 1, (k ^ 2 + 1) / (2 * k), (k ^ 2 - 1) / (k ^ 2 + 1))))
+  mistake half_forgotten answer_value = cond($3.value = 0, plain((k ^ 2 - 1) / k), cond($3.value = 1, plain((k ^ 2 + 1) / k), answer_value))
+}
+
+# cosh^2 x - sinh^2 x = 1. With x = ln k or x = -ln k: cosh x is positive
+# either way, and sinh x has the sign of x.
+Q -> "identity" integer_between(2, 9) integer_between(0, 1) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = cond($3.value = 0, "cosh_from_sinh", "sinh_from_cosh")
+  let k = $2.value
+  let s = cond($4.value = 0, 1, -1) * (k ^ 2 - 1) / (2 * k)
+  let c = (k ^ 2 + 1) / (2 * k)
+  text = cond($3.value = 0,
+              "[`\sinh x = " ++ number_latex(s) ++ "`]. Find [`\cosh x`].",
+              "[`\cosh x = " ++ number_latex(c) ++ "`] and [`x " ++ cond($4.value = 0, ">", "<") ++ " 0`]. Find [`\sinh x`].")
+  answer_value = plain(cond($3.value = 0, c, s))
+  mistake root_sign answer_value = cond($4.value = 0, answer_value, plain(cond($3.value = 0, -c, -s)))
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# With k = p / q: sinh(ln k) = (p^2 - q^2) / (2 p q),
+# cosh(ln k) = (p^2 + q^2) / (2 p q), tanh(ln k) = (p^2 - q^2) / (p^2 + q^2).
+# The inverse of tanh is half of ln((1 + t) / (1 - t)), and that quotient
+# is k^2.
+Q -> "inverse" K integer_between(0, 2) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($3.value = 0, "arsinh_log", cond($3.value = 1, "arcosh_log", "artanh_log"))
+  let k = $2.quotient
+  let given = cond($3.value = 0, (k - 1 / k) / 2, cond($3.value = 1, (k + 1 / k) / 2, (k - 1 / k) / (k + 1 / k)))
+  text = "[`" ++ cond($3.value = 0, "\\sinh", cond($3.value = 1, "\\cosh", "\\tanh")) ++ "^{-1}\left(" ++ number_latex(given)
+         ++ "\right) = \ln k`] for a number [`k`]. Find [`k`]."
+  answer_value = plain(k)
+  mistake log_not_halved answer_value = cond($3.value = 2, plain(k ^ 2), answer_value)
+}
+
+# cosh 2x = 1 + 2 sinh^2 x and sinh 2x = 2 sinh x cosh x, with
+# cosh x = sqrt(1 + sinh^2 x). Here x = ln k with k = p / q, as for the
+# inverses.
+Q -> "double" K integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = cond($3.value = 0, "cosh_double", "sinh_double")
+  let k = $2.quotient
+  let s = (k - 1 / k) / 2
+  let c = (k + 1 / k) / 2
+  text = "[`\sinh x = " ++ number_latex(s) ++ "`]. Find [`" ++ cond($3.value = 0, "\\cosh", "\\sinh") ++ " 2x`]."
+  answer_value = plain(cond($3.value = 0, 1 + 2 * s ^ 2, 2 * s * c))
+  mistake osborn_sign answer_value = cond($3.value = 0, plain(1 - 2 * s ^ 2), answer_value)
+  mistake doubled answer_value = cond($3.value = 0, answer_value, plain(2 * s))
+}
+
+# (1 + k r) sinh x - (k r - 1) cosh x = k - r is, with u = e^x,
+# u^2 - (k - r) u - k r = 0, whose roots are k and -r: only u = k is an
+# exponential. With e^(-x) left out, the two halves of e^x give
+# e^x = k - r.
+Q -> "equation" integer_between(2, 7) integer_between(1, 5) when cost = 2 {
+  cost = -2
+  kind = "equation"
+  let k = $2.value
+  let r = $3.value
+  text = "The equation [`" ++ str(1 + k * r) ++ "\sinh x - " ++ cond(k * r = 2, "", str(k * r - 1)) ++ "\cosh x = " ++ str(k - r)
+         ++ "`] has one solution, [`x = \ln k`]. Find [`k`]."
+  answer_value = plain(k)
+  mistake small_term_dropped answer_value = cond(k - r > 0, plain(k - r), answer_value)
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# The derivative of sinh(a x) is a cosh(a x), and of cosh(a x) it is
+# a sinh(a x), with no change of sign. At x = ln k, e^(a x) is k^a.
+Q -> "derivative" integer_between(2, 6) integer_between(1, 3) integer_between(0, 1) when cost = 3 {
+  cost = -3
+  kind = cond($4.value = 0, "sinh_derivative", "cosh_derivative")
+  let k = $2.value
+  let a = $3.value
+  let slope = a * (k ^ a + cond($4.value = 0, 1, -1) / k ^ a) / 2
+  text = "Let [`f(x) = " ++ cond($4.value = 0, "\\sinh", "\\cosh") ++ " " ++ cond(a = 1, "", str(a)) ++ "x`]. Find [`f'(\ln " ++ str(k) ++ ")`]."
+  answer_value = plain(slope)
+  mistake circular_sign answer_value = cond($4.value = 0, answer_value, plain(-slope))
+  mistake chain_factor_lost answer_value = plain(slope / a)
+}
+
+# The integral of sinh(a x) from 0 to ln k is (cosh(a ln k) - 1) / a, and
+# of cosh(a x) it is sinh(a ln k) / a. cosh 0 is 1, so the lower limit
+# counts for sinh; sinh 0 is 0. a stops at 2: with a = 3 the answer without
+# the lower limit comes within 1% of the right one.
+Q -> "integral" integer_between(2, 9) integer_between(1, 2) integer_between(0, 1) when cost = 3 {
+  cost = -3
+  kind = cond($4.value = 0, "sinh_integral", "cosh_integral")
+  let k = $2.value
+  let a = $3.value
+  let upper = (k ^ a + cond($4.value = 0, 1, -1) / k ^ a) / 2
+  let whole = cond($4.value = 0, upper - 1, upper)
+  text = "Find [`\int_{0}^{\ln " ++ str(k) ++ "} " ++ cond($4.value = 0, "\\sinh", "\\cosh") ++ " " ++ cond(a = 1, "", str(a)) ++ "x \, dx`]."
+  answer_value = plain(whole / a)
+  mistake circular_sign answer_value = cond($4.value = 0, plain(-whole / a), answer_value)
+  mistake chain_factor_lost answer_value = plain(whole)
+  mistake lower_limit_dropped answer_value = plain(upper / a)
+}
+
+# y = c cosh(x / c) has y' = sinh(x / c), and 1 + sinh^2 = cosh^2, so its
+# length from 0 to c ln k is c sinh(ln k). Without the 1 the integrand is
+# sinh(x / c), and the integral c (cosh(ln k) - 1).
+Q -> "catenary" integer_between(2, 9) integer_between(1, 4) when cost = 3 {
+  cost = -3
+  kind = "catenary_length"
+  let k = $2.value
+  let c = $3.value
+  text = "Find the length of the curve [`y = " ++ cond(c = 1, "\cosh x", str(c) ++ "\cosh\left(\frac{x}{" ++ str(c) ++ "}\right)")
+         ++ "`] from [`x = 0`] to [`x = " ++ cond(c = 1, "", str(c)) ++ "\ln " ++ str(k) ++ "`]."
+  answer_value = plain(c * (k ^ 2 - 1) / (2 * k))
+  mistake one_left_out answer_value = plain(c * (k - 1) ^ 2 / (2 * k))
+}
+
+prompt "{Q.text}"
+answer Q.answer_value
