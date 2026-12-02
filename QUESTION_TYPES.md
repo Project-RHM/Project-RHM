@@ -122,6 +122,12 @@ attribute, or by the budget.
 | `polygons.rhm` | 1 the sum of the interior angles, the interior or exterior angle of a regular polygon, the number of diagonals; 2 the number of sides from the interior angle or from the ratio of the interior to the exterior angle, the area of a similar polygon, the crossings of the diagonals; 3 the area of a quadrilateral from its corners, the area of a regular hexagon or octagon, Pick's theorem for the area or for the points inside | 2 | Numeric (the areas of regular polygons are plain answers) |
 | `kinematics.rhm` | 1 the velocity after a time, the distance covered, the mean speed of a journey in two parts; 2 the distance to stop, the velocity or the acceleration from the position, the greatest height or the time of flight of a stone thrown straight up; 3 the distance travelled when the motion turns round, a stone thrown horizontally, a journey in three stages, one car catching another | 2 | Numeric |
 | `cryptography.rhm` | 1 a letter put through a Caesar cipher either way, the key of a Caesar cipher, a one-time pad on eight bits; 2 a letter put through an affine cipher either way, the number of keys of an affine cipher, a letter of a Vigenère cipher; 3 the shared key of a Diffie-Hellman exchange, the key of an affine cipher from two letters, a pair of letters of a Hill cipher decrypted | 2 | Numeric (point answers; the bits are an `exactly` answer) |
+| `functions.rhm` | 1 the value of one function after another, the inverse of a linear function at a number, the fixed point of a linear function; 2 the inverse of `(a x + b) / (x - c)` at a number, the least value of a quadratic on an interval, the turning point of a graph stretched and moved, a function given by two rules; 3 the inverse of a composite at a number, the inverse of a quadratic on half its domain, the end of the domain of a composite, the number that `f` takes to `k` in two steps | 2 | Numeric (point answers) |
+| `forces.rhm` | 1 the acceleration that two opposite forces give, the tension in a cable that raises or lowers a load, the resultant of two forces at right angles; 2 the force that holds a block on a smooth slope or the reaction of the slope, the acceleration of a box on a rough floor, the acceleration or the tension of a block on a table joined to one that hangs, the place of a load that balances a plank; 3 the acceleration or the tension of two blocks hung over a pulley, the acceleration of a block down a rough slope, the acceleration of a box pulled by a force that points upward, the force on a support of a loaded beam | 2 | Numeric |
+| `work_energy.rhm` | 1 the work of a force at an angle, a kinetic energy, the speed a force gives in a time, the power of a crane; 2 the distance to stop under friction, the speed of two trucks that couple, the impulse of a wall on a ball, the height of a bounce, the energy lost on a slide; 3 the energy lost when two trucks couple, the velocity of either ball after a collision without loss, the acceleration of a car from its power, the speed of a block thrown off by a spring | 2 | Numeric |
+| `machine_numbers.rhm` | 1 the number eight bits stand for in two's complement, the largest or the smallest number a word keeps, a bitwise AND or OR; 2 the eight bits of a negative number, a sum that does not fit, an arithmetic shift to the right, a field cut out by a shift and a mask; 3 the number a small floating-point word stands for, the gap from a power of 2 to the next floating-point number, four hexadecimal digits in two's complement | 2 | Numeric (the bits are an `exactly` answer) |
+| `partitions.rhm` | 1 a number as a sum of exactly or at most two or three numbers, the same with the order counted, the number of partitions; 2 students split into two, three or four groups, a Catalan number, partitions into different or into odd numbers; 3 players split into equal teams, the ballot problem, books put into boxes that look the same, partitions with largest part 2 or 3 | 2 | Numeric |
+| `proportion.rhm` | 1 a price raised or lowered by a percentage, a share of a sum divided in a ratio, a rise or a fall as a percentage; 2 the price before a rise or a fall, two changes one after the other, the days more or fewer workers take, the strength of a mixture; 3 a share from two ratios, the time two pipes take together, the amount to add for a given strength, a selling price from a margin | 2 | Numeric |
 <!-- --8<-- [end:tables] -->
 
 ## The five general types added on this branch
@@ -1249,9 +1255,81 @@ Each grammar has a test written apart from it, which reads the numbers back from
 
 The tests found no wrong answer. They found these in the first version of the grammars, all put right: a one-time pad whose message or key was all zeros, so that the answer stood in the question (one question in 128), and a Hill cipher asked for the pair (0, 0), which every key leaves where it is; the letter numbered 0 put through a Caesar, an affine or a Vigenère cipher, which shows the key (one question in 26); the diagonals of a pentagon and their crossings, 5 of each, the number printed; `x^{1}` printed for `x`, a unit in the plural after 1, and "1 different messages"; a binomial coefficient that was 0 in 44% of its questions, now 22%; forms that came up far less often than their neighbours because most of their draws are turned away (a Shannon code 4% of its price, the two ideals 9%), now about a third each; and forms with few different questions, which were widened (`cosh 2x` and `sinh 2x` 8 each, now 19; a stone thrown up 39, now 59; the alphabets of an affine cipher 16, now 30; regular hexagons and octagons 11 each, now 18, 15 and 13). The grading in the renderer found nothing.
 
+## The sixteenth batch: functions, forces, work and energy, numbers in a computer, partitions, ratio and percentage
+
+Six more fixed-form grammars with a default budget of 2, built answer
+first wherever there is something to find. None needed a change to the
+engine, and all six declare mistakes.
+
+- **Functions** (`functions.rhm`) goes on from `linear_equation.rhm` and
+  `library_quadratic.rhm`: one function put after another, the inverse
+  of a linear function and of a function `(a x + b) / (x - c)`, a fixed
+  point, the least value of a quadratic on an interval, the turning
+  point of a graph that is stretched and moved, a function given by two
+  rules, the inverse of a composite, the inverse of a quadratic on half
+  its domain, the domain of a composite, and a function applied twice.
+  Where an inverse is asked the question is built from its answer, so
+  the answer is a whole number. A turning point is entered as a point.
+- **Forces** (`forces.rhm`) goes on from `kinematics.rhm`: the
+  acceleration that two opposite forces give, the tension in a cable,
+  the resultant of two forces at right angles, a block on a smooth and
+  on a rough slope, a box on a rough floor, two blocks joined by a
+  string over a pulley, a plank balanced on a pivot, a box pulled by a
+  force that points upward, and a beam on two supports. A slope is given
+  by how far it rises for a length along it, the two being sides of a
+  right-angled triangle with whole sides, so no sine has to be looked
+  up. The acceleration of gravity is taken to be 10.
+- **Work, energy and momentum** (`work_energy.rhm`) goes on from
+  `kinematics.rhm` and `forces.rhm`: the work of a force at an angle,
+  kinetic energy, the speed a force gives in a time, the power of a
+  crane, the distance friction takes to stop a crate, two trucks that
+  couple and the energy lost when they do, a ball that comes back off a
+  wall, the height of a bounce, the energy lost on a slide, a collision
+  without loss, the acceleration of a car from the power of its engine,
+  and a block thrown off by a spring. The numbers are chosen so that
+  speeds come out whole or as simple fractions.
+- **Numbers in a computer** (`machine_numbers.rhm`) goes on from
+  `base_conversion.rhm`: two's complement both ways, the range of a
+  word, a bitwise AND or OR, a sum that does not fit its word, an
+  arithmetic shift, a field cut out by a shift and a mask, a small
+  floating-point format of eight bits, the gap between floating-point
+  numbers, and sixteen bits given in hexadecimal. Where bits are asked,
+  the answer is the word read as a number in decimal digits, so that a
+  student types the bits.
+- **Partitions** (`partitions.rhm`) goes on from `counting.rhm` and
+  `counting_principles.rhm`: a number as a sum of two or three numbers
+  with the order counted or not, the partitions of a number, students
+  split into groups without names, the Catalan numbers in four of their
+  stories, partitions into different or into odd numbers, players split
+  into equal teams, the ballot problem, books put into boxes that look
+  the same, and partitions with a given largest part. The numbers of
+  partitions come from a table, for 5 to 20; the splits of a set into
+  two, three or four groups are Stirling numbers, by their formulas.
+- **Ratio and percentage** (`proportion.rhm`) goes on from
+  `arithmetic.rhm` and `financial_maths.rhm`: a price raised or lowered
+  by a percentage, a sum shared in a ratio, a change as a percentage,
+  the price before a change, two changes one after the other, more
+  workers on one job, two solutions mixed, a share from two ratios, two
+  pipes that fill a tank together, the amount to add for a given
+  strength, and a selling price from a margin. Prices are in twenties
+  and percentages in fives, so every price is a whole number of dollars.
+
+```
+cost 3   h(x) = f(g(x)) with f(x) = 3x - 5 and g(x) = -3x + 7: the value of h^(-1)(-11)   3
+cost 3   blocks of 11 kg and 7 kg hung over a pulley: the tension in the string           770/9
+cost 3   7 tonnes at 30 m/s couple with 3 tonnes at rest: the energy lost, in kJ          945
+cost 3   the sixteen bits FFA1 in two's complement                                        -95
+cost 3   15 players split into 5 teams of 3, the teams without names                      1401400
+cost 3   A : B = 3 : 4 and B : C = 5 : 2 of 129 dollars: the share of A                   45
+```
+
+Each grammar has a test written apart from it, which reads the numbers back from the printed question and finds the answer again in its own way: an inverse by trying every whole number in the function as it is printed, a fixed point and the end of a domain by bisection, a least value by scanning the interval, and a turning point by moving a concrete graph and finding where it turns; an acceleration, a tension or a reaction by writing Newton's second law for each body and solving the linear equations, with moments taken about another point than the grammar takes them about; a stopping distance, a collision and a spring by stepping the motion under its forces and reading the result, with momentum and energy checked on the way; two's complement by the weights of the bits or a search of all the words, a sum by adding bit by bit with carries, a shift by moving the bits, and the gap between floating-point numbers by listing them; a count of partitions, of splits into groups, of matched brackets, of cuts of a polygon or of orders of votes by really writing them out, or by a recurrence of its own; and a price, a share or an amount of acid by putting a candidate back into what the question states. The mistaken answers are found again from what each mistake says, and each has to be far enough from the right answer for WeBWorK to tell them apart.
+
+The tests found no wrong answer, and the table of the numbers of partitions was confirmed entry by entry. They found these in the first version of the grammars, all put right: mistaken answers that no student would enter, now listed only where they make sense (a negative loss of energy on a slide, a zero or negative acceleration for a box that is said to speed up, a price lowered below nothing, a share larger than the whole profit, a last price of 0 per cent); a load in the middle of a beam, where each support simply carries half of everything, and a beam of 4 metres, which has only the middle; a mixture in which the litres to add were the litres printed in the question (one question in six); the gap after 1 in a floating-point format, which can be read off the format (one question in fifteen); two changes of a price in three of their four orders only, now all four; and a comment that promised two leading digits F in a hexadecimal word where only the first is F. The grading in the renderer found nothing.
+
 ## Mistakes the library looks for
 
-Fifty-four grammars say what common mistakes lead to. `rhema run` lists them
+Sixty grammars say what common mistakes lead to. `rhema run` lists them
 under each answer, and none of these grammars asks a question in which a
 mistake changes the working and still gives the right answer (section 9 of
 `RHEMA_LANGUAGE_EXTENSIONS.md`).
@@ -1497,6 +1575,79 @@ mistake changes the working and still gives the right answer (section 9 of
 | | `multiplied_for_power` | multiplies where a power belongs |
 | | `difference_not_inverted` | multiplies by a difference of letters, where its inverse belongs |
 | | `determinant_not_inverted` | leaves the inverse of the determinant out of an inverse matrix |
+| `functions.rhm` | `order_swapped` | applies two functions in the other order |
+| | `applied_not_undone` | applies the function where its inverse is asked |
+| | `reciprocal_for_inverse` | takes the inverse function to be 1 over the function |
+| | `zero_for_fixed` | solves `f(x) = 0` where `f(x) = x` is asked |
+| | `ends_only` | compares the values at the two ends of an interval only |
+| | `vertex_always` | gives the value at a turning point that lies outside the interval |
+| | `shift_reversed` | moves a graph the wrong way along the x-axis |
+| | `shift_before_stretch` | adds the shift before multiplying |
+| | `rules_exchanged` | uses each of two rules on the wrong side of the break |
+| | `inverses_same_order` | undoes two functions in the order in which they were applied |
+| | `wrong_branch` | takes the square root that lies outside the domain |
+| | `applied_once` | solves `f(x) = k` where `f(f(x)) = k` is asked |
+| | `threshold_dropped` | asks only that the inner function is not negative |
+| `forces.rhm` | `forces_added` | adds the sizes of forces as they stand |
+| | `weight_forgotten` | leaves the weight out of a tension |
+| | `acceleration_sign` | takes the acceleration with the wrong sign |
+| | `sides_exchanged` | exchanges the rise and the base of a slope |
+| | `whole_weight` | gives the whole weight, as if the slope were not there |
+| | `friction_forgotten` | leaves the friction out |
+| | `one_mass_moved` | divides a force by one of two masses that move |
+| | `tension_is_weight` | takes a tension to be the weight of the block that falls |
+| | `ratio_inverted` | turns the ratio of two masses over |
+| | `reaction_is_weight` | takes the reaction of a surface to be the whole weight |
+| | `beam_weight_forgotten` | leaves out the weight of a beam |
+| | `ends_exchanged` | takes the distance from the other end of a beam |
+| `work_energy.rhm` | `angle_ignored` | multiplies a force by a distance as if it pointed along the motion |
+| | `half_forgotten` | leaves out the half of `m v^2 / 2` |
+| | `speed_not_squared` | leaves the speed unsquared in a kinetic energy |
+| | `mass_forgotten` | gives the momentum where the speed is asked |
+| | `time_forgotten` | gives the work where the power is asked |
+| | `gravity_forgotten` | takes a mass for a weight |
+| | `mass_not_added` | divides a momentum by the mass that was at rest |
+| | `speeds_subtracted` | takes the difference of two speeds though the ball has turned round |
+| | `ratio_not_squared` | leaves the coefficient of restitution unsquared |
+| | `final_energy_given` | gives the energy at the end where the loss is asked |
+| | `stick_together` | lets two balls go on together where they bounce apart |
+| | `resistance_forgotten` | leaves out the resistance |
+| | `root_not_taken` | gives the square of a speed |
+| `machine_numbers.rhm` | `unsigned_read` | reads a word as a number without sign |
+| | `sign_magnitude` | takes the first bit for the sign and the rest for the size |
+| | `sign_bit_forgotten` | leaves the sign bit out of a range |
+| | `symmetric_range` | takes the range to be the same on both sides of 0 |
+| | `count_for_largest` | gives the number of words for the largest number |
+| | `and_or_exchanged` | exchanges AND and OR |
+| | `ones_complement` | inverts the bits and does not add 1 |
+| | `no_wrap` | gives a sum as it stands though it does not fit the word |
+| | `saturated` | stops a sum at the end of the range |
+| | `rounded_towards_zero` | rounds a shifted negative number towards 0 |
+| | `mask_before_shift` | applies the mask before the shift |
+| | `hidden_bit_forgotten` | leaves out the 1 in front of a floating-point fraction |
+| | `bias_forgotten` | uses the exponent bits without taking the bias away |
+| | `gap_everywhere_same` | takes the gap between floating-point numbers to be the same everywhere |
+| `partitions.rhm` | `order_counted` | counts the orders of a sum as different |
+| | `exactly_counted` | counts only the sums with exactly so many numbers, where fewer are allowed |
+| | `order_ignored` | leaves the order out where it counts |
+| | `groups_named` | counts groups as if they had names |
+| | `central_binomial` | leaves the division by `n + 1` out of a Catalan number |
+| | `all_partitions` | counts every partition where a condition is set |
+| | `empty_forbidden` | counts only the ways in which no box stays empty |
+| | `all_orders` | counts every order of the votes |
+| | `smaller_allowed` | allows a largest part smaller than the one asked |
+| `proportion.rhm` | `change_only` | gives the change where the new price is asked |
+| | `percent_as_amount` | adds a percentage as if it were dollars |
+| | `sum_not_used` | divides by the other number of a ratio, where the sum belongs |
+| | `new_as_base` | takes a change as a percentage of the new price |
+| | `percent_of_new` | takes the percentage off the new price to go back |
+| | `percents_added` | adds two percentages that follow one another |
+| | `direct_proportion` | takes more workers to need more days |
+| | `strengths_averaged` | averages two strengths without their amounts |
+| | `ratios_joined` | joins two ratios as they stand |
+| | `times_averaged` | averages two times |
+| | `differences_inverted` | turns a ratio of two differences of strength over |
+| | `margin_as_markup` | takes a margin on the selling price as a markup on the cost |
 
 An integral question of `calculus.rhm`, a modulus question of `complex.rhm`
 and a factoring question list none: their answers are not computed from the

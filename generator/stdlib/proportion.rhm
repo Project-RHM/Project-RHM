@@ -1,0 +1,244 @@
+# ==========================================================================
+#  Ratio and percentage
+#
+#  Parts of a whole and how they change: a price raised or lowered by a
+#  percentage, a sum shared in a ratio, a change as a percentage, the
+#  price before a change, two changes one after the other, more workers
+#  on one job, two solutions mixed, a share from two ratios, two pipes
+#  that fill a tank together, the amount to add for a given strength, and
+#  a selling price from a margin. It goes on from arithmetic.rhm and
+#  financial_maths.rhm, which has interest.
+#
+#  Prices are whole numbers of dollars, in twenties, and percentages are
+#  multiples of 5, so that every price asked or given is a whole number.
+#
+#  Twelve mistakes are looked for: giving the change for the new price,
+#  adding a percentage as if it were dollars, dividing by the other
+#  number of a ratio where the sum of the two belongs, taking a change as
+#  a percentage of the new price, taking the percentage off the new
+#  price to go back, adding two percentages, taking more workers to need
+#  more days, averaging two strengths without their amounts, joining two
+#  ratios as they stand, averaging two times, turning a ratio of two
+#  differences over, and taking a margin on the selling price as a
+#  markup on the cost.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  a price raised or lowered by a percentage, a share of a sum
+#       divided in a ratio, a rise or a fall as a percentage
+#    2  the price before a rise or a fall, two changes one after the
+#       other, the days more or fewer workers take, the strength of a
+#       mixture
+#    3  a share from two ratios, the time two pipes take together, the
+#       amount to add for a given strength, a selling price from a
+#       margin
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake change_only "gives the amount of the change, where the new price is asked"
+mistake percent_as_amount "adds or takes away the percentage as if it were a number of dollars"
+mistake sum_not_used "divides by the other number of the ratio, where the sum of the two numbers belongs"
+mistake new_as_base "takes the change as a percentage of the new price, where the old price is the base"
+mistake percent_of_new "takes the percentage of the new price to go back, where the new price is to be divided"
+mistake percents_added "adds the two percentages, as if the second were also taken of the first price"
+mistake direct_proportion "takes more workers to need more days in the same ratio"
+mistake strengths_averaged "averages the two strengths as they stand, without the amounts"
+mistake ratios_joined "joins the two ratios as they stand, though the middle share has a different number in each"
+mistake times_averaged "averages the two times"
+mistake differences_inverted "turns the ratio of the two differences of strength over"
+mistake margin_as_markup "adds the percentage to the cost, where it is a percentage of the selling price"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+start Q
+
+# ---- Price 1 --------------------------------------------------------------
+
+# 20 j dollars changed by 5 i per cent: the change is j i dollars. The
+# percentage taken away as dollars counts as a mistake only where it
+# leaves a price above 0.
+Q -> "change" integer_between(2, 40) integer_between(1, 19) integer_between(0, 1) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($4.value = 0, "price_raised", "price_lowered")
+  let price = 20 * $2.value
+  let percent = 5 * $3.value
+  let change = $2.value * $3.value
+  text = "The price of a coat is [`" ++ str(price) ++ "`] dollars. It is " ++ cond($4.value = 0, "raised", "lowered") ++ " by [`" ++ str(percent)
+         ++ "`] per cent. Find the new price, in dollars."
+  answer_value = cond($4.value = 0, price + change, price - change)
+  mistake change_only answer_value = change
+  mistake percent_as_amount answer_value = cond($4.value = 0, price + percent, cond(price > percent, price - percent, answer_value))
+}
+
+# a : b in lowest terms with a and b different, and the sum is
+# (a + b) k. Dividing by the other number counts as a mistake only where
+# it gives less than the whole profit.
+Q -> "share" integer_between(1, 7) integer_between(1, 7) integer_between(2, 12) integer_between(0, 1) when cost = 1 weight 3 {
+  cost = -1
+  kind = "ratio_share"
+  let a = $2.value
+  let b = $3.value
+  let k = $4.value
+  require gcd(a, b) = 1 and a != b
+  let whole = (a + b) * k
+  text = "Two partners share a profit of [`" ++ str(whole) ++ "`] dollars in the ratio [`" ++ str(a) ++ " : " ++ str(b) ++ "`]. How many dollars does the "
+         ++ cond($5.value = 0, "first", "second") ++ " partner get?"
+  answer_value = cond($5.value = 0, a * k, b * k)
+  let divided = cond($5.value = 0, whole * a / b, whole * b / a)
+  mistake sum_not_used answer_value = cond(divided < whole, divided, answer_value)
+}
+
+# From 20 j dollars the price moves by 5 i per cent.
+Q -> "difference" integer_between(2, 30) integer_between(1, 15) integer_between(0, 1) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($4.value = 0, "percent_rise", "percent_fall")
+  let old = 20 * $2.value
+  let change = $2.value * $3.value
+  let new = cond($4.value = 0, old + change, old - change)
+  text = "A price goes " ++ cond($4.value = 0, "up", "down") ++ " from [`" ++ str(old) ++ "`] dollars to [`" ++ str(new) ++ "`] dollars. By how many per cent does it "
+         ++ cond($4.value = 0, "rise", "fall") ++ "?"
+  answer_value = 5 * $3.value
+  mistake new_as_base answer_value = 100 * change / new
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# The price before is 20 j dollars and the change 5 i per cent, 10 per
+# cent or more; the price after is given.
+Q -> "before" integer_between(2, 40) integer_between(2, 12) integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($4.value = 0, "before_rise", "before_fall")
+  let old = 20 * $2.value
+  let percent = 5 * $3.value
+  let new = cond($4.value = 0, old + $2.value * $3.value, old - $2.value * $3.value)
+  text = "After a " ++ cond($4.value = 0, "rise", "fall") ++ " of [`" ++ str(percent) ++ "`] per cent the price of a bicycle is [`" ++ str(new)
+         ++ "`] dollars. Find its price before the " ++ cond($4.value = 0, "rise", "fall") ++ ", in dollars."
+  answer_value = old
+  mistake percent_of_new answer_value = cond($4.value = 0, new * (100 - percent) / 100, new * (100 + percent) / 100)
+}
+
+# Each change multiplies the price: by (100 + r) / 100 for a rise and
+# (100 - r) / 100 for a fall. The four orders: 0 raised then raised, 1
+# raised then lowered, 2 lowered then lowered, 3 lowered then raised. The
+# two percentages added count as a mistake only where they leave more
+# than 0 per cent.
+Q -> "successive" integer_between(1, 5) integer_between(1, 5) integer_between(0, 3) when cost = 2 {
+  cost = -2
+  kind = "successive_changes"
+  let r = 10 * $2.value
+  let s = 10 * $3.value
+  let first = cond($4.value >= 2, 100 - r, 100 + r)
+  let second = cond($4.value = 0 or $4.value = 3, 100 + s, 100 - s)
+  text = "A price is " ++ cond($4.value >= 2, "lowered", "raised") ++ " by [`" ++ str(r) ++ "`] per cent, and the new price is then "
+         ++ cond($4.value = 0 or $4.value = 3, "raised", "lowered") ++ " by [`" ++ str(s) ++ "`] per cent. What percentage of the first price is the last price?"
+  answer_value = first * second / 100
+  let added = first + second - 100
+  mistake percents_added answer_value = cond(added > 0, added, answer_value)
+}
+
+# The work is the same: a d = b x. With a = p q, d = r s and b = p r the
+# answer is q s; q and r differ, so the number of workers changes.
+Q -> "workers" integer_between(1, 4) integer_between(2, 5) integer_between(2, 5) integer_between(1, 4) when cost = 2 {
+  cost = -2
+  kind = "inverse_proportion"
+  let before = $2.value * $3.value
+  let days = $4.value * $5.value
+  let after = $2.value * $4.value
+  require $3.value != $4.value
+  text = "[`" ++ str(before) ++ "`] painters take [`" ++ str(days) ++ "`] days to paint a hall. At the same rate of work, how many days would [`"
+         ++ str(after) ++ "`] painters take?"
+  answer_value = $3.value * $5.value
+  mistake direct_proportion answer_value = days * after / before
+}
+
+# a litres at p per cent and b litres at q per cent hold (a p + b q) /
+# 100 litres of acid in a + b litres. The amounts differ, and so do the
+# strengths, and the plain average of the strengths is more than 1 per
+# cent away from the answer.
+Q -> "mixture" integer_between(2, 9) integer_between(2, 9) integer_between(1, 18) integer_between(1, 18) when cost = 2 {
+  cost = -2
+  kind = "mixture_strength"
+  let a = $2.value
+  let b = $3.value
+  let p = 5 * $4.value
+  let q = 5 * $5.value
+  let strength = (a * p + b * q) / (a + b)
+  require a != b and p != q
+  require 100 * abs((p + q) / 2 - strength) > strength
+  text = "[`" ++ str(a) ++ "`] litres of a solution that is [`" ++ str(p) ++ "`] per cent acid are mixed with [`" ++ str(b)
+         ++ "`] litres of a solution that is [`" ++ str(q) ++ "`] per cent acid. How many per cent of the mixture is acid?"
+  answer_value = strength
+  mistake strengths_averaged answer_value = (p + q) / 2
+}
+
+# A : B = a : b and B : C = c : d give A : B : C = a c : b c : b d. Both
+# ratios are in lowest terms, and b and c differ, so that the two cannot
+# be joined as they stand.
+Q -> "chain" integer_between(2, 5) integer_between(2, 5) integer_between(2, 5) integer_between(2, 5) integer_between(1, 6) integer_between(0, 1) when cost = 3 weight 3 {
+  cost = -3
+  kind = "two_ratios"
+  let a = $2.value
+  let b = $3.value
+  let c = $4.value
+  let d = $5.value
+  let k = $6.value
+  require gcd(a, b) = 1 and gcd(c, d) = 1 and b != c
+  let whole = (a * c + b * c + b * d) * k
+  text = "Three partners [`A`], [`B`] and [`C`] share [`" ++ str(whole) ++ "`] dollars. The share of [`A`] is to the share of [`B`] as [`" ++ str(a) ++ " : " ++ str(b)
+         ++ "`], and the share of [`B`] is to the share of [`C`] as [`" ++ str(c) ++ " : " ++ str(d) ++ "`]. How many dollars does [`"
+         ++ cond($7.value = 0, "A", "C") ++ "`] get?"
+  answer_value = cond($7.value = 0, a * c * k, b * d * k)
+  mistake ratios_joined answer_value = cond($7.value = 0, whole * a / (a + b + d), whole * d / (a + b + d))
+}
+
+# In an hour the two fill 1 / a + 1 / b of the tank, so together they
+# take a b / (a + b) hours.
+Q -> "pipes" integer_between(2, 12) integer_between(2, 12) when cost = 3 weight 2 {
+  cost = -3
+  kind = "working_together"
+  let a = $2.value
+  let b = $3.value
+  require a < b
+  text = "One pipe fills a tank in [`" ++ str(a) ++ "`] hours, and another fills it in [`" ++ str(b) ++ "`] hours. How many hours do the two pipes take to fill the tank together?"
+  answer_value = a * b / (a + b)
+  mistake times_averaged answer_value = (a + b) / 2
+}
+
+# x litres at p per cent with b litres at q per cent give t per cent
+# where x (p - t) = b (t - q). With q < t < p in steps of 5, b = dp j and
+# x = dt j. The two differences dt and dp are not equal: the answer would
+# be the number of litres printed in the question.
+Q -> "target" integer_between(1, 6) integer_between(1, 6) integer_between(1, 6) integer_between(2, 5) when cost = 3 {
+  cost = -3
+  kind = "target_strength"
+  let weak = 5 * $2.value
+  let wanted = weak + 5 * $3.value
+  let strong = wanted + 5 * $4.value
+  let there = $4.value * $5.value
+  require $3.value != $4.value
+  text = "How many litres of a solution that is [`" ++ str(strong) ++ "`] per cent acid must be added to [`" ++ str(there) ++ "`] litres of a solution that is [`"
+         ++ str(weak) ++ "`] per cent acid to make a solution that is [`" ++ str(wanted) ++ "`] per cent acid?"
+  answer_value = $3.value * $5.value
+  mistake differences_inverted answer_value = there * $4.value / $3.value
+}
+
+# A margin of m per cent of the selling price S leaves the cost
+# S (100 - m) / 100. S is 20 j dollars and m is 5 i, 10 or more.
+Q -> "margin" integer_between(2, 40) integer_between(2, 12) when cost = 3 {
+  cost = -3
+  kind = "selling_price"
+  let selling = 20 * $2.value
+  let percent = 5 * $3.value
+  let bought = $2.value * (20 - $3.value)
+  text = "A shop buys a lamp for [`" ++ str(bought) ++ "`] dollars. Its profit on the lamp is to be [`" ++ str(percent)
+         ++ "`] per cent of the price at which it sells it. Find that price, in dollars."
+  answer_value = selling
+  mistake margin_as_markup answer_value = bought * (100 + percent) / 100
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

@@ -20,7 +20,7 @@ make `x + 2x \cdot \sin x` cost at least 4.
 
 ## Mistakes
 
-Fifty-four grammars say what common mistakes lead to (chapter 9 of the tutorial).
+Sixty grammars say what common mistakes lead to (chapter 9 of the tutorial).
 `rhema run` lists them under each answer, and none of these grammars asks a
 question in which a mistake changes the working and still gives the right
 answer.
@@ -266,6 +266,79 @@ answer.
 | | `multiplied_for_power` | multiplies where a power belongs |
 | | `difference_not_inverted` | multiplies by a difference of letters, where its inverse belongs |
 | | `determinant_not_inverted` | leaves the inverse of the determinant out of an inverse matrix |
+| `functions.rhm` | `order_swapped` | applies two functions in the other order |
+| | `applied_not_undone` | applies the function where its inverse is asked |
+| | `reciprocal_for_inverse` | takes the inverse function to be 1 over the function |
+| | `zero_for_fixed` | solves `f(x) = 0` where `f(x) = x` is asked |
+| | `ends_only` | compares the values at the two ends of an interval only |
+| | `vertex_always` | gives the value at a turning point that lies outside the interval |
+| | `shift_reversed` | moves a graph the wrong way along the x-axis |
+| | `shift_before_stretch` | adds the shift before multiplying |
+| | `rules_exchanged` | uses each of two rules on the wrong side of the break |
+| | `inverses_same_order` | undoes two functions in the order in which they were applied |
+| | `wrong_branch` | takes the square root that lies outside the domain |
+| | `applied_once` | solves `f(x) = k` where `f(f(x)) = k` is asked |
+| | `threshold_dropped` | asks only that the inner function is not negative |
+| `forces.rhm` | `forces_added` | adds the sizes of forces as they stand |
+| | `weight_forgotten` | leaves the weight out of a tension |
+| | `acceleration_sign` | takes the acceleration with the wrong sign |
+| | `sides_exchanged` | exchanges the rise and the base of a slope |
+| | `whole_weight` | gives the whole weight, as if the slope were not there |
+| | `friction_forgotten` | leaves the friction out |
+| | `one_mass_moved` | divides a force by one of two masses that move |
+| | `tension_is_weight` | takes a tension to be the weight of the block that falls |
+| | `ratio_inverted` | turns the ratio of two masses over |
+| | `reaction_is_weight` | takes the reaction of a surface to be the whole weight |
+| | `beam_weight_forgotten` | leaves out the weight of a beam |
+| | `ends_exchanged` | takes the distance from the other end of a beam |
+| `work_energy.rhm` | `angle_ignored` | multiplies a force by a distance as if it pointed along the motion |
+| | `half_forgotten` | leaves out the half of `m v^2 / 2` |
+| | `speed_not_squared` | leaves the speed unsquared in a kinetic energy |
+| | `mass_forgotten` | gives the momentum where the speed is asked |
+| | `time_forgotten` | gives the work where the power is asked |
+| | `gravity_forgotten` | takes a mass for a weight |
+| | `mass_not_added` | divides a momentum by the mass that was at rest |
+| | `speeds_subtracted` | takes the difference of two speeds though the ball has turned round |
+| | `ratio_not_squared` | leaves the coefficient of restitution unsquared |
+| | `final_energy_given` | gives the energy at the end where the loss is asked |
+| | `stick_together` | lets two balls go on together where they bounce apart |
+| | `resistance_forgotten` | leaves out the resistance |
+| | `root_not_taken` | gives the square of a speed |
+| `machine_numbers.rhm` | `unsigned_read` | reads a word as a number without sign |
+| | `sign_magnitude` | takes the first bit for the sign and the rest for the size |
+| | `sign_bit_forgotten` | leaves the sign bit out of a range |
+| | `symmetric_range` | takes the range to be the same on both sides of 0 |
+| | `count_for_largest` | gives the number of words for the largest number |
+| | `and_or_exchanged` | exchanges AND and OR |
+| | `ones_complement` | inverts the bits and does not add 1 |
+| | `no_wrap` | gives a sum as it stands though it does not fit the word |
+| | `saturated` | stops a sum at the end of the range |
+| | `rounded_towards_zero` | rounds a shifted negative number towards 0 |
+| | `mask_before_shift` | applies the mask before the shift |
+| | `hidden_bit_forgotten` | leaves out the 1 in front of a floating-point fraction |
+| | `bias_forgotten` | uses the exponent bits without taking the bias away |
+| | `gap_everywhere_same` | takes the gap between floating-point numbers to be the same everywhere |
+| `partitions.rhm` | `order_counted` | counts the orders of a sum as different |
+| | `exactly_counted` | counts only the sums with exactly so many numbers, where fewer are allowed |
+| | `order_ignored` | leaves the order out where it counts |
+| | `groups_named` | counts groups as if they had names |
+| | `central_binomial` | leaves the division by `n + 1` out of a Catalan number |
+| | `all_partitions` | counts every partition where a condition is set |
+| | `empty_forbidden` | counts only the ways in which no box stays empty |
+| | `all_orders` | counts every order of the votes |
+| | `smaller_allowed` | allows a largest part smaller than the one asked |
+| `proportion.rhm` | `change_only` | gives the change where the new price is asked |
+| | `percent_as_amount` | adds a percentage as if it were dollars |
+| | `sum_not_used` | divides by the other number of a ratio, where the sum belongs |
+| | `new_as_base` | takes a change as a percentage of the new price |
+| | `percent_of_new` | takes the percentage off the new price to go back |
+| | `percents_added` | adds two percentages that follow one another |
+| | `direct_proportion` | takes more workers to need more days |
+| | `strengths_averaged` | averages two strengths without their amounts |
+| | `ratios_joined` | joins two ratios as they stand |
+| | `times_averaged` | averages two times |
+| | `differences_inverted` | turns a ratio of two differences of strength over |
+| | `margin_as_markup` | takes a margin on the selling price as a markup on the cost |
 
 The mistakes of `calculus.rhm` concern its derivative questions; an
 integral question lists none. `power_term_by_term` is declared in

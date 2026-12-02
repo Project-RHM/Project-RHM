@@ -1,0 +1,231 @@
+# ==========================================================================
+#  Partitions
+#
+#  Ways of breaking a number into a sum and a set into groups: a number
+#  as a sum of two or three numbers, with the order counted or not, the
+#  partitions of a number, students split into groups, the Catalan
+#  numbers in four of their stories, partitions into different or into
+#  odd numbers, players split into equal teams, the ballot problem, books
+#  put into boxes that look the same, and partitions with a given
+#  largest part. It goes on from counting.rhm and counting_principles.rhm,
+#  which has the sums in which the order counts and a 0 may stand.
+#
+#  A partition of a number is a way of writing it as a sum of positive
+#  whole numbers in which the order does not matter. The numbers of
+#  partitions and of partitions into different parts are taken from a
+#  table, for 5 to 20; with two or three parts there are formulas. The
+#  ways of splitting n things into 2, 3 or 4 groups are the Stirling
+#  numbers of the second kind, by their formulas.
+#
+#  Nine mistakes are looked for: counting the orders of a sum as
+#  different, counting the sums with exactly so many numbers where fewer
+#  are allowed, leaving the order out where it counts, giving names to
+#  groups that have none, leaving out the division by n + 1 of a Catalan
+#  number, counting every partition where a condition is set, leaving out
+#  the ways with an empty box, counting every order of the votes, and
+#  allowing a largest part that is smaller than the one asked.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  a number as a sum of exactly, or of at most, two or three
+#       numbers, the same with the order counted, the number of
+#       partitions
+#    2  students split into two, three or four groups, a Catalan number,
+#       partitions into different or into odd numbers
+#    3  players split into equal teams, the ballot problem, books put
+#       into two, three or four boxes that look the same, partitions
+#       with largest part 2 or 3
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake order_counted "counts sums that differ only in the order of their numbers as different"
+mistake exactly_counted "counts only the sums with exactly that many numbers, where fewer are allowed too"
+mistake order_ignored "counts sums that differ only in the order of their numbers once, where the order is to count"
+mistake groups_named "counts the groups as if they had names, so that every split is counted once for each order of its groups"
+mistake central_binomial "gives the binomial coefficient of 2n over n, without dividing by n + 1"
+mistake all_partitions "counts every partition, without the condition on its numbers"
+mistake empty_forbidden "counts only the ways in which no box stays empty"
+mistake all_orders "counts every order of the votes"
+mistake smaller_allowed "counts the partitions with no number above the one given, though that number need not occur in them"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A number from 5 to 20 with how many partitions it has, and how many
+# into different numbers.
+synth number on N
+synth every on N
+synth different on N
+
+start Q
+
+N -> integer_between(5, 20) {
+  let n = $1.value
+  number = n
+  every = cond(n = 5, 7, cond(n = 6, 11, cond(n = 7, 15, cond(n = 8, 22, cond(n = 9, 30, cond(n = 10, 42, cond(n = 11, 56, cond(n = 12, 77,
+          cond(n = 13, 101, cond(n = 14, 135, cond(n = 15, 176, cond(n = 16, 231, cond(n = 17, 297, cond(n = 18, 385, cond(n = 19, 490, 627)))))))))))))))
+  different = cond(n = 5, 3, cond(n = 6, 4, cond(n = 7, 5, cond(n = 8, 6, cond(n = 9, 8, cond(n = 10, 10, cond(n = 11, 12, cond(n = 12, 15,
+              cond(n = 13, 18, cond(n = 14, 22, cond(n = 15, 27, cond(n = 16, 32, cond(n = 17, 38, cond(n = 18, 46, cond(n = 19, 54, 64)))))))))))))))
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# n is a sum of exactly two numbers in n / 2 ways, rounded down, and of
+# exactly three in n^2 / 12 ways, rounded to the nearest whole number.
+# With at most k numbers the count is that of n + k with exactly k, since
+# 1 can be added to each of the k numbers, a missing one counting as 0.
+Q -> "sum" integer_between(6, 30) integer_between(2, 3) integer_between(0, 1) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($4.value = 0, "exact_parts", "at_most_parts")
+  let n = $2.value
+  let k = $3.value
+  let grown = n + k
+  let exact = cond(k = 2, (n - n % 2) / 2, (n ^ 2 + 6 - (n ^ 2 + 6) % 12) / 12)
+  let at_most = cond(k = 2, (grown - grown % 2) / 2, (grown ^ 2 + 6 - (grown ^ 2 + 6) % 12) / 12)
+  text = "In how many ways can [`" ++ str(n) ++ "`] be written as a sum of " ++ cond($4.value = 0, "exactly ", "at most ") ++ cond(k = 2, "two", "three")
+         ++ " positive whole numbers, when the order of the numbers does not matter?"
+         ++ cond($4.value = 0, "", " The number [`" ++ str(n) ++ "`] alone counts as a sum of one number.")
+  answer_value = cond($4.value = 0, exact, at_most)
+  mistake order_counted answer_value = cond($4.value = 0, choose(n - 1, k - 1), answer_value)
+  mistake exactly_counted answer_value = cond($4.value = 0, answer_value, exact)
+}
+
+# With the order counted there are (n - 1 choose k - 1) sums: the k - 1
+# places to cut a row of n ones.
+Q -> "ordered" integer_between(5, 20) integer_between(2, 3) when cost = 1 {
+  cost = -1
+  kind = "ordered_sums"
+  let n = $2.value
+  let k = $3.value
+  text = "In how many ways can [`" ++ str(n) ++ "`] be written as a sum of exactly " ++ cond(k = 2, "two", "three")
+         ++ " positive whole numbers, when sums with the same numbers in a different order are counted as different?"
+  answer_value = choose(n - 1, k - 1)
+  mistake order_ignored answer_value = cond(k = 2, (n - n % 2) / 2, (n ^ 2 + 6 - (n ^ 2 + 6) % 12) / 12)
+}
+
+# With the order counted every one of the n - 1 gaps in a row of n ones
+# is cut or not: 2^(n-1) sums.
+Q -> "count" N when cost = 1 {
+  cost = -1
+  kind = "partition_count"
+  text = "A partition of a number is a way of writing it as a sum of positive whole numbers in which the order does not matter; the number alone counts as one."
+         ++ " How many partitions has [`" ++ str($2.number) ++ "`]?"
+  answer_value = $2.every
+  mistake order_counted answer_value = 2 ^ ($2.number - 1)
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# The Stirling numbers of the second kind: 2^(n-1) - 1 for two groups,
+# (3^(n-1) - 2^n + 1) / 2 for three, and (4^n - 4 3^n + 6 2^n - 4) / 24
+# for four. With names for the groups there are k! times as many.
+Q -> "groups" integer_between(4, 10) integer_between(2, 4) when cost = 2 {
+  cost = -2
+  kind = "unnamed_groups"
+  let n = $2.value
+  let k = $3.value
+  require n > k
+  text = "In how many ways can [`" ++ str(n) ++ "`] students be split into " ++ cond(k = 2, "two", cond(k = 3, "three", "four"))
+         ++ " groups, none of them empty, when the groups have no names and no order?"
+  answer_value = cond(k = 2, 2 ^ (n - 1) - 1, cond(k = 3, (3 ^ (n - 1) - 2 ^ n + 1) / 2, (4 ^ n - 4 * 3 ^ n + 6 * 2 ^ n - 4) / 24))
+  mistake groups_named answer_value = factorial(k) * answer_value
+}
+
+# The Catalan number (2n choose n) / (n + 1) counts the matched rows of
+# n pairs of brackets, the ways to cut a polygon with n + 2 sides into
+# triangles, the paths of n steps right and n up that stay on or below
+# the diagonal, and the ways for 2n people round a table to shake hands
+# in pairs with no two pairs of arms crossing.
+Q -> "catalan" integer_between(3, 9) integer_between(1, 4) when cost = 2 {
+  cost = -2
+  kind = "catalan"
+  let n = $2.value
+  text = cond($3.value = 1, "In how many ways can [`" ++ str(n) ++ "`] opening brackets and [`" ++ str(n) ++ "`] closing brackets be written in a row so that the brackets match?",
+              cond($3.value = 2, "In how many ways can a convex polygon with [`" ++ str(n + 2) ++ "`] sides be cut into triangles by diagonals that do not cross inside it?",
+                   cond($3.value = 3, "A path goes from [`(0, 0)`] to [`(" ++ str(n) ++ ", " ++ str(n) ++ ")`] by steps of one unit to the right or one unit up. How many such paths never go above the line [`y = x`]?",
+                        "[`" ++ str(2 * n) ++ "`] people sit round a table, and each shakes hands with one other. In how many ways can they do this so that no two pairs of arms cross?")))
+  answer_value = choose(2 * n, n) / (n + 1)
+  mistake central_binomial answer_value = choose(2 * n, n)
+}
+
+# A number has as many partitions into different numbers as into odd
+# numbers.
+Q -> "different" N integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($3.value = 0, "different_parts", "odd_parts")
+  text = "In how many ways can [`" ++ str($2.number) ++ "`] be written as a sum of positive whole numbers that are "
+         ++ cond($3.value = 0, "all different", "all odd, and may be repeated") ++ ", when the order of the numbers does not matter? The number [`"
+         ++ str($2.number) ++ "`] alone counts as a sum" ++ cond($3.value = 0, ".", " where it is odd.")
+  answer_value = $2.different
+  mistake all_partitions answer_value = $2.every
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# k teams of m from m k players: (m k)! / (m!)^k orders the teams, and
+# k! of those are one split. There are at most 16 players.
+Q -> "teams" integer_between(2, 8) integer_between(2, 8) when cost = 3 weight 3 {
+  cost = -3
+  kind = "equal_teams"
+  let m = $2.value
+  let k = $3.value
+  require m * k <= 16
+  text = "In how many ways can [`" ++ str(m * k) ++ "`] players be split into [`" ++ str(k) ++ "`] teams of [`" ++ str(m)
+         ++ "`], when the teams have no names and no order?"
+  answer_value = factorial(m * k) / (factorial(m) ^ k * factorial(k))
+  mistake groups_named answer_value = factorial(m * k) / factorial(m) ^ k
+}
+
+# Of the (a + b choose a) orders of the votes, the share (a - b) / (a + b)
+# keeps the winner ahead all through.
+Q -> "ballot" integer_between(3, 10) integer_between(2, 9) when cost = 3 weight 2 {
+  cost = -3
+  kind = "ballot"
+  let a = $2.value
+  let b = $3.value
+  require b < a
+  text = "In an election one candidate gets [`" ++ str(a) ++ "`] votes and the other [`" ++ str(b) ++ "`]. The votes are counted one at a time."
+         ++ " Two counts are the same when the votes for the two candidates come in the same order. In how many counts is the winner ahead of the loser"
+         ++ " all the time after the first vote?"
+  answer_value = (a - b) * choose(a + b, a) / (a + b)
+  mistake all_orders answer_value = choose(a + b, a)
+}
+
+# n different books go into at most two unnamed groups in 2^(n-1) ways,
+# into at most three in (3^(n-1) + 1) / 2 ways and into at most four in
+# (4^(n-1) + 3 2^(n-1) + 2) / 6 ways. With two boxes there are at most 9
+# books, so that the count without an empty box, one less, is far enough
+# from the answer to be told apart.
+Q -> "boxes" integer_between(4, 10) integer_between(2, 4) when cost = 3 {
+  cost = -3
+  kind = "identical_boxes"
+  let n = $2.value
+  let k = $3.value
+  require n > k and (k > 2 or n <= 9)
+  text = "In how many ways can [`" ++ str(n) ++ "`] different books be put into " ++ cond(k = 2, "two", cond(k = 3, "three", "four"))
+         ++ " boxes that look the same, when a box may stay empty?"
+  answer_value = cond(k = 2, 2 ^ (n - 1), cond(k = 3, (3 ^ (n - 1) + 1) / 2, (4 ^ (n - 1) + 3 * 2 ^ (n - 1) + 2) / 6))
+  mistake empty_forbidden answer_value = cond(k = 2, 2 ^ (n - 1) - 1, cond(k = 3, (3 ^ (n - 1) - 2 ^ n + 1) / 2, (4 ^ n - 4 * 3 ^ n + 6 * 2 ^ n - 4) / 24))
+}
+
+# Turning the diagram of a partition on its side exchanges the number
+# of its parts with its largest part: as many partitions have largest
+# part k as have exactly k parts. With no part above k there are as
+# many as with at most k parts.
+Q -> "largest" integer_between(6, 30) integer_between(2, 3) when cost = 3 {
+  cost = -3
+  kind = "largest_part"
+  let n = $2.value
+  let k = $3.value
+  let grown = n + k
+  text = "A partition of a number is a way of writing it as a sum of positive whole numbers in which the order does not matter. How many partitions of [`"
+         ++ str(n) ++ "`] have [`" ++ str(k) ++ "`] as their largest number?"
+  answer_value = cond(k = 2, (n - n % 2) / 2, (n ^ 2 + 6 - (n ^ 2 + 6) % 12) / 12)
+  mistake smaller_allowed answer_value = cond(k = 2, (grown - grown % 2) / 2, (grown ^ 2 + 6 - (grown ^ 2 + 6) % 12) / 12)
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

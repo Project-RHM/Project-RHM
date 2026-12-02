@@ -72,6 +72,8 @@ TITLES = {
     "hyperbolic": "Hyperbolic functions", "information_theory": "Information and entropy",
     "rings_fields": "Rings and fields", "polygons": "Polygons", "kinematics": "Motion in a line",
     "cryptography": "Ciphers",
+    "functions": "Functions", "forces": "Forces", "work_energy": "Work, energy and momentum",
+    "machine_numbers": "Numbers in a computer", "partitions": "Partitions", "proportion": "Ratio and percentage",
 }
 
 

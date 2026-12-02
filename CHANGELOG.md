@@ -276,6 +276,26 @@ is announced one version before the removal.
   has a test that recomputes its answers from the printed question. All
   six declare mistakes, fifty-five in all. The library now has 103
   files.
+- **Six more question types (a sixteenth batch).** `functions.rhm`
+  (composites, inverses, a fixed point, the least value on an interval,
+  the turning point of a graph that is stretched and moved, the domain
+  of a composite), `forces.rhm` (opposite forces, a cable, a resultant,
+  smooth and rough slopes, a rough floor, blocks joined over a pulley, a
+  balanced plank, a beam on two supports), `work_energy.rhm` (work,
+  kinetic energy, power, stopping under friction, trucks that couple, a
+  bounce, a collision without loss, a car's acceleration from its
+  power, a spring), `machine_numbers.rhm` (two's complement, the range
+  of a word, bitwise AND and OR, a sum that does not fit, shifts and
+  masks, a small floating-point format, hexadecimal words),
+  `partitions.rhm` (sums with and without order, partitions of a
+  number, groups without names, Catalan numbers, equal teams, the
+  ballot problem, boxes that look the same) and `proportion.rhm`
+  (percentage changes forwards and backwards, shares in a ratio, more
+  workers on a job, mixtures, pipes that fill a tank, a margin). Each
+  has fixed forms at prices 1 to 3 and a default budget of 2, uses the
+  existing builtins only, and has a test that recomputes its answers
+  from the printed question. All six declare mistakes, seventy-three in
+  all. The library now has 109 files.
 - **Changed.** `--count` with a negative number is an error of the command
   line (status 2); it was `rhema: error: List.init`. The "not run through
   WeBWorK" line of the summary is said only where PG was written. In the

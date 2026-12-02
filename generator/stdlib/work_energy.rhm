@@ -1,0 +1,283 @@
+# ==========================================================================
+#  Work, energy and momentum
+#
+#  The work of a force, kinetic energy, the speed a force gives in a
+#  time, the power of a crane, the distance a friction force takes to
+#  stop a crate, two trucks that couple, a ball that comes back off a
+#  wall, the height of a bounce, the energy lost on a slide, the energy
+#  lost when two trucks couple, a collision in which no energy is lost,
+#  the acceleration of a car from the power of its engine, and a block
+#  thrown off by a spring. It goes on from kinematics.rhm and forces.rhm.
+#
+#  Masses are in kilograms, forces in newtons, energies in joules and
+#  powers in watts; the acceleration of gravity is taken to be 10 metres
+#  per second squared. The numbers are chosen so that speeds come out as
+#  whole numbers or simple fractions.
+#
+#  Thirteen mistakes are looked for: leaving out the angle of a force,
+#  leaving out the half of m v^2 / 2, leaving the speed unsquared, giving
+#  the momentum for the speed, giving the work for the power, leaving
+#  out gravity, dividing a momentum by the mass that was at rest, taking
+#  the difference of two speeds for the change of velocity on a rebound,
+#  leaving the coefficient of restitution unsquared, giving the energy
+#  at the end where the loss is asked, letting two balls go on together
+#  where they bounce apart, leaving out the resistance, and leaving a
+#  square root untaken.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the work of a force at an angle, a kinetic energy, the speed a
+#       force gives in a time, the power of a crane
+#    2  the distance to stop under friction, the speed of two trucks
+#       that couple, the impulse of a wall on a ball, the height of a
+#       bounce, the energy lost on a slide
+#    3  the energy lost when two trucks couple, the velocity of either
+#       ball after a collision without loss, the acceleration of a car
+#       from its power, the speed of a block thrown off by a spring
+# ==========================================================================
+
+attribute cost = 2 split
+
+let gravity = "Take the acceleration of gravity to be [`10`] metres per second squared. "
+
+mistake angle_ignored "multiplies the force by the distance as they stand, as if the force pointed along the motion"
+mistake half_forgotten "leaves out the half of m v^2 / 2"
+mistake speed_not_squared "leaves the speed unsquared in the kinetic energy"
+mistake mass_forgotten "gives the force times the time, the momentum, where the speed is asked"
+mistake time_forgotten "gives the work done, without dividing by the time"
+mistake gravity_forgotten "takes the mass for the weight, leaving out the acceleration of gravity"
+mistake mass_not_added "divides the momentum by the mass of the truck that was at rest, where the two move on together"
+mistake speeds_subtracted "takes the difference of the two speeds, though the ball has turned round"
+mistake ratio_not_squared "multiplies the height by the coefficient of restitution once, where its square belongs"
+mistake final_energy_given "gives the kinetic energy at the end, where the energy lost is asked"
+mistake stick_together "lets the two balls go on together at one speed"
+mistake resistance_forgotten "leaves out the resistance"
+mistake root_not_taken "does not take the square root, and gives the square of the speed"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# The cosine of an angle: as a fraction above / below, and how the angle
+# is told.
+synth above on C
+synth below on C
+synth told on C
+
+start Q
+
+C -> integer_between(1, 5) {
+  above = cond($1.value = 1, 1, cond($1.value = 2, 3, cond($1.value = 3, 4, cond($1.value = 4, 5, 12))))
+  below = cond($1.value = 1, 2, cond($1.value <= 3, 5, 13))
+  told = cond($1.value = 1, "an angle of [`60`] degrees with the ground",
+              "an angle with the ground whose cosine is [`\frac{" ++ str(above) ++ "}{" ++ str(below) ++ "}`]")
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# Only the part of the force along the motion works: F d cos. The force
+# is a multiple of the denominator of the cosine.
+Q -> "work" C integer_between(1, 8) integer_between(2, 20) when cost = 1 {
+  cost = -1
+  kind = "work_at_angle"
+  let force = $2.below * $3.value
+  let d = $4.value
+  text = "A sledge is pulled [`" ++ str(d) ++ "`] metres along level ground by a rope with a force of [`" ++ str(force)
+         ++ "`] newtons. The rope makes " ++ $2.told ++ ". Find the work done by the force, in joules."
+  answer_value = force * d * $2.above / $2.below
+  mistake angle_ignored answer_value = force * d
+}
+
+Q -> "kinetic" integer_between(2, 20) integer_between(2, 12) when cost = 1 {
+  cost = -1
+  kind = "kinetic_energy"
+  let m = $2.value
+  let v = $3.value
+  text = "A body of mass [`" ++ str(m) ++ "`] kilograms moves at [`" ++ str(v) ++ "`] metres per second. Find its kinetic energy, in joules."
+  answer_value = m * v ^ 2 / 2
+  mistake half_forgotten answer_value = m * v ^ 2
+  mistake speed_not_squared answer_value = m * v / 2
+}
+
+# The force m a acts for t seconds and gives the speed a t.
+Q -> "push" integer_between(2, 10) integer_between(2, 6) integer_between(2, 8) when cost = 1 {
+  cost = -1
+  kind = "speed_from_force"
+  let m = $2.value
+  let force = m * $3.value
+  let t = $4.value
+  text = "A force of [`" ++ str(force) ++ "`] newtons acts for [`" ++ str(t) ++ "`] seconds on a body of mass [`" ++ str(m)
+         ++ "`] kilograms that starts at rest. Find the speed it reaches, in metres per second."
+  answer_value = $3.value * t
+  mistake mass_forgotten answer_value = force * t
+}
+
+# The work m g h is done in t seconds. The height is a multiple of the
+# time, so the power is a whole number of watts.
+Q -> "crane" integer_between(1, 10) integer_between(2, 4) integer_between(2, 10) when cost = 1 {
+  cost = -1
+  kind = "lifting_power"
+  let m = 5 * $2.value
+  let t = $4.value
+  let h = $3.value * t
+  text = gravity ++ "A crane lifts a load of mass [`" ++ str(m) ++ "`] kilograms through [`" ++ str(h) ++ "`] metres at a steady speed in [`"
+         ++ str(t) ++ "`] seconds. Find the power it works at, in watts."
+  answer_value = 10 * m * $3.value
+  mistake time_forgotten answer_value = 10 * m * h
+  mistake gravity_forgotten answer_value = m * $3.value
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# The friction m a stops the crate from the speed a t in the distance
+# (a t)^2 / (2 a) = a t^2 / 2: its work F d is the kinetic energy.
+Q -> "braking" integer_between(2, 10) integer_between(2, 5) integer_between(2, 5) when cost = 2 {
+  cost = -2
+  kind = "stopping_distance"
+  let m = $2.value
+  let force = m * $3.value
+  let u = $3.value * $4.value
+  text = "A crate of mass [`" ++ str(m) ++ "`] kilograms slides along a floor at [`" ++ str(u) ++ "`] metres per second and is brought to rest by a constant"
+         ++ " friction force of [`" ++ str(force) ++ "`] newtons. How far does it slide, in metres?"
+  answer_value = m * u ^ 2 / (2 * force)
+  mistake half_forgotten answer_value = m * u ^ 2 / force
+  mistake speed_not_squared answer_value = m * u / (2 * force)
+}
+
+# Momentum is kept: m1 u = (m1 + m2) v. With g the common factor of the
+# masses, u = (m1 + m2) k / g and v = m1 k / g. A truck does not roll at
+# more than 30 metres per second.
+Q -> "couple" integer_between(2, 9) integer_between(2, 9) integer_between(1, 4) when cost = 2 {
+  cost = -2
+  kind = "coupled_speed"
+  let moving = $2.value
+  let resting = $3.value
+  let common = gcd(moving, resting)
+  let u = (moving + resting) * $4.value / common
+  require u <= 30
+  text = "A truck of mass [`" ++ str(moving) ++ "`] tonnes rolling at [`" ++ str(u) ++ "`] metres per second runs into a truck of mass [`"
+         ++ str(resting) ++ "`] tonnes that stands at rest, and the two couple and roll on together. Find their speed, in metres per second."
+  answer_value = moving * $4.value / common
+  mistake mass_not_added answer_value = moving * u / resting
+}
+
+# The velocity changes from u one way to v the other: by u + v.
+Q -> "wall" integer_between(2, 9) integer_between(2, 10) integer_between(1, 8) when cost = 2 {
+  cost = -2
+  kind = "wall_impulse"
+  let m = $2.value
+  let back = $3.value
+  let u = back + $4.value
+  text = "A ball of mass [`" ++ str(m) ++ "`] kilograms hits a wall squarely at [`" ++ str(u) ++ "`] metres per second and comes straight back at [`"
+         ++ str(back) ++ "`] metres per second. Find the size of the impulse that the wall gives the ball, in newton seconds."
+  answer_value = m * (u + back)
+  mistake speeds_subtracted answer_value = m * (u - back)
+}
+
+# The speed after a bounce is e times the speed before, and a height
+# goes with the square of a speed: e^2 h. The height is a multiple of
+# the square of the denominator of e.
+Q -> "bounce" integer_between(1, 8) integer_between(1, 6) when cost = 2 {
+  cost = -2
+  kind = "bounce_height"
+  let top = cond($2.value = 1, 1, cond($2.value = 2, 1, cond($2.value = 3, 2, cond($2.value = 4, 1, cond($2.value = 5, 3, cond($2.value = 6, 2, cond($2.value = 7, 3, 4)))))))
+  let bottom = cond($2.value = 1, 2, cond($2.value <= 3, 3, cond($2.value <= 5, 4, 5)))
+  let h = bottom ^ 2 * $3.value * cond(bottom = 2, 10, cond(bottom = 3, 5, cond(bottom = 4, 2, 1)))
+  text = "A ball is dropped from a height of [`" ++ str(h) ++ "`] centimetres onto a hard floor. The coefficient of restitution between the ball and the floor is [`\frac{"
+         ++ str(top) ++ "}{" ++ str(bottom) ++ "}`]. How high does the ball rise after its first bounce, in centimetres?"
+  answer_value = top ^ 2 * h / bottom ^ 2
+  mistake ratio_not_squared answer_value = top * h / bottom
+}
+
+# The potential energy m g h at the top is more than the kinetic energy
+# m v^2 / 2 at the bottom; the rest is lost. The height is 5 metres or
+# more and the speed 7 or less, so something is lost even where the half
+# is left out.
+Q -> "slide" integer_between(5, 25) integer_between(5, 10) integer_between(2, 7) when cost = 2 {
+  cost = -2
+  kind = "energy_lost"
+  let m = 2 * $2.value
+  let h = $3.value
+  let v = $4.value
+  text = gravity ++ "A child of mass [`" ++ str(m) ++ "`] kilograms starts from rest at the top of a slide [`" ++ str(h)
+         ++ "`] metres high and reaches the bottom at [`" ++ str(v) ++ "`] metres per second. How much energy is lost to friction on the way, in joules?"
+  answer_value = 10 * m * h - m * v ^ 2 / 2
+  mistake half_forgotten answer_value = 10 * m * h - m * v ^ 2
+  mistake final_energy_given answer_value = m * v ^ 2 / 2
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# As in the form above, u = (m1 + m2) k / g and v = m1 k / g; a tonne is
+# 1000 kilograms, so with the masses in tonnes the energies are in
+# kilojoules.
+Q -> "coupling" integer_between(2, 9) integer_between(2, 9) integer_between(1, 3) when cost = 3 {
+  cost = -3
+  kind = "coupling_loss"
+  let moving = $2.value
+  let resting = $3.value
+  let common = gcd(moving, resting)
+  let u = (moving + resting) * $4.value / common
+  let v = moving * $4.value / common
+  require u <= 30
+  text = "A truck of mass [`" ++ str(moving) ++ "`] tonnes rolling at [`" ++ str(u) ++ "`] metres per second runs into a truck of mass [`"
+         ++ str(resting) ++ "`] tonnes that stands at rest, and the two couple and roll on together. How much kinetic energy is lost in the coupling, in kilojoules?"
+         ++ " A tonne is [`1000`] kilograms."
+  answer_value = moving * u ^ 2 / 2 - (moving + resting) * v ^ 2 / 2
+  mistake final_energy_given answer_value = (moving + resting) * v ^ 2 / 2
+  mistake half_forgotten answer_value = moving * u ^ 2 - (moving + resting) * v ^ 2
+}
+
+# With u = (m1 + m2) k the first ball goes on at (m1 - m2) k and the
+# second at 2 m1 k; together they would go at m1 k. The masses differ,
+# or the first ball would simply stop.
+Q -> "elastic" integer_between(2, 8) integer_between(2, 8) integer_between(1, 3) integer_between(0, 1) when cost = 3 weight 2 {
+  cost = -3
+  kind = cond($5.value = 0, "elastic_first", "elastic_second")
+  let first = $2.value
+  let second = $3.value
+  let k = $4.value
+  require first != second
+  text = "A ball of mass [`" ++ str(first) ++ "`] kilograms moving at [`" ++ str((first + second) * k) ++ "`] metres per second hits squarely a ball of mass [`"
+         ++ str(second) ++ "`] kilograms that is at rest. No kinetic energy is lost in the collision. Find the velocity of the "
+         ++ cond($5.value = 0, "first", "second") ++ " ball afterwards, in metres per second, counted in the direction in which the first ball was moving."
+  answer_value = cond($5.value = 0, (first - second) * k, 2 * first * k)
+  mistake stick_together answer_value = first * k
+}
+
+# The engine pulls with P / v, and what is left after the resistance
+# speeds the car up: a = (P / v - R) / m. The power is built from the
+# acceleration, which is 1/2, 1, 3/2 or 2.
+Q -> "engine" integer_between(6, 15) integer_between(1, 4) integer_between(2, 10) integer_between(2, 6) when cost = 3 {
+  cost = -3
+  kind = "car_acceleration"
+  let m = 100 * $2.value
+  let a = $3.value / 2
+  let resistance = 100 * $4.value
+  let v = 5 * $5.value
+  let power = (m * a + resistance) * v
+  text = "A car of mass [`" ++ str(m) ++ "`] kilograms has an engine that works at [`" ++ str(power) ++ "`] watts, and it moves against a resistance of [`"
+         ++ str(resistance) ++ "`] newtons. Find its acceleration, in metres per second squared, at the moment when its speed is [`" ++ str(v)
+         ++ "`] metres per second."
+  answer_value = a
+  mistake resistance_forgotten answer_value = power / (v * m)
+}
+
+# The energy k x^2 / 2 of the spring becomes m v^2 / 2. The stiffness is
+# m c^2 with c = 10, 20 or 30 and the spring is squeezed by t tenths of
+# a metre, so v = t c / 10.
+Q -> "spring" integer_between(2, 9) integer_between(1, 3) integer_between(1, 9) when cost = 3 {
+  cost = -3
+  kind = "spring_launch"
+  let m = $2.value
+  let stiffness = m * (10 * $3.value) ^ 2
+  let t = $4.value
+  text = "A spring of stiffness [`" ++ str(stiffness) ++ "`] newtons per metre is squeezed by [`0." ++ str(t) ++ "`] metres against a block of mass [`"
+         ++ str(m) ++ "`] kilograms on a smooth table, and let go. Find the speed, in metres per second, at which the block leaves the spring."
+  answer_value = t * $3.value
+  mistake root_not_taken answer_value = (t * $3.value) ^ 2
+}
+
+prompt "{Q.text}"
+answer Q.answer_value
