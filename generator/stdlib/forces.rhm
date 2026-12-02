@@ -1,0 +1,275 @@
+# ==========================================================================
+#  Forces
+#
+#  Forces on a particle and on a beam: the acceleration two opposite
+#  forces give, the tension in a cable that raises or lowers a load, the
+#  resultant of two forces at right angles, a block held on a smooth
+#  slope, a box pulled along a rough floor, two blocks joined by a string
+#  over a pulley, a plank balanced on a pivot, a block that slides down a
+#  rough slope, a box pulled by a force that points upward, and a beam on
+#  two supports. It goes on from kinematics.rhm and from vector.rhm.
+#
+#  Masses are in kilograms and forces in newtons; the acceleration of
+#  gravity is taken to be 10 metres per second squared. A slope is given
+#  by how far it rises for a length along it, and the two are sides of a
+#  right-angled triangle with whole sides: 3, 4, 5; 5, 12, 13; 8, 15, 17;
+#  or 7, 24, 25. A coefficient of friction is 1/5, 1/4, 2/5, 1/2, 3/5 or
+#  3/4.
+#
+#  Twelve mistakes are looked for: adding forces as they stand, leaving
+#  the weight out of a tension, taking the acceleration with the wrong
+#  sign, exchanging the two sides of the triangle of a slope, giving the
+#  whole weight, leaving out the friction, dividing a force by one of two
+#  masses that move, taking a tension to be a weight, turning the ratio
+#  of two moments over, taking the reaction of a surface to be the
+#  weight, leaving out the weight of a beam, and exchanging its two ends.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the acceleration that two opposite forces give, the tension in a
+#       cable that raises or lowers a load, the resultant of two forces
+#       at right angles
+#    2  the force that holds a block on a smooth slope or the reaction of
+#       the slope, the acceleration of a box on a rough floor, the
+#       acceleration or the tension of a block on a table joined to one
+#       that hangs, the place of a load that balances a plank
+#    3  the acceleration or the tension of two blocks hung over a
+#       pulley, the acceleration of a block down a rough slope, the
+#       acceleration of a box pulled by a force that points upward, the
+#       force on a support of a loaded beam
+# ==========================================================================
+
+attribute cost = 2 split
+
+let gravity = "Take the acceleration of gravity to be [`10`] metres per second squared. "
+
+mistake forces_added "adds the sizes of the forces as they stand"
+mistake weight_forgotten "leaves the weight out, and gives the mass times the acceleration alone"
+mistake acceleration_sign "takes the acceleration with the wrong sign, adding where it is to be taken away or the other way round"
+mistake sides_exchanged "takes the base of the slope where its rise belongs, or the other way round"
+mistake whole_weight "gives the whole weight, as if the slope were not there"
+mistake friction_forgotten "leaves the friction out"
+mistake one_mass_moved "divides the force by the mass of one block alone, where both blocks move"
+mistake tension_is_weight "takes the tension to be the weight of the block that falls"
+mistake ratio_inverted "turns the ratio of the two masses over"
+mistake reaction_is_weight "takes the reaction of the surface to be the whole weight"
+mistake beam_weight_forgotten "leaves out the weight of the beam itself"
+mistake ends_exchanged "takes the distance from the other end of the beam"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A slope: its rise and its base for a length `along` it.
+synth rise on S
+synth base on S
+synth along on S
+
+# A coefficient of friction.
+synth mu on M
+
+start Q
+
+S -> integer_between(1, 4) integer_between(0, 1) {
+  let short = cond($1.value = 1, 3, cond($1.value = 2, 5, cond($1.value = 3, 8, 7)))
+  let long = cond($1.value = 1, 4, cond($1.value = 2, 12, cond($1.value = 3, 15, 24)))
+  rise = cond($2.value = 0, short, long)
+  base = cond($2.value = 0, long, short)
+  along = cond($1.value = 1, 5, cond($1.value = 2, 13, cond($1.value = 3, 17, 25)))
+}
+
+M -> integer_between(1, 6) {
+  mu = cond($1.value = 1, 1 / 5, cond($1.value = 2, 1 / 4, cond($1.value = 3, 2 / 5, cond($1.value = 4, 1 / 2, cond($1.value = 5, 3 / 5, 3 / 4)))))
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# The forward force is m a more than the force that pushes back.
+Q -> "net" integer_between(2, 12) integer_between(2, 6) integer_between(2, 20) when cost = 1 {
+  cost = -1
+  kind = "net_acceleration"
+  let m = $2.value
+  let a = $3.value
+  let back = $4.value
+  let forward = m * a + back
+  text = "A box of mass [`" ++ str(m) ++ "`] kilograms on a smooth floor is pushed forward with a force of [`" ++ str(forward)
+         ++ "`] newtons, while a force of [`" ++ str(back) ++ "`] newtons pushes it back. Find its acceleration, in metres per second squared."
+  answer_value = a
+  mistake forces_added answer_value = (forward + back) / m
+}
+
+# T - m g = m a going up with acceleration a, and m g - T = m a going
+# down with it.
+Q -> "cable" integer_between(2, 20) integer_between(2, 5) integer_between(0, 1) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($4.value = 0, "load_raised", "load_lowered")
+  let m = $2.value
+  let a = $3.value
+  text = gravity ++ "A load of mass [`" ++ str(m) ++ "`] kilograms hangs from a cable and "
+         ++ cond($4.value = 0, "is raised with an upward acceleration of [`", "is lowered with a downward acceleration of [`") ++ str(a)
+         ++ "`] metres per second squared. Find the tension in the cable, in newtons."
+  answer_value = cond($4.value = 0, m * (10 + a), m * (10 - a))
+  mistake weight_forgotten answer_value = m * a
+  mistake acceleration_sign answer_value = cond($4.value = 0, m * (10 - a), m * (10 + a))
+}
+
+# The two forces are the short sides of a right-angled triangle with
+# whole sides, scaled.
+Q -> "resultant" integer_between(1, 6) integer_between(1, 6) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = "resultant"
+  let p = cond($2.value = 1, 3, cond($2.value = 2, 5, cond($2.value = 3, 8, cond($2.value = 4, 7, cond($2.value = 5, 20, 9)))))
+  let q = cond($2.value = 1, 4, cond($2.value = 2, 12, cond($2.value = 3, 15, cond($2.value = 4, 24, cond($2.value = 5, 21, 40)))))
+  let r = cond($2.value = 1, 5, cond($2.value = 2, 13, cond($2.value = 3, 17, cond($2.value = 4, 25, cond($2.value = 5, 29, 41)))))
+  let k = $3.value
+  text = "Two forces of [`" ++ str(k * cond($4.value = 0, p, q)) ++ "`] newtons and [`" ++ str(k * cond($4.value = 0, q, p))
+         ++ "`] newtons act on a particle at right angles to each other. Find the size of their resultant, in newtons."
+  answer_value = k * r
+  mistake forces_added answer_value = k * (p + q)
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# Along the slope the weight pulls with m g rise / along, and across it
+# with m g base / along. The mass is a multiple that makes both whole.
+Q -> "slope" S integer_between(2, 7) integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($4.value = 0, "held_on_slope", "slope_reaction")
+  let m = $3.value * $2.along / gcd($2.along, 10)
+  let down = 10 * m * $2.rise / $2.along
+  let across = 10 * m * $2.base / $2.along
+  text = gravity ++ "A smooth slope rises [`" ++ str($2.rise) ++ "`] metres for every [`" ++ str($2.along) ++ "`] metres along it. A block of mass [`"
+         ++ str(m) ++ "`] kilograms is held at rest on it by a force that acts up the slope. Find "
+         ++ cond($4.value = 0, "that force", "the reaction of the slope on the block") ++ ", in newtons."
+  answer_value = cond($4.value = 0, down, across)
+  mistake sides_exchanged answer_value = cond($4.value = 0, across, down)
+  mistake whole_weight answer_value = 10 * m
+}
+
+# The pull is m a more than the friction mu m g. The mass is even, so
+# that the friction is a whole number of newtons.
+Q -> "rough" M integer_between(1, 6) integer_between(1, 5) when cost = 2 {
+  cost = -2
+  kind = "rough_floor"
+  let m = 2 * $3.value
+  let a = $4.value
+  let pull = m * a + $2.mu * m * 10
+  text = gravity ++ "A box of mass [`" ++ str(m) ++ "`] kilograms is pulled along a rough floor by a horizontal force of [`" ++ str(pull)
+         ++ "`] newtons. The coefficient of friction between the box and the floor is [`" ++ number_latex($2.mu)
+         ++ "`]. Find the acceleration of the box, in metres per second squared."
+  answer_value = a
+  mistake friction_forgotten answer_value = pull / m
+}
+
+# The weight of the hanging block moves both: a = m2 g / (m1 + m2), and
+# the string pulls the block on the table with T = m1 a.
+Q -> "table" integer_between(2, 9) integer_between(2, 9) integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($4.value = 0, "table_acceleration", "table_tension")
+  let on_table = $2.value
+  let hanging = $3.value
+  let a = 10 * hanging / (on_table + hanging)
+  text = gravity ++ "A block of mass [`" ++ str(on_table) ++ "`] kilograms lies on a smooth table. A light string from it passes over a smooth pulley"
+         ++ " at the edge of the table to a block of mass [`" ++ str(hanging) ++ "`] kilograms that hangs freely. The blocks are let go. Find "
+         ++ cond($4.value = 0, "their acceleration, in metres per second squared.", "the tension in the string, in newtons.")
+  answer_value = cond($4.value = 0, a, on_table * a)
+  mistake one_mass_moved answer_value = cond($4.value = 0, 10 * hanging / on_table, answer_value)
+  mistake tension_is_weight answer_value = cond($4.value = 0, answer_value, 10 * hanging)
+}
+
+# The moments about the pivot are equal: m1 d1 = m2 d2.
+Q -> "plank" integer_between(2, 12) integer_between(2, 6) integer_between(2, 12) when cost = 2 {
+  cost = -2
+  kind = "balanced_plank"
+  let first = $2.value
+  let arm = $3.value
+  let second = $4.value
+  require first != second
+  text = "A light plank is balanced on a pivot at its middle. A load of [`" ++ str(first) ++ "`] kilograms stands on it [`" ++ str(arm)
+         ++ "`] metres from the pivot. How many metres from the pivot, on the other side, must a load of [`" ++ str(second)
+         ++ "`] kilograms stand for the plank to stay balanced?"
+  answer_value = first * arm / second
+  mistake ratio_inverted answer_value = second * arm / first
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# The difference of the weights moves both blocks: a = (m1 - m2) g /
+# (m1 + m2), and T = 2 m1 m2 g / (m1 + m2).
+Q -> "pulley" integer_between(2, 9) integer_between(1, 7) integer_between(0, 1) when cost = 3 weight 2 {
+  cost = -3
+  kind = cond($4.value = 0, "pulley_acceleration", "pulley_tension")
+  let light = $2.value
+  let heavy = light + $3.value
+  text = gravity ++ "Blocks of mass [`" ++ str(heavy) ++ "`] kilograms and [`" ++ str(light) ++ "`] kilograms hang from the two ends of a light string"
+         ++ " that passes over a smooth pulley. The blocks are let go. Find "
+         ++ cond($4.value = 0, "their acceleration, in metres per second squared.", "the tension in the string, in newtons.")
+  answer_value = cond($4.value = 0, 10 * (heavy - light) / (heavy + light), 20 * heavy * light / (heavy + light))
+  mistake one_mass_moved answer_value = cond($4.value = 0, 10 * (heavy - light) / heavy, answer_value)
+  mistake tension_is_weight answer_value = cond($4.value = 0, answer_value, 10 * heavy)
+}
+
+# Down the slope g rise / along pulls and the friction mu g base / along
+# holds back; the block slides only where the first is the larger. Taking
+# the reaction to be the weight is listed as a mistake only where it
+# leaves a positive acceleration, which a student would enter.
+Q -> "sliding" S M when cost = 3 {
+  cost = -3
+  kind = "rough_slope"
+  require $2.rise > $3.mu * $2.base
+  text = gravity ++ "A block slides down a rough slope that rises [`" ++ str($2.rise) ++ "`] metres for every [`" ++ str($2.along)
+         ++ "`] metres along it. The coefficient of friction between the block and the slope is [`" ++ number_latex($3.mu)
+         ++ "`]. Find the acceleration of the block, in metres per second squared."
+  answer_value = 10 * ($2.rise - $3.mu * $2.base) / $2.along
+  mistake friction_forgotten answer_value = 10 * $2.rise / $2.along
+  mistake reaction_is_weight answer_value = cond($2.rise / $2.along - $3.mu > 0, 10 * ($2.rise / $2.along - $3.mu), answer_value)
+}
+
+# The force P = 5 j points upward at an angle with sine 3/5 or 4/5. It
+# lifts part of the weight, so the floor presses back with m g - P sin,
+# and the box speeds up at (P cos - mu (m g - P sin)) / m, which is to
+# be positive. Two draws in five are turned away, which the weight makes
+# up for. Taking the reaction to be the weight is listed as a mistake
+# only where it leaves a positive acceleration.
+Q -> "upward" integer_between(2, 10) integer_between(2, 10) integer_between(1, 4) integer_between(0, 1) when cost = 3 weight 2 {
+  cost = -3
+  kind = "upward_pull"
+  let m = $2.value
+  let lifting = cond($5.value = 0, 3, 4) * $3.value
+  let pulling = cond($5.value = 0, 4, 3) * $3.value
+  let grip = cond($4.value = 1, 1 / 5, cond($4.value = 2, 1 / 4, cond($4.value = 3, 2 / 5, 1 / 2)))
+  require 10 * m > lifting
+  require pulling > grip * (10 * m - lifting)
+  text = gravity ++ "A box of mass [`" ++ str(m) ++ "`] kilograms on a rough floor is pulled by a force of [`" ++ str(5 * $3.value)
+         ++ "`] newtons that points upward at an angle to the floor whose sine is [`" ++ cond($5.value = 0, "\frac{3}{5}", "\frac{4}{5}")
+         ++ "`] and whose cosine is [`" ++ cond($5.value = 0, "\frac{4}{5}", "\frac{3}{5}") ++ "`]. The coefficient of friction between the box and the floor is [`"
+         ++ number_latex(grip) ++ "`]. Find the acceleration of the box, in metres per second squared."
+  answer_value = (pulling - grip * (10 * m - lifting)) / m
+  mistake friction_forgotten answer_value = pulling / m
+  mistake reaction_is_weight answer_value = cond(pulling - grip * 10 * m > 0, (pulling - grip * 10 * m) / m, answer_value)
+}
+
+# Moments about the end A: the support at B carries half the weight of
+# the beam and the share d / L of the load. The load is a multiple of
+# 10 L and the weight of the beam of 20, so both parts are whole. The
+# load does not stand in the middle, where each support simply carries
+# half of everything; a beam of 4 metres would have only the middle, so
+# the beam is 5 to 10 metres long.
+Q -> "beam" integer_between(5, 10) integer_between(0, 59) integer_between(1, 6) integer_between(1, 10) when cost = 3 {
+  cost = -3
+  kind = "beam_support"
+  let length = $2.value
+  let d = 2 + $3.value % (length - 3)
+  let load = 10 * length * $4.value
+  let own = 20 * $5.value
+  require 2 * d != length
+  text = "A uniform beam [`" ++ str(length) ++ "`] metres long, of weight [`" ++ str(own) ++ "`] newtons, rests level on a support at each of its ends,"
+         ++ " [`A`] and [`B`]. A load of [`" ++ str(load) ++ "`] newtons stands on it [`" ++ str(d) ++ "`] metres from [`A`]. Find the force on the support at [`B`], in newtons."
+  answer_value = own / 2 + load * d / length
+  mistake beam_weight_forgotten answer_value = load * d / length
+  mistake ends_exchanged answer_value = own / 2 + load * (length - d) / length
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

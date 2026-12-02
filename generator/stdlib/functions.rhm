@@ -1,0 +1,259 @@
+# ==========================================================================
+#  Functions
+#
+#  Functions as things in their own right: one function put after
+#  another, the inverse of a function, a fixed point, the least value on
+#  an interval, the turning point of a graph that is stretched and moved,
+#  a function given by two rules, the inverse of a composite, the inverse
+#  of a quadratic on half its domain, the domain of a composite, and a
+#  function applied twice. It goes on from linear_equation.rhm and
+#  library_quadratic.rhm.
+#
+#  A linear function here is a x + b with a from 2 to 5 either way and b
+#  not 0. Where an inverse is asked the question is built from its
+#  answer, so the answer is a whole number.
+#
+#  Thirteen mistakes are looked for: applying two functions in the other
+#  order, applying a function where its inverse is asked, taking 1 over
+#  the function for the inverse, solving f(x) = 0 for a fixed point,
+#  looking at the two ends of an interval only, giving the value at a
+#  turning point that lies outside the interval, moving a graph the wrong
+#  way, adding the shift before the stretch, using each of two rules on
+#  the wrong side, undoing two functions in the order they were applied,
+#  taking the square root that lies outside the domain, solving f(x) = k
+#  where f(f(x)) = k is asked, and asking only that the inner function
+#  is not negative.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the value of one function after another, the inverse of a linear
+#       function at a number, the fixed point of a linear function
+#    2  the inverse of a function a x + b over x - c at a number, the
+#       least value of a quadratic on an interval, the turning point of
+#       a graph stretched and moved, a function given by two rules
+#    3  the inverse of a composite at a number, the inverse of a
+#       quadratic on half its domain, the end of the domain of a
+#       composite, the number that f takes to k in two steps
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake order_swapped "applies the two functions in the other order"
+mistake applied_not_undone "applies the function to the number, where its inverse is asked"
+mistake reciprocal_for_inverse "takes the inverse function to be 1 over the function"
+mistake zero_for_fixed "solves f(x) = 0, where f(x) = x is asked"
+mistake ends_only "compares the values at the two ends only, and misses the turning point between them"
+mistake vertex_always "gives the value at the turning point, though it lies outside the interval"
+mistake shift_reversed "moves the graph the wrong way along the x-axis"
+mistake shift_before_stretch "adds the shift before multiplying, where the multiplication comes first"
+mistake rules_exchanged "uses each of the two rules on the wrong side of the break"
+mistake inverses_same_order "undoes the two functions in the order in which they were applied, where the last applied is undone first"
+mistake wrong_branch "takes the other square root, which lies outside the domain given"
+mistake applied_once "solves f(x) = k, where f(f(x)) = k is asked"
+mistake threshold_dropped "asks only that the inner function is not negative, where it has to reach the number under the root"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A linear function a x + b: a from 2 to 5 either way, b not 0.
+synth slope on L
+synth constant on L
+synth latex on L
+
+start Q
+
+L -> integer_between(2, 5) integer_between(0, 1) nonzero_integer_between(-9, 9) {
+  slope = cond($2.value = 0, $1.value, -$1.value)
+  constant = $3.value
+  latex = cond($2.value = 0, "", "-") ++ str($1.value) ++ "x" ++ cond($3.value > 0, " + " ++ str($3.value), " - " ++ str(-$3.value))
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# f(g(k)) = a (k^2 + c) + b and g(f(k)) = (a k + b)^2 + c.
+Q -> "composite" L nonzero_integer_between(-9, 9) nonzero_integer_between(-4, 4) integer_between(0, 1) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($5.value = 0, "f_after_g", "g_after_f")
+  let a = $2.slope
+  let b = $2.constant
+  let c = $3.value
+  let k = $4.value
+  let outer_f = a * (k ^ 2 + c) + b
+  let outer_g = (a * k + b) ^ 2 + c
+  text = "Let [`f(x) = " ++ $2.latex ++ "`] and [`g(x) = x^2" ++ cond(c > 0, " + " ++ str(c), " - " ++ str(-c)) ++ "`]. Find [`"
+         ++ cond($5.value = 0, "f(g(", "g(f(") ++ str(k) ++ "))`]."
+  answer_value = cond($5.value = 0, outer_f, outer_g)
+  mistake order_swapped answer_value = cond($5.value = 0, outer_g, outer_f)
+}
+
+# The number is f(m), so the inverse takes it back to m.
+Q -> "inverse" L integer_between(-9, 9) when cost = 1 {
+  cost = -1
+  kind = "inverse_linear"
+  let a = $2.slope
+  let b = $2.constant
+  let m = $3.value
+  let value = a * m + b
+  let again = a * value + b
+  text = "Let [`f(x) = " ++ $2.latex ++ "`]. Find [`f^{-1}(" ++ str(value) ++ ")`]."
+  answer_value = m
+  mistake applied_not_undone answer_value = again
+  mistake reciprocal_for_inverse answer_value = cond(again = 0, answer_value, 1 / again)
+}
+
+# a x + b = x where x = b / (1 - a); a x + b = 0 where x = -b / a.
+Q -> "fixed" L when cost = 1 {
+  cost = -1
+  kind = "fixed_point"
+  let a = $2.slope
+  let b = $2.constant
+  text = "Let [`f(x) = " ++ $2.latex ++ "`]. Find the number [`x`] for which [`f(x) = x`]."
+  answer_value = b / (1 - a)
+  mistake zero_for_fixed answer_value = -b / a
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# f(x) = (a x + b) / (x - c) with b = d e - a c, so that f(c + d) = a + e:
+# the number asked is a + e and the answer is c + d. e is not 0, since f
+# never takes the value a.
+Q -> "rational" integer_between(1, 5) nonzero_integer_between(-6, 6) nonzero_integer_between(-4, 4) nonzero_integer_between(-5, 5) when cost = 2 {
+  cost = -2
+  kind = "inverse_rational"
+  let a = $2.value
+  let c = $3.value
+  let d = $4.value
+  let e = $5.value
+  let b = d * e - a * c
+  let value = a + e
+  require b != 0
+  text = "Let [`f(x) = \frac{" ++ cond(a = 1, "", str(a)) ++ "x" ++ cond(b > 0, " + " ++ str(b), " - " ++ str(-b)) ++ "}{x"
+         ++ cond(c > 0, " - " ++ str(c), " + " ++ str(-c)) ++ "}`] for [`x \ne " ++ str(c) ++ "`]. Find [`f^{-1}(" ++ str(value) ++ ")`]."
+  answer_value = c + d
+  mistake applied_not_undone answer_value = cond(value = c, answer_value, (a * value + b) / (value - c))
+  mistake reciprocal_for_inverse answer_value = cond(value = c or a * value + b = 0, answer_value, (value - c) / (a * value + b))
+}
+
+# f(x) = (x - h)^2 + q on u <= x <= v. The least value is q where h lies
+# in the interval, and the smaller of the two end values where it does
+# not. u is h - s with s from -2 to 6 and v is 2 to 5 further on, so h
+# is inside about half the time.
+Q -> "least" integer_between(-5, 5) integer_between(-9, 9) integer_between(-2, 6) integer_between(2, 5) when cost = 2 {
+  cost = -2
+  kind = "least_value"
+  let h = $2.value
+  let q = $3.value
+  let u = h - $4.value
+  let v = u + $5.value
+  let linear = -2 * h
+  let free = h ^ 2 + q
+  let at_ends = min((u - h) ^ 2 + q, (v - h) ^ 2 + q)
+  text = "Find the least value of [`f(x) = x^2" ++ cond(linear > 0, " + " ++ str(linear) ++ "x", cond(linear < 0, " - " ++ str(-linear) ++ "x", ""))
+         ++ cond(free > 0, " + " ++ str(free), cond(free < 0, " - " ++ str(-free), "")) ++ "`] for [`" ++ str(u) ++ " \le x \le " ++ str(v) ++ "`]."
+  answer_value = cond(u <= h and h <= v, q, at_ends)
+  mistake ends_only answer_value = at_ends
+  mistake vertex_always answer_value = q
+}
+
+# y = a f(x - h) + k: the turning point (p, q) of y = f(x) goes to
+# (p + h, a q + k).
+Q -> "turning" integer_between(-9, 9) integer_between(-9, 9) integer_between(1, 5) nonzero_integer_between(-6, 6) nonzero_integer_between(-9, 9) when cost = 2 {
+  cost = -2
+  kind = "turning_point"
+  let p = $2.value
+  let q = $3.value
+  let a = cond($4.value = 1, -1, cond($4.value = 2, 2, cond($4.value = 3, -2, cond($4.value = 4, 3, -3))))
+  let h = $5.value
+  let k = $6.value
+  text = "The graph of [`y = f(x)`] has a turning point at [`(" ++ str(p) ++ ", " ++ str(q) ++ ")`]. Find the turning point of the graph of [`y = "
+         ++ cond(a = -1, "-", str(a)) ++ "f(x" ++ cond(h > 0, " - " ++ str(h), " + " ++ str(-h)) ++ ")" ++ cond(k > 0, " + " ++ str(k), " - " ++ str(-k))
+         ++ "`]. Enter it as a point."
+  answer_value = point2(p + h, a * q + k)
+  mistake shift_reversed answer_value = point2(p - h, a * q + k)
+  mistake shift_before_stretch answer_value = point2(p + h, a * (q + k))
+}
+
+# f(x) = a x + b below c and x^2 + d from c on; u is below c and v is
+# c or above it.
+Q -> "rules" L integer_between(-3, 3) nonzero_integer_between(-9, 9) integer_between(1, 4) integer_between(0, 3) when cost = 2 {
+  cost = -2
+  kind = "two_rules"
+  let a = $2.slope
+  let b = $2.constant
+  let c = $3.value
+  let d = $4.value
+  let u = c - $5.value
+  let v = c + $6.value
+  text = "Let [`f(x) = " ++ $2.latex ++ "`] for [`x < " ++ str(c) ++ "`] and [`f(x) = x^2" ++ cond(d > 0, " + " ++ str(d), " - " ++ str(-d))
+         ++ "`] for [`x \ge " ++ str(c) ++ "`]. Find [`f(" ++ str(u) ++ ") + f(" ++ str(v) ++ ")`]."
+  answer_value = a * u + b + v ^ 2 + d
+  mistake rules_exchanged answer_value = u ^ 2 + d + a * v + b
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# h(x) = f(g(x)) and the number is h(m). The inverse of h undoes f first
+# and then g.
+Q -> "undo" L L integer_between(-6, 6) when cost = 3 {
+  cost = -3
+  kind = "inverse_composite"
+  let a = $2.slope
+  let b = $2.constant
+  let c = $3.slope
+  let d = $3.constant
+  let m = $4.value
+  let value = a * (c * m + d) + b
+  text = "Let [`f(x) = " ++ $2.latex ++ "`], [`g(x) = " ++ $3.latex ++ "`] and [`h(x) = f(g(x))`]. Find [`h^{-1}(" ++ str(value) ++ ")`]."
+  answer_value = m
+  mistake inverses_same_order answer_value = ((value - d) / c - b) / a
+}
+
+# f(x) = (x - h)^2 + q on x >= h or on x <= h, and the number is
+# m^2 + q: the inverse gives h + m on the right and h - m on the left.
+Q -> "branch" integer_between(-6, 6) integer_between(-9, 9) integer_between(1, 7) integer_between(0, 1) when cost = 3 {
+  cost = -3
+  kind = "inverse_quadratic"
+  let h = $2.value
+  let q = $3.value
+  let m = $4.value
+  let linear = -2 * h
+  let free = h ^ 2 + q
+  text = "Let [`f(x) = x^2" ++ cond(linear > 0, " + " ++ str(linear) ++ "x", cond(linear < 0, " - " ++ str(-linear) ++ "x", ""))
+         ++ cond(free > 0, " + " ++ str(free), cond(free < 0, " - " ++ str(-free), "")) ++ "`] for [`x " ++ cond($5.value = 0, "\ge ", "\le ") ++ str(h)
+         ++ "`]. Find [`f^{-1}(" ++ str(m ^ 2 + q) ++ ")`]."
+  answer_value = cond($5.value = 0, h + m, h - m)
+  mistake wrong_branch answer_value = cond($5.value = 0, h - m, h + m)
+}
+
+# f(g(x)) is defined where b x + c >= a: from (a - c) / b on when b is
+# positive and up to it when b is negative. g(f(x)) is defined from a on.
+Q -> "domain" L nonzero_integer_between(-9, 9) when cost = 3 {
+  cost = -3
+  kind = "composite_domain"
+  let b = $2.slope
+  let c = $2.constant
+  let a = $3.value
+  text = "Let [`f(x) = \sqrt{x" ++ cond(a > 0, " - " ++ str(a), " + " ++ str(-a)) ++ "}`] and [`g(x) = " ++ $2.latex
+         ++ "`]. The numbers [`x`] for which [`f(g(x))`] is defined are all the numbers on one side of a certain number, that number included. Find the number."
+  answer_value = (a - c) / b
+  mistake order_swapped answer_value = a
+  mistake threshold_dropped answer_value = -c / b
+}
+
+# The number is f(f(m)).
+Q -> "twice" L integer_between(-6, 6) when cost = 3 {
+  cost = -3
+  kind = "applied_twice"
+  let a = $2.slope
+  let b = $2.constant
+  let m = $3.value
+  let once = a * m + b
+  text = "Let [`f(x) = " ++ $2.latex ++ "`]. Find the number [`x`] for which [`f(f(x)) = " ++ str(a * once + b) ++ "`]."
+  answer_value = m
+  mistake applied_once answer_value = once
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

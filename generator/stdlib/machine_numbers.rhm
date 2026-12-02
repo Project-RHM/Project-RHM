@@ -1,0 +1,237 @@
+# ==========================================================================
+#  Numbers in a computer
+#
+#  Whole numbers kept in a fixed number of bits, and a small floating-point
+#  format: the number that eight bits stand for in two's complement, the
+#  largest and the smallest number a word can keep, a bitwise AND or OR,
+#  the eight bits of a negative number, a sum that does not fit, an
+#  arithmetic shift to the right, a field cut out by a shift and a mask,
+#  the number a floating-point word stands for, the gap between a
+#  floating-point number and the next, and sixteen bits given in
+#  hexadecimal. It goes on from base_conversion.rhm.
+#
+#  Eight bits are written in two groups of four. Where bits are asked,
+#  the answer is the word read as a number written in decimal digits, so
+#  that a student types the bits; zeros in front may be left out.
+#
+#  Fourteen mistakes are looked for: reading a word as a number without
+#  sign, reading the first bit as a sign and the rest as a size, leaving
+#  the sign bit out of a range, taking the range to be the same on both
+#  sides of 0, giving the number of words for the largest number,
+#  exchanging AND and OR, inverting the bits without adding 1, letting a
+#  sum run on past the end of the word, stopping a sum at the largest
+#  number, rounding a shifted negative number towards 0, masking before
+#  shifting, leaving out the hidden 1 of a floating-point number, leaving
+#  out the bias of its exponent, and taking the gap between
+#  floating-point numbers to be the same everywhere.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the number eight bits stand for in two's complement, the largest
+#       or the smallest number a word of some length keeps, a bitwise
+#       AND or OR of two words
+#    2  the eight bits of a negative number, a sum of eight bits that
+#       does not fit, with or without sign, an arithmetic shift to the
+#       right, a field cut out by a shift and a mask
+#    3  the number a small floating-point word stands for, the gap from
+#       a power of 2 to the next floating-point number, the number that
+#       four hexadecimal digits stand for in two's complement
+# ==========================================================================
+
+attribute cost = 2 split
+
+let leading = " Enter the eight bits; zeros in front may be left out."
+
+mistake unsigned_read "reads the word as a number without sign"
+mistake sign_magnitude "takes the first bit for the sign and the other bits for the size of the number"
+mistake sign_bit_forgotten "leaves the sign bit out of the count, and gives the largest number without sign"
+mistake symmetric_range "takes the range to be the same on both sides of 0"
+mistake count_for_largest "gives the number of different words, where the largest number is one less since counting starts at 0"
+mistake and_or_exchanged "exchanges AND and OR"
+mistake ones_complement "inverts the bits and does not add 1"
+mistake no_wrap "gives the sum as it stands, though it does not fit the word"
+mistake saturated "stops at the end of the range, where the bits that do not fit are simply dropped"
+mistake rounded_towards_zero "halves the size of the number and rounds it down, where the shift rounds the number itself down"
+mistake mask_before_shift "applies the mask first and shifts afterwards"
+mistake hidden_bit_forgotten "leaves out the 1 that stands in front of the fraction"
+mistake bias_forgotten "uses the exponent bits as they stand, without taking 3 away"
+mistake gap_everywhere_same "gives the gap just above 1, though the gap grows with the size of the number"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# Four bits: as they are written, and as a number from 0 to 15.
+synth bits on W
+synth number on W
+
+start Q
+
+W -> integer_between(0, 1) integer_between(0, 1) integer_between(0, 1) integer_between(0, 1) {
+  bits = str($1.value) ++ str($2.value) ++ str($3.value) ++ str($4.value)
+  number = 8 * $1.value + 4 * $2.value + 2 * $3.value + $4.value
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# A word that begins with 1 stands for the number without sign less 256.
+# The first bit is 1 three times in four.
+Q -> "value" integer_between(0, 3) integer_between(0, 1) integer_between(0, 1) integer_between(0, 1) W when cost = 1 {
+  cost = -1
+  kind = "twos_value"
+  let first = min($2.value, 1)
+  let plain_number = 128 * first + 64 * $3.value + 32 * $4.value + 16 * $5.value + $6.number
+  require plain_number != 0
+  text = "Find the number that the eight bits [`\mathtt{" ++ str(first) ++ str($3.value) ++ str($4.value) ++ str($5.value) ++ "\," ++ $6.bits
+         ++ "}`] stand for in two's complement."
+  answer_value = cond(first = 1, plain_number - 256, plain_number)
+  mistake unsigned_read answer_value = plain_number
+  mistake sign_magnitude answer_value = cond(first = 1, 128 - plain_number, plain_number)
+}
+
+# n bits keep 0 to 2^n - 1 without sign, and -2^(n-1) to 2^(n-1) - 1 in
+# two's complement. n is 4 to 8, 11 to 16, 20, 24 or 32: with 9 bits a
+# mistaken answer would be 512 for 511, and with 10 bits -511 for -512,
+# too near to be told apart safely.
+Q -> "range" integer_between(1, 14) integer_between(0, 2) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($3.value = 0, "largest_signed", cond($3.value = 1, "smallest_signed", "largest_unsigned"))
+  let n = cond($2.value <= 5, $2.value + 3, cond($2.value <= 11, $2.value + 5, cond($2.value = 12, 20, cond($2.value = 13, 24, 32))))
+  text = cond($3.value = 0, "Find the largest number that [`" ++ str(n) ++ "`] bits can keep in two's complement.",
+              cond($3.value = 1, "Find the smallest number, the one furthest below [`0`], that [`" ++ str(n) ++ "`] bits can keep in two's complement.",
+                   "Find the largest whole number that [`" ++ str(n) ++ "`] bits can keep when they stand for a number without sign."))
+  answer_value = cond($3.value = 0, 2 ^ (n - 1) - 1, cond($3.value = 1, -(2 ^ (n - 1)), 2 ^ n - 1))
+  mistake sign_bit_forgotten answer_value = cond($3.value = 0, 2 ^ n - 1, answer_value)
+  mistake symmetric_range answer_value = cond($3.value = 1, 1 - 2 ^ (n - 1), answer_value)
+  mistake count_for_largest answer_value = cond($3.value = 2, 2 ^ n, answer_value)
+}
+
+# Neither word has all the 1s of the other, so the result is neither of
+# the two words.
+Q -> "bitwise" W W W W integer_between(0, 1) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($6.value = 0, "bitwise_and", "bitwise_or")
+  let one = 16 * $2.number + $3.number
+  let two = 16 * $4.number + $5.number
+  let both = bit_and(one, two)
+  let either = bit_or(one, two)
+  require both != one and both != two
+  text = "Find the bitwise " ++ cond($6.value = 0, "AND", "OR") ++ " of the words [`\mathtt{" ++ $2.bits ++ "\," ++ $3.bits ++ "}`] and [`\mathtt{"
+         ++ $4.bits ++ "\," ++ $5.bits ++ "}`]." ++ leading
+  answer_value = exactly(base_number(cond($6.value = 0, both, either), 2))
+  mistake and_or_exchanged answer_value = exactly(base_number(cond($6.value = 0, either, both), 2))
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# -k is kept as 256 - k: the bits of k inverted, which is 255 - k, and 1
+# added.
+Q -> "encode" integer_between(1, 127) when cost = 2 {
+  cost = -2
+  kind = "twos_encode"
+  let k = $2.value
+  text = "Write [`-" ++ str(k) ++ "`] as eight bits in two's complement." ++ leading
+  answer_value = exactly(base_number(256 - k, 2))
+  mistake ones_complement answer_value = exactly(base_number(255 - k, 2))
+  mistake sign_magnitude answer_value = exactly(base_number(128 + k, 2))
+}
+
+# Only the last eight bits of a sum are kept. Two numbers from 65 to 127
+# have a sum past 127, which comes out 256 less; their negatives have a
+# sum below -128, which comes out 256 more; and two numbers without sign
+# from 165 to 227 have a sum past 255, which comes out 256 less.
+Q -> "overflow" integer_between(65, 127) integer_between(65, 127) integer_between(0, 2) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($4.value = 2, "unsigned_overflow", "signed_overflow")
+  let one = cond($4.value = 0, $2.value, cond($4.value = 1, -$2.value, $2.value + 100))
+  let two = cond($4.value = 0, $3.value, cond($4.value = 1, -$3.value, $3.value + 100))
+  text = cond($4.value = 2, "A computer keeps whole numbers from [`0`] to [`255`] as eight bits",
+              "A computer keeps whole numbers from [`-128`] to [`127`] as eight bits in two's complement")
+         ++ ", and of a sum it keeps the last eight bits only. What number does it get for [`" ++ cond($4.value = 1, "(" ++ str(one) ++ ") + (" ++ str(two) ++ ")", str(one) ++ " + " ++ str(two))
+         ++ "`]?"
+  answer_value = cond($4.value = 1, one + two + 256, one + two - 256)
+  mistake no_wrap answer_value = one + two
+  mistake saturated answer_value = cond($4.value = 0, 127, cond($4.value = 1, -128, 255))
+}
+
+# An arithmetic shift by s places divides by 2^s and rounds down, so -k
+# goes to minus k / 2^s rounded up.
+Q -> "shift" integer_between(3, 127) integer_between(1, 4) when cost = 2 {
+  cost = -2
+  kind = "arithmetic_shift"
+  let k = $2.value
+  let s = $3.value
+  let size = 2 ^ s
+  let up = k + size - 1
+  text = "The number [`-" ++ str(k) ++ "`] is kept as eight bits in two's complement. The bits are shifted to the right by [`" ++ str(s)
+         ++ "`] " ++ cond(s = 1, "place", "places") ++ ", and copies of the sign bit come in at the left. What number do the eight bits stand for now?"
+  answer_value = -(up - up % size) / size
+  mistake rounded_towards_zero answer_value = -(k - k % size) / size
+}
+
+# The shift drops the last s bits and the mask 2^w - 1 keeps the last w
+# of what is left.
+Q -> "field" integer_between(16, 255) integer_between(1, 4) integer_between(2, 4) when cost = 2 {
+  cost = -2
+  kind = "bit_field"
+  let x = $2.value
+  let s = $3.value
+  let mask = 2 ^ $4.value - 1
+  let shifted = (x - x % 2 ^ s) / 2 ^ s
+  let masked = bit_and(x, mask)
+  text = "The number [`" ++ str(x) ++ "`] is kept as eight bits. The bits are shifted to the right by [`" ++ str(s) ++ "`] "
+         ++ cond(s = 1, "place", "places") ++ ", with zeros coming in at the left, and the bitwise AND of the result with [`" ++ str(mask)
+         ++ "`] is taken. What number comes out?"
+  answer_value = bit_and(shifted, mask)
+  mistake mask_before_shift answer_value = (masked - masked % 2 ^ s) / 2 ^ s
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# A sign bit, three bits of exponent e from 1 to 6 and four bits of
+# fraction f: the number is (1 + f / 16) 2^(e - 3), with its sign.
+Q -> "float" integer_between(0, 1) integer_between(1, 6) W when cost = 3 {
+  cost = -3
+  kind = "float_value"
+  let e = $3.value
+  let f = $4.number
+  let size = (1 + f / 16) * 2 ^ (e - 3)
+  let sign = cond($2.value = 0, 1, -1)
+  text = "In a small floating-point format of eight bits, the first bit [`s`] is the sign, the next three bits are a number [`e`] and the last four bits are a number [`f`],"
+         ++ " and for [`e`] from [`1`] to [`6`] the word stands for [`(-1)^s \left(1 + \frac{f}{16}\right) 2^{e - 3}`]. Find the number that the word [`\mathtt{"
+         ++ str($2.value) ++ "\," ++ cond(e >= 4, "1", "0") ++ cond(e = 2 or e = 3 or e = 6, "1", "0") ++ cond(e % 2 = 1, "1", "0") ++ "\," ++ $4.bits ++ "}`] stands for."
+  answer_value = sign * size
+  mistake hidden_bit_forgotten answer_value = sign * f / 16 * 2 ^ (e - 3)
+  mistake bias_forgotten answer_value = sign * (1 + f / 16) * 2 ^ e
+}
+
+# From 2^k to 2^(k+1) the numbers (1 + f / 2^m) 2^k are 2^(k-m) apart.
+# Just above 1 the gap is 2^(-m): that one is not asked, since it can be
+# read off the format as it is printed. The power of 2 is 2 to 16384, so
+# the mistake always gives another number.
+Q -> "gap" integer_between(3, 10) integer_between(1, 14) when cost = 3 {
+  cost = -3
+  kind = "float_gap"
+  let m = $2.value
+  let k = $3.value
+  text = "A floating-point format keeps the numbers [`\left(1 + \frac{f}{" ++ str(2 ^ m) ++ "}\right) 2^{e}`], for whole numbers [`e`] and for [`f`] from [`0`] to [`"
+         ++ str(2 ^ m - 1) ++ "`]. Find the gap between [`" ++ str(2 ^ k) ++ "`] and the next larger number that it keeps."
+  answer_value = 2 ^ (k - m)
+  mistake gap_everywhere_same answer_value = 1 / 2 ^ m
+}
+
+# Sixteen bits that begin with 1 stand for the number without sign less
+# 65536. The number is -k for k up to 400, so its first digit is F.
+Q -> "hex" integer_between(2, 400) when cost = 3 {
+  cost = -3
+  kind = "hex_word"
+  let k = $2.value
+  text = "Sixteen bits are written as the four hexadecimal digits [`\mathtt{" ++ base_digits(65536 - k, 16) ++ "}`]. Find the number they stand for in two's complement."
+  answer_value = -k
+  mistake unsigned_read answer_value = 65536 - k
+  mistake ones_complement answer_value = 1 - k
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

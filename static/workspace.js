@@ -44,7 +44,9 @@ document.addEventListener('DOMContentLoaded', () => {
         circles:'Other topics', surds:'Arithmetic and algebra', quadratic_forms:'Vectors and linear algebra',
         algorithm_analysis:'Other topics', coding_theory:'Other topics', game_theory:'Other topics',
         hyperbolic:'Calculus and sequences', information_theory:'Other topics', rings_fields:'Arithmetic and algebra',
-        polygons:'Other topics', kinematics:'Calculus and sequences', cryptography:'Other topics'
+        polygons:'Other topics', kinematics:'Calculus and sequences', cryptography:'Other topics',
+        functions:'Arithmetic and algebra', forces:'Calculus and sequences', work_energy:'Calculus and sequences',
+        machine_numbers:'Other topics', partitions:'Other topics', proportion:'Arithmetic and algebra'
     };
     const translated = value => window.RhemaI18n?.t(value) || value;
     function updateSelection() {

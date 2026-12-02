@@ -161,21 +161,21 @@ stderr。`--plain` 关闭交互样式；`--no-color` 或 `NO_COLOR=1` 关闭颜�
 
 ## 文法库
 
-软件包安装 103 个文法文件，即 `generator/stdlib/` 中的全部文件。每个文法的题目、
+软件包安装 109 个文法文件，即 `generator/stdlib/` 中的全部文件。每个文法的题目、
 价格和 WeBWorK 上下文见 [`QUESTION_TYPES.zh.md`](QUESTION_TYPES.zh.md)。
 
 | 领域 | 文法 |
 | --- | --- |
-| 四则运算 | `arithmetic` |
-| 代数 | `polynomial_expand`、`factoring`、`polynomial_forms`、`linear_equation`、`inequality`、`exponential_log`、`surds`、`partial_fractions`、`binomial_theorem`、`linear_programming`、`game_theory`、`library_linear`、`library_quadratic`、`library_polynomial`、`polynomial_roots`、`group_theory`、`rings_fields`、`financial_maths` |
+| 四则运算 | `arithmetic`、`proportion` |
+| 代数 | `polynomial_expand`、`factoring`、`polynomial_forms`、`linear_equation`、`inequality`、`functions`、`exponential_log`、`surds`、`partial_fractions`、`binomial_theorem`、`linear_programming`、`game_theory`、`library_linear`、`library_quadratic`、`library_polynomial`、`polynomial_roots`、`group_theory`、`rings_fields`、`financial_maths` |
 | 数列与级数 | `sequence`、`sequence_parts`、`series`、`recurrence`、`sequence_limits` |
-| 微积分 | `calculus`、`limits`、`definite_integral`、`derivative_applications`、`differential_equation`、`taylor`、`partial_derivatives`、`numerical_methods`、`double_integral`、`implicit_differentiation`、`improper_integral`、`vector_calculus`、`power_series`、`laplace_transform`、`optimization`、`fourier_series`、`integral_applications`、`parametric_polar`、`integral_coordinates`、`integration_techniques`、`nonhomogeneous_ode`、`indeterminate_limits`、`related_rates`、`hyperbolic`、`kinematics`、`library_formula` |
+| 微积分 | `calculus`、`limits`、`definite_integral`、`derivative_applications`、`differential_equation`、`taylor`、`partial_derivatives`、`numerical_methods`、`double_integral`、`implicit_differentiation`、`improper_integral`、`vector_calculus`、`power_series`、`laplace_transform`、`optimization`、`fourier_series`、`integral_applications`、`parametric_polar`、`integral_coordinates`、`integration_techniques`、`nonhomogeneous_ode`、`indeterminate_limits`、`related_rates`、`hyperbolic`、`kinematics`、`forces`、`work_energy`、`library_formula` |
 | 逻辑 | `boolean`、`boolean_equiv`、`logic_forms` |
 | 集合与关系 | `set`、`relations` |
 | 向量与空间几何 | `vector`、`vector_expr`、`lines_planes`、`orthogonality` |
 | 复数 | `complex`、`complex_polar` |
 | 线性代数 | `matrix_expr`、`determinant`、`matrix_inverse`、`linear_system`、`eigen`、`row_reduction`、`linear_transformations`、`vector_spaces`、`matrix_powers`、`quadratic_forms` |
-| 计数、数论与图论 | `counting`、`counting_principles`、`algorithm_analysis`、`number_theory`、`modular_arithmetic`、`diophantine`、`base_conversion`、`coding_theory`、`information_theory`、`cryptography`、`graph_theory`、`graph_algorithms`、`graph_coloring`、`automata` |
+| 计数、数论与图论 | `counting`、`counting_principles`、`partitions`、`algorithm_analysis`、`number_theory`、`modular_arithmetic`、`diophantine`、`base_conversion`、`machine_numbers`、`coding_theory`、`information_theory`、`cryptography`、`graph_theory`、`graph_algorithms`、`graph_coloring`、`automata` |
 | 几何、三角、概率与统计 | `analytic_geometry`、`conic_sections`、`trigonometry`、`triangles`、`circles`、`polygons`、`solid_geometry`、`probability`、`markov_chain`、`statistics`、`random_variables`、`normal_distribution`、`regression`、`hypothesis_testing` |
 | 组合 | `derivative_or_boolean`（一道题，来自两个被导入的文法）、`homework_set`（一整份作业） |
 | 共享规则，本身不出题 | `polynomial_core`、`matrix_core` |
