@@ -1,0 +1,308 @@
+# ==========================================================================
+#  Transformations of the plane
+#
+#  Translations, reflections, rotations and enlargements of points with
+#  whole coordinates: the image of a point under a translation, a
+#  reflection in a line parallel to an axis, in a diagonal line or in a
+#  sloping line, a quarter or a half turn about the origin or about
+#  another point, an enlargement from a centre, two reflections one after
+#  the other, the area of an enlarged figure, the centre of an
+#  enlargement or of a rotation from a point and its image, and the point
+#  that a turn followed by a shift leaves in place. It goes on from
+#  analytic_geometry.rhm; linear_transformations.rhm has the matrices.
+#
+#  A point is entered as a point, such as (3, -2). A quarter turn is a
+#  turn of 90 degrees and a half turn one of 180 degrees.
+#
+#  Nineteen mistakes are looked for: moving against the translation,
+#  reflecting in the axis instead of the line, changing the other
+#  coordinate, turning the other way, exchanging the coordinates without
+#  a change of sign, not squaring a scale factor, leaving out the shift
+#  of a diagonal line, taking the diagonal of the other slope, working
+#  from the origin instead of the centre, not putting a turned arrow back
+#  at the centre, dropping the sign of a negative factor, taking two
+#  mirrors in the wrong order, moving by the distance between two mirrors
+#  once, using one mirror only, taking a midpoint for a centre,
+#  exchanging a point and its image, stopping at the foot of a
+#  perpendicular, moving straight across to the other side of a line, and
+#  halving a shift.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the image under a translation, a reflection in a line parallel to
+#       an axis, a quarter or a half turn about the origin, the area of
+#       an enlarged figure
+#    2  a reflection in a diagonal line, a turn about a point, an
+#       enlargement from a centre, two reflections in parallel lines or
+#       in lines at right angles
+#    3  the centre of an enlargement, the centre of a quarter turn, a
+#       reflection in a line of slope 2 or 3, the point that a turn and a
+#       shift leave in place
+# ==========================================================================
+
+attribute cost = 2 split
+
+let as_point = " Enter it as a point."
+
+mistake vector_reversed "moves the point against the translation"
+mistake axis_assumed "reflects in the axis instead of the line that is given"
+mistake other_coordinate "changes the other coordinate"
+mistake direction_reversed "turns the other way"
+mistake coordinates_only_exchanged "exchanges the two coordinates and changes no sign"
+mistake factor_not_squared "multiplies the area by the scale factor, not by its square"
+mistake shift_forgotten "reflects in the diagonal through the origin, as if the line were not moved"
+mistake other_diagonal "reflects in the diagonal of the other slope"
+mistake centre_forgotten "works from the origin instead of the centre"
+mistake centre_not_restored "turns the arrow from the centre to the point, and does not put it back at the centre"
+mistake sign_dropped "takes a negative scale factor to be positive"
+mistake order_reversed "takes the two steps in the other order"
+mistake single_distance "moves the point by the distance between the two mirrors, not by twice that distance"
+mistake one_mirror_only "reflects in the first mirror alone"
+mistake midpoint_taken "gives the midpoint of the point and its image"
+mistake object_image_exchanged "takes the image for the point and the point for the image"
+mistake foot_given "stops at the foot of the perpendicular on the line"
+mistake straight_across "moves the point straight across, at the same height, to the other side of the line"
+mistake shift_halved "gives half the shift"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+start Q
+
+# ---- Price 1 --------------------------------------------------------------
+
+# The translation that takes A to A' adds A' - A to every point.
+Q -> "translation" integer_between(-9, 9) integer_between(-9, 9) nonzero_integer_between(-8, 8) nonzero_integer_between(-8, 8) integer_between(-9, 9) integer_between(-9, 9) when cost = 1 {
+  cost = -1
+  kind = "translation"
+  let a = $2.value
+  let b = $3.value
+  let u = $4.value
+  let v = $5.value
+  let x = $6.value
+  let y = $7.value
+  require x != a or y != b
+  text = "A translation takes the point [`" ++ point_latex(point2(a, b)) ++ "`] to [`" ++ point_latex(point2(a + u, b + v)) ++ "`]. Find the image of the point [`"
+         ++ point_latex(point2(x, y)) ++ "`] under it." ++ as_point
+  answer_value = point2(x + u, y + v)
+  mistake vector_reversed answer_value = point2(x - u, y - v)
+}
+
+# A reflection in the line x = c takes x to 2 c - x and leaves y, and one
+# in y = c does the same to y. The point is not on the line.
+Q -> "mirror" integer_between(-9, 9) nonzero_integer_between(-9, 9) nonzero_integer_between(-6, 6) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = "mirror_line"
+  let x = $2.value
+  let y = $3.value
+  let c = $4.value
+  let upright = $5.value = 0
+  require cond(upright, x != c, y != c)
+  text = "Find the image of the point [`" ++ point_latex(point2(x, y)) ++ "`] under a reflection in the line [`" ++ cond(upright, "x", "y") ++ " = " ++ str(c) ++ "`]." ++ as_point
+  answer_value = cond(upright, point2(2 * c - x, y), point2(x, 2 * c - y))
+  mistake axis_assumed answer_value = cond(upright, point2(-x, y), point2(x, -y))
+  mistake other_coordinate answer_value = cond(upright, point2(x, 2 * c - y), point2(2 * c - x, y))
+}
+
+# A quarter turn anticlockwise about the origin takes (x, y) to (-y, x),
+# a quarter turn clockwise takes it to (y, -x), and a half turn to
+# (-x, -y). The two coordinates are not of the same size.
+Q -> "turn" nonzero_integer_between(-9, 9) nonzero_integer_between(-9, 9) integer_between(1, 3) when cost = 1 {
+  cost = -1
+  kind = "turn_about_origin"
+  let x = $2.value
+  let y = $3.value
+  let v = $4.value
+  require abs(x) != abs(y)
+  text = "Find the image of the point [`" ++ point_latex(point2(x, y)) ++ "`] under a "
+         ++ cond(v = 1, "quarter turn anticlockwise", cond(v = 2, "quarter turn clockwise", "half turn")) ++ " about the origin." ++ as_point
+  answer_value = cond(v = 1, point2(-y, x), cond(v = 2, point2(y, -x), point2(-x, -y)))
+  mistake direction_reversed answer_value = cond(v = 1, point2(y, -x), cond(v = 2, point2(-y, x), answer_value))
+  mistake coordinates_only_exchanged answer_value = cond(v = 3, answer_value, point2(y, x))
+}
+
+# An enlargement with scale factor k multiplies every area by k^2,
+# whatever the sign of k. The area is a multiple of 36, so that the
+# factors 1/2, 1/3 and 3/2 leave a whole number.
+Q -> "area" integer_between(1, 8) integer_between(1, 5) integer_between(1, 3) when cost = 1 {
+  cost = -1
+  kind = "area_scaled"
+  let k = cond($2.value = 1, 2, cond($2.value = 2, 3, cond($2.value = 3, 4, cond($2.value = 4, -2, cond($2.value = 5, -3, cond($2.value = 6, 1 / 2, cond($2.value = 7, 1 / 3, 3 / 2)))))))
+  let area = 36 * $3.value
+  text = "A " ++ cond($4.value = 1, "triangle", cond($4.value = 2, "rectangle", "pentagon")) ++ " of area [`" ++ str(area)
+         ++ "`] square centimetres is enlarged with the scale factor [`" ++ number_latex(k) ++ "`]. Find the area of its image, in square centimetres."
+  answer_value = k ^ 2 * area
+  mistake factor_not_squared answer_value = abs(k) * area
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# A reflection in y = x + c takes (x, y) to (y - c, x + c), and one in
+# y = -x + c takes it to (c - y, c - x). The point is not on the line.
+Q -> "diagonal" integer_between(-9, 9) integer_between(-9, 9) nonzero_integer_between(-6, 6) integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = "mirror_diagonal"
+  let x = $2.value
+  let y = $3.value
+  let c = $4.value
+  let rising = $5.value = 0
+  require cond(rising, y != x + c, y != c - x)
+  text = "Find the image of the point [`" ++ point_latex(point2(x, y)) ++ "`] under a reflection in the line [`y = " ++ cond(rising, "x", "-x")
+         ++ cond(c > 0, " + " ++ str(c), " - " ++ str(-c)) ++ "`]." ++ as_point
+  answer_value = cond(rising, point2(y - c, x + c), point2(c - y, c - x))
+  mistake shift_forgotten answer_value = cond(rising, point2(y, x), point2(-y, -x))
+  mistake other_diagonal answer_value = cond(rising, point2(c - y, c - x), point2(y - c, x + c))
+}
+
+# With the arrow (p, q) from the centre to the point: a quarter turn
+# anticlockwise takes it to (-q, p), a quarter turn clockwise to
+# (q, -p), a half turn to (-p, -q), and the image is the centre and the
+# turned arrow. The centre is not the origin.
+Q -> "turn_about" nonzero_integer_between(-6, 6) integer_between(-6, 6) integer_between(-6, 6) integer_between(-6, 6) integer_between(1, 3) when cost = 2 weight 2 {
+  cost = -2
+  kind = "turn_about_point"
+  let a = $2.value
+  let b = $3.value
+  let p = $4.value
+  let q = $5.value
+  let v = $6.value
+  require p != 0 or q != 0
+  text = "Find the image of the point [`" ++ point_latex(point2(a + p, b + q)) ++ "`] under a "
+         ++ cond(v = 1, "quarter turn anticlockwise", cond(v = 2, "quarter turn clockwise", "half turn")) ++ " about the point [`" ++ point_latex(point2(a, b)) ++ "`]." ++ as_point
+  answer_value = cond(v = 1, point2(a - q, b + p), cond(v = 2, point2(a + q, b - p), point2(a - p, b - q)))
+  mistake centre_forgotten answer_value = cond(v = 1, point2(-(b + q), a + p), cond(v = 2, point2(b + q, -(a + p)), point2(-(a + p), -(b + q))))
+  mistake direction_reversed answer_value = cond(v = 1, point2(a + q, b - p), cond(v = 2, point2(a - q, b + p), answer_value))
+  mistake centre_not_restored answer_value = cond(v = 1, point2(-q, p), cond(v = 2, point2(q, -p), point2(-p, -q)))
+}
+
+# An enlargement with centre C and scale factor k takes C + d to
+# C + k d. The arrow d has even parts, so that the factors 1/2 and -1/2
+# leave whole coordinates. Dropping the sign is not listed as a mistake
+# for the factor -1, where it would give the point itself.
+Q -> "enlargement" integer_between(-6, 6) integer_between(-6, 6) integer_between(-4, 4) integer_between(-4, 4) integer_between(1, 6) when cost = 2 weight 2 {
+  cost = -2
+  kind = "enlargement"
+  let a = $2.value
+  let b = $3.value
+  let p = 2 * $4.value
+  let q = 2 * $5.value
+  let k = cond($6.value = 1, 2, cond($6.value = 2, 3, cond($6.value = 3, -1, cond($6.value = 4, -2, cond($6.value = 5, 1 / 2, -1 / 2)))))
+  require p != 0 or q != 0
+  require a != 0 or b != 0
+  text = "Find the image of the point [`" ++ point_latex(point2(a + p, b + q)) ++ "`] under an enlargement with centre [`" ++ point_latex(point2(a, b))
+         ++ "`] and scale factor [`" ++ number_latex(k) ++ "`]." ++ as_point
+  answer_value = point2(a + k * p, b + k * q)
+  mistake centre_forgotten answer_value = point2(k * (a + p), k * (b + q))
+  mistake sign_dropped answer_value = cond(k < 0 and k != -1, point2(a - k * p, b - k * q), answer_value)
+}
+
+# Two reflections in the parallel lines x = c and then x = d move a
+# point by twice d - c along x, and the same goes for y. A reflection in
+# x = c and then one in y = d is a half turn about (c, d).
+Q -> "mirrors" integer_between(-9, 9) integer_between(-9, 9) integer_between(-6, 6) integer_between(-6, 6) integer_between(0, 2) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($6.value = 2, "crossed_mirrors", "parallel_mirrors")
+  let x = $2.value
+  let y = $3.value
+  let c = $4.value
+  let d = $5.value
+  let v = $6.value
+  require c != d
+  require cond(v = 2, x != c and y != d and c != 0 and d != 0, 0 = 0)
+  text = "The point [`" ++ point_latex(point2(x, y)) ++ "`] is reflected in the line [`" ++ cond(v = 1, "y", "x") ++ " = " ++ str(c)
+         ++ "`], and its image is then reflected in the line [`" ++ cond(v = 0, "x", "y") ++ " = " ++ str(d) ++ "`]. Find the point that it ends at." ++ as_point
+  answer_value = cond(v = 0, point2(x + 2 * (d - c), y), cond(v = 1, point2(x, y + 2 * (d - c)), point2(2 * c - x, 2 * d - y)))
+  mistake axis_assumed answer_value = cond(v = 2, point2(-x, -y), answer_value)
+  mistake order_reversed answer_value = cond(v = 0, point2(x - 2 * (d - c), y), cond(v = 1, point2(x, y - 2 * (d - c)), answer_value))
+  mistake single_distance answer_value = cond(v = 0, point2(x + d - c, y), cond(v = 1, point2(x, y + d - c), answer_value))
+  mistake one_mirror_only answer_value = cond(v = 2, point2(2 * c - x, y), answer_value)
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# The point is C + d and its image C + k d, so the centre is
+# (A' - k A) / (1 - k). The factor is 2, 3, -2, -3 or 1/2, never -1,
+# for which the centre is the midpoint.
+Q -> "centre_of_enlargement" integer_between(-6, 6) integer_between(-6, 6) integer_between(-4, 4) integer_between(-4, 4) integer_between(1, 5) when cost = 3 {
+  cost = -3
+  kind = "centre_of_enlargement"
+  let a = $2.value
+  let b = $3.value
+  let p = 2 * $4.value
+  let q = 2 * $5.value
+  let k = cond($6.value = 1, 2, cond($6.value = 2, 3, cond($6.value = 3, -2, cond($6.value = 4, -3, 1 / 2))))
+  require p != 0 or q != 0
+  text = "An enlargement with scale factor [`" ++ number_latex(k) ++ "`] takes the point [`" ++ point_latex(point2(a + p, b + q)) ++ "`] to [`"
+         ++ point_latex(point2(a + k * p, b + k * q)) ++ "`]. Find its centre." ++ as_point
+  answer_value = point2(a, b)
+  mistake midpoint_taken answer_value = point2(a + (1 + k) * p / 2, b + (1 + k) * q / 2)
+  mistake object_image_exchanged answer_value = point2(a + (1 + k) * p, b + (1 + k) * q)
+}
+
+# The point is C + d and its image C + R d, with R the quarter turn. The
+# centre for the turn the other way is the mirror image of C in the line
+# through the two points.
+Q -> "centre_of_rotation" integer_between(-6, 6) integer_between(-6, 6) integer_between(-6, 6) integer_between(-6, 6) integer_between(0, 1) when cost = 3 {
+  cost = -3
+  kind = "centre_of_rotation"
+  let a = $2.value
+  let b = $3.value
+  let p = $4.value
+  let q = $5.value
+  let anticlockwise = $6.value = 0
+  require p != 0 or q != 0
+  let u = cond(anticlockwise, -q, q)
+  let v = cond(anticlockwise, p, -p)
+  text = "A quarter turn " ++ cond(anticlockwise, "anticlockwise", "clockwise") ++ " about a certain point takes the point [`" ++ point_latex(point2(a + p, b + q)) ++ "`] to [`"
+         ++ point_latex(point2(a + u, b + v)) ++ "`]. Find the centre of the turn." ++ as_point
+  answer_value = point2(a, b)
+  mistake direction_reversed answer_value = point2(a + p + u, b + q + v)
+  mistake midpoint_taken answer_value = point2(a + (p + u) / 2, b + (q + v) / 2)
+}
+
+# The line is y = m x + c with m = 2, 3, -2 or -3. From the foot
+# F = (f, m f + c) of the perpendicular, the point is F + t (m, -1) and
+# its image F - t (m, -1).
+Q -> "sloping" integer_between(1, 4) integer_between(-5, 5) integer_between(-3, 3) nonzero_integer_between(-3, 3) when cost = 3 {
+  cost = -3
+  kind = "mirror_sloping"
+  let m = cond($2.value = 1, 2, cond($2.value = 2, 3, cond($2.value = 3, -2, -3)))
+  let c = $3.value
+  let f = $4.value
+  let t = $5.value
+  let x = f + t * m
+  let y = m * f + c - t
+  text = "Find the image of the point [`" ++ point_latex(point2(x, y)) ++ "`] under a reflection in the line [`y = " ++ str(m) ++ "x"
+         ++ cond(c > 0, " + " ++ str(c), cond(c < 0, " - " ++ str(-c), "")) ++ "`]." ++ as_point
+  answer_value = point2(f - t * m, m * f + c + t)
+  mistake foot_given answer_value = point2(f, m * f + c)
+  mistake straight_across answer_value = point2(2 * (y - c) / m - x, y)
+}
+
+# A quarter turn anticlockwise about the origin and then a shift by
+# (p, q) takes (x, y) to (-y + p, x + q), which is (x, y) again where
+# x = (p - q) / 2 and y = (p + q) / 2; for a clockwise turn x = (p + q) / 2
+# and y = (q - p) / 2. The shift is built from the point, whose two
+# coordinates are not of the same size, so it is not the origin and
+# neither part of the shift is 0. Shifting first and turning afterwards
+# leaves another point in place.
+Q -> "fixed" integer_between(-7, 7) integer_between(-7, 7) integer_between(0, 1) when cost = 3 {
+  cost = -3
+  kind = "turn_then_shift"
+  let x = $2.value
+  let y = $3.value
+  let anticlockwise = $4.value = 0
+  require abs(x) != abs(y)
+  let p = cond(anticlockwise, x + y, x - y)
+  let q = cond(anticlockwise, y - x, x + y)
+  text = "The plane is given a quarter turn " ++ cond(anticlockwise, "anticlockwise", "clockwise") ++ " about the origin and is then shifted by the vector [`\langle "
+         ++ str(p) ++ ", " ++ str(q) ++ " \rangle`]. Find the point that ends where it began." ++ as_point
+  answer_value = point2(x, y)
+  mistake order_reversed answer_value = cond(anticlockwise, point2(-y, x), point2(y, -x))
+  mistake shift_halved answer_value = point2(p / 2, q / 2)
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

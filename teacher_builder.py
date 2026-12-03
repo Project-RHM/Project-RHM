@@ -74,6 +74,9 @@ TITLES = {
     "cryptography": "Ciphers",
     "functions": "Functions", "forces": "Forces", "work_energy": "Work, energy and momentum",
     "machine_numbers": "Numbers in a computer", "partitions": "Partitions", "proportion": "Ratio and percentage",
+    "inverse_trig": "Inverse trigonometric functions", "discrete_distributions": "Discrete distributions",
+    "transformations": "Transformations of the plane", "binary_trees": "Binary trees and heaps",
+    "network_flows": "Network flows and project networks", "ode_systems": "Systems of differential equations",
 }
 
 

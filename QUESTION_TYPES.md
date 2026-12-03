@@ -128,6 +128,12 @@ attribute, or by the budget.
 | `machine_numbers.rhm` | 1 the number eight bits stand for in two's complement, the largest or the smallest number a word keeps, a bitwise AND or OR; 2 the eight bits of a negative number, a sum that does not fit, an arithmetic shift to the right, a field cut out by a shift and a mask; 3 the number a small floating-point word stands for, the gap from a power of 2 to the next floating-point number, four hexadecimal digits in two's complement | 2 | Numeric (the bits are an `exactly` answer) |
 | `partitions.rhm` | 1 a number as a sum of exactly or at most two or three numbers, the same with the order counted, the number of partitions; 2 students split into two, three or four groups, a Catalan number, partitions into different or into odd numbers; 3 players split into equal teams, the ballot problem, books put into boxes that look the same, partitions with largest part 2 or 3 | 2 | Numeric |
 | `proportion.rhm` | 1 a price raised or lowered by a percentage, a share of a sum divided in a ratio, a rise or a fall as a percentage; 2 the price before a rise or a fall, two changes one after the other, the days more or fewer workers take, the strength of a mixture; 3 a share from two ratios, the time two pipes take together, the amount to add for a given strength, a selling price from a margin | 2 | Numeric |
+| `inverse_trig.rhm` | 1 a principal value of the arcsine, the arccosine or the arctangent, a trigonometric function of an inverse one; 2 an angle brought back into the range of the inverse function, a double angle, the slope of the graph of `arctan(kx)`, of the arcsine or of the arccosine, the tangent of a sum or a difference of two arctangents; 3 the tangent of half an angle, the sine or the cosine of a sum of two angles, an integral that gives an arctangent, an integral that gives an arcsine | 2 | Numeric (multiples of pi are plain answers) |
+| `discrete_distributions.rhm` | 1 the mean of a Poisson count in a period, its standard deviation, the mean number of marked items in a sample taken without putting back, the mean wait for the k-th success; 2 the probability of exactly k marked items, of exactly k events, of no event in a period, of the k-th success at the n-th trial; 3 the probability of at least two events, the Poisson approximation to a binomial count, at least one marked item, two Poisson counts with a known total, the variance of the number of marked items | 2 | Numeric (answers with `e` are formulas) |
+| `transformations.rhm` | 1 the image of a point under a translation, a reflection in a line parallel to an axis, a quarter or a half turn about the origin, the area of an enlarged figure; 2 a reflection in a diagonal line, a turn about a point, an enlargement from a centre, two reflections in parallel lines or in lines at right angles; 3 the centre of an enlargement, the centre of a quarter turn, a reflection in a line of slope 2 or 3, the point that a turn and a shift leave in place | 2 | Numeric (point answers) |
+| `binary_trees.rhm` | 1 the nodes or the leaves of a perfect tree, the position of a child or of the parent in a heap, the leaves or the nodes of a tree whose nodes have two children or none, the leaves of a heap; 2 the least height for a number of nodes, the keys on the lowest level of a heap, the key that a walk visits at a given step, the keys that a search in a binary search tree looks at, the place at which a key added to a heap comes to rest; 3 the parent of a key in a binary search tree, the height of the tree, the cost of searching for every key, the place at which the last key comes to rest when the largest is taken from a heap, the fewest nodes or the greatest height of a balanced tree | 2 | Numeric |
+| `network_flows.rhm` | 1 the flow in a pipe at a junction, the most that a path carries, the capacity of a cut; 2 the capacity of a cut with an arc that leads back, the greatest flow in a small network, the length of a project, the earliest start of an activity; 3 the greatest flow in a larger network, the gain along a path that goes against an arc, the total float of an activity, its latest start | 2 | Numeric |
+| `ode_systems.rhm` | 1 the velocity at a point, the slope of the path at a point, the point reached at time `ln 2` when the two equations do not touch; 2 the point at which a system is at rest, the constants of a solution from its start, a path through a point, the point at which prey and predators stay constant; 3 the point reached at time `ln 2` in a linear system, the limit of `y / x` in the long run, the period of a system that turns, the value of `y` at time `ln 2` when the first equation feeds the second | 2 | Numeric (point answers; the period is a plain answer) |
 <!-- --8<-- [end:tables] -->
 
 ## The five general types added on this branch
@@ -1327,9 +1333,92 @@ Each grammar has a test written apart from it, which reads the numbers back from
 
 The tests found no wrong answer, and the table of the numbers of partitions was confirmed entry by entry. They found these in the first version of the grammars, all put right: mistaken answers that no student would enter, now listed only where they make sense (a negative loss of energy on a slide, a zero or negative acceleration for a box that is said to speed up, a price lowered below nothing, a share larger than the whole profit, a last price of 0 per cent); a load in the middle of a beam, where each support simply carries half of everything, and a beam of 4 metres, which has only the middle; a mixture in which the litres to add were the litres printed in the question (one question in six); the gap after 1 in a floating-point format, which can be read off the format (one question in fifteen); two changes of a price in three of their four orders only, now all four; and a comment that promised two leading digits F in a hexadecimal word where only the first is F. The grading in the renderer found nothing.
 
+## The seventeenth batch: inverse trigonometric functions, discrete distributions, transformations of the plane, binary trees and heaps, network flows, systems of differential equations
+
+Six more fixed-form grammars with a default budget of 2, built answer
+first wherever there is something to find. None needed a change to the
+engine, and all six declare mistakes.
+
+- **Inverse trigonometric functions** (`inverse_trig.rhm`) goes on from
+  `trigonometry.rhm` and `integration_techniques.rhm`: a principal value
+  of the arcsine, the arccosine and the arctangent, a trigonometric
+  function of an inverse one, an angle brought back into the range of
+  the inverse function, a double and a half angle, the tangent of a sum
+  of two arctangents, the sine or the cosine of a sum of two angles, the
+  slope of the graph of an inverse function, and the two integrals that
+  lead to an arctangent and to an arcsine. An angle that is asked for is
+  a multiple of pi by a fraction with denominator 12 at most; where a
+  ratio of sides is needed it comes from a right-angled triangle with
+  whole sides, so every other answer is a fraction.
+- **Discrete distributions** (`discrete_distributions.rhm`) goes on from
+  `probability.rhm` and `random_variables.rhm`, which have the binomial
+  and the geometric distributions: the mean and the standard deviation
+  of a Poisson count over a period, the probability of no event, of
+  exactly k events and of at least two, the Poisson approximation to a
+  binomial count, the mean, the variance and the probabilities of the
+  number of marked items in a sample taken without putting back, the
+  wait for the k-th success, and two Poisson counts with a known total.
+  A probability with the number e in it is entered as it stands, such as
+  `3 e^(-2)`.
+- **Transformations of the plane** (`transformations.rhm`) goes on from
+  `analytic_geometry.rhm`: a translation, a reflection in a line
+  parallel to an axis, in a diagonal line and in a line of slope 2 or 3,
+  a quarter or a half turn about the origin or about another point, an
+  enlargement from a centre, two reflections one after the other, the
+  area of an enlarged figure, the centre of an enlargement or of a
+  rotation from a point and its image, and the point that a turn
+  followed by a shift leaves in place. The points have whole
+  coordinates and are entered as points; `linear_transformations.rhm`
+  has the matrices.
+- **Binary trees and heaps** (`binary_trees.rhm`) goes on from
+  `graph_theory.rhm`, which has trees as graphs, and from
+  `algorithm_analysis.rhm`: the nodes and the leaves of a perfect tree,
+  the positions of the children and of the parent in the array of a
+  heap, the leaves and the lowest level of a heap, the least height of
+  a tree with a given number of nodes, the order in which a walk visits
+  the keys, a binary search tree built key by key (how many keys a
+  search looks at, the parent of a key, the height, the cost of all the
+  searches), a key added to a heap or taken from it, and the fewest
+  nodes and the greatest height of a tree balanced as AVL trees are.
+  The height of a tree is the number of edges on the longest path down
+  from its root.
+- **Network flows and project networks** (`network_flows.rhm`) goes on
+  from `graph_algorithms.rhm`: what flows in at a junction flows out,
+  the most that a path carries, the capacity of a cut with or without
+  an arc that leads back, the greatest flow in a network of four nodes
+  and in one of six, a flow made larger along a path that goes against
+  an arc, and, for a project of six activities, its length, the earliest
+  and the latest start of an activity and its total float. A network
+  and a project are shown as a table.
+- **Systems of differential equations** (`ode_systems.rhm`) goes on from
+  `differential_equation.rhm` and `eigen.rhm`: the velocity at a point,
+  the slope of the path in the plane, two equations that do not touch
+  each other, the point at which a system is at rest, the constants of
+  a solution from where it starts, a path through a point, the point at
+  which prey and predators stay constant, the solution of a linear
+  system at a later time, the direction that a solution takes in the
+  long run, the period of a system that turns, and a system in which
+  one equation feeds the other. A later time is `ln 2`, where
+  `e^(k t)` is `2^k`, so the values asked for are whole numbers or
+  fractions; a matrix that is given is built from two whole eigenvalues
+  and eigenvectors.
+
+```
+cost 3   tan((1/2) arccos(7/25))                                                 3/4
+cost 3   cars at a mean rate of 5 an hour: at least two in 30 minutes            1 - 7/2 e^(-5/2)
+cost 3   the image of (3, 10) under a reflection in the line y = -2x + 1         (-9, 4)
+cost 3   45, 55, 22, 96, 37, 72 put into a search tree: the parent of 72         96
+cost 3   days 1, 2, 7, 3, 5, 5 for the activities A to F: the total float of D   9
+cost 3   x' = 6x - 2y, y' = 10x - 3y from (7, 17): the limit of y / x            2
+```
+
+Each grammar has a test written apart from it, which reads the numbers back from the printed question and finds the answer again in its own way: a value of an inverse function, a double or a half angle and a sum of angles by the floating-point functions on the numbers as they are printed, a slope by differences and an integral by Simpson's rule; a mean, a variance or a probability of a sample by listing every sample and counting, a wait by stepping the trials one at a time, and a Poisson probability by summing the terms of its definition; a reflection by dropping the perpendicular on the line, a turn from equal distances, a right angle and the sense of a cross product, and an unknown centre by solving for the one point that sends the point to its image; a count in a tree by building the tree node by node, a search tree by really putting the keys in, a walk by a recursive traversal, and a key added to a heap or taken from it by running the exchanges on an array; a greatest flow by an algorithm with residual capacities, checked against every cut, and the times of a project by a forward and a backward pass over the table as it is printed; and a solution of a system by stepping it numerically to the time asked, a limit by stepping far forward, and a period by waiting for the solution to come back. The mistaken answers are found again from what each mistake says, and each has to be far enough from the right answer for WeBWorK to tell them apart.
+
+The tests found no wrong answer. They found these in the first version of the grammars, all put right: a mistaken answer with the wrong sign, where a minus sign in front of a square was read as part of the number squared (every question on the slope of the arccosine); mistaken answers within one per cent of the right one, which WeBWorK could not tell apart, in two committee questions, in a slope of a path (144 of 960,800 questions) and in a system where one equation feeds the other (4 of 4,800), all now turned away; 511 against 512 in a perfect tree of nine or ten levels, now not asked; a mistake that gave back the very point of the question, for an enlargement with the factor -1, now not listed there; a mistake that fitted one activity as well as the two it was listed for, now listed for all three; a mistake listed with a reading that made no sense for a count of 0, and one left out where it gives 0 for the arccosine of -1; two cuts of the larger network that can never be the least, and a comment that counted them; and two conditions that could never fail. The grading in the renderer found nothing.
+
 ## Mistakes the library looks for
 
-Sixty grammars say what common mistakes lead to. `rhema run` lists them
+Sixty-six grammars say what common mistakes lead to. `rhema run` lists them
 under each answer, and none of these grammars asks a question in which a
 mistake changes the working and still gives the right answer (section 9 of
 `RHEMA_LANGUAGE_EXTENSIONS.md`).
@@ -1648,6 +1737,121 @@ mistake changes the working and still gives the right answer (section 9 of
 | | `times_averaged` | averages two times |
 | | `differences_inverted` | turns a ratio of two differences of strength over |
 | | `margin_as_markup` | takes a margin on the selling price as a markup on the cost |
+| `inverse_trig.rhm` | `odd_assumed` | takes the arccosine to be odd, like the arcsine |
+| | `co_function` | reads the angle off the other function, the sine for the cosine or one tangent for the other |
+| | `functions_cancelled` | cancels the function against an inverse that is not its own, and gives what stands inside |
+| | `ratio_inverted` | turns the ratio of the two sides over |
+| | `half_turn_taken` | takes half a turn off the angle, which is right for the tangent alone |
+| | `doubled_outside` | doubles the value instead of the angle |
+| | `chain_factor_forgotten` | leaves out the factor that the chain rule gives |
+| | `inside_not_squared` | squares x alone, not the whole of what stands inside |
+| | `sign_lost` | leaves out the minus sign of the derivative of the arccosine |
+| | `root_forgotten` | leaves out the square root |
+| | `tangents_added` | adds or takes away the two tangents, with nothing underneath |
+| | `denominator_sign` | takes the wrong sign underneath |
+| | `halved_outside` | halves the tangent instead of the angle |
+| | `values_added` | adds the two sines, or the two cosines |
+| | `sum_formula_sign` | takes the sign that belongs to the formula for a difference |
+| | `scale_forgotten` | leaves out the factor 1/a in front of the arctangent |
+| | `scale_wrongly_used` | puts a factor 1/a in front of the arcsine, as for the arctangent |
+| `discrete_distributions.rhm` | `unit_not_changed` | multiplies the hourly rate by the minutes as they stand |
+| | `variance_given` | gives the variance, without taking the square root |
+| | `rate_root_scaled` | takes the square root of the rate alone and multiplies it by the length |
+| | `proportion_only` | gives the share of marked items, without the number taken |
+| | `not_marked_counted` | counts the items that are not marked |
+| | `single_success` | gives the mean wait for one success |
+| | `failures_only` | counts the failures alone, and leaves the successes out |
+| | `with_replacement` | works as if each item were put back before the next is taken |
+| | `one_order_only` | multiplies the chances along one order, and does not count the orders |
+| | `factorial_forgotten` | leaves out the factorial underneath |
+| | `mean_not_raised` | does not raise the mean to the power |
+| | `period_not_used` | uses the hourly rate as the mean, whatever the period |
+| | `complement_taken` | gives the chance of at least one event, where that of none is asked |
+| | `any_arrangement` | lets the last success fall anywhere among the trials |
+| | `zero_only` | takes away the chance of no event alone |
+| | `two_taken_too` | takes away the chance of exactly two as well |
+| | `complement_forgotten` | gives the chance of none, and does not take it from 1 |
+| | `chances_added` | adds the chance for each item taken |
+| | `equal_chances` | takes the two sources to be equally likely |
+| | `correction_forgotten` | leaves out the correction for a finite stock, and gives the variance of a binomial count |
+| `transformations.rhm` | `vector_reversed` | moves the point against the translation |
+| | `axis_assumed` | reflects in the axis instead of the line that is given |
+| | `other_coordinate` | changes the other coordinate |
+| | `direction_reversed` | turns the other way |
+| | `coordinates_only_exchanged` | exchanges the two coordinates and changes no sign |
+| | `factor_not_squared` | multiplies the area by the scale factor, not by its square |
+| | `shift_forgotten` | reflects in the diagonal through the origin, as if the line were not moved |
+| | `other_diagonal` | reflects in the diagonal of the other slope |
+| | `centre_forgotten` | works from the origin instead of the centre |
+| | `centre_not_restored` | turns the arrow from the centre to the point, and does not put it back at the centre |
+| | `sign_dropped` | takes a negative scale factor to be positive |
+| | `order_reversed` | takes the two steps in the other order |
+| | `single_distance` | moves the point by the distance between the two mirrors, not by twice that distance |
+| | `one_mirror_only` | reflects in the first mirror alone |
+| | `midpoint_taken` | gives the midpoint of the point and its image |
+| | `object_image_exchanged` | takes the image for the point and the point for the image |
+| | `foot_given` | stops at the foot of the perpendicular on the line |
+| | `straight_across` | moves the point straight across, at the same height, to the other side of the line |
+| | `shift_halved` | gives half the shift |
+| `binary_trees.rhm` | `one_not_taken` | leaves out the taking away of 1 |
+| | `level_miscounted` | counts one level too many |
+| | `internal_counted` | counts the nodes that have children, not the leaves |
+| | `zero_based` | counts the positions from 0, where the array begins at 1 |
+| | `rounded_up` | rounds the half up |
+| | `lowest_level_only` | counts the keys on the lowest level alone |
+| | `levels_counted` | counts the levels, where the edges are asked |
+| | `level_full` | takes the lowest level to be full |
+| | `power_for_full_levels` | takes the full levels to hold a power of 2, without taking 1 away |
+| | `orders_exchanged` | walks in another order: postorder for preorder, and preorder for the other two |
+| | `level_order` | reads the keys level by level |
+| | `edges_counted` | counts the steps down, and not the key that is found |
+| | `list_searched` | looks at the keys in the order they were put in, as in a list |
+| | `not_sifted` | leaves the key where it was put, without moving it |
+| | `one_swap_only` | moves the key one step and stops |
+| | `sorted_assumed` | takes the array of the heap to be sorted |
+| | `wrong_neighbour` | gives the nearest key on the other side |
+| | `previous_key` | gives the key that was put in just before |
+| | `balanced_assumed` | takes the tree to be as low as six keys allow |
+| | `smaller_child` | exchanges the key with the smaller of the two children |
+| | `root_forgotten` | adds the two smaller trees and forgets the root that joins them |
+| | `balance_ignored` | gives the answer for a tree that need not be balanced |
+| | `least_height_given` | gives the height of the lowest tree with that many nodes |
+| `network_flows.rhm` | `all_added` | adds what flows out to what flows in |
+| | `largest_taken` | takes the largest capacity on the path |
+| | `capacities_added` | adds the capacities along the path |
+| | `inside_counted` | also counts the arcs that stay on the side of the source |
+| | `backward_counted` | also counts the arc that leads back from the side of the sink |
+| | `backward_subtracted` | takes away the arc that leads back from the side of the sink |
+| | `end_cuts_only` | looks only at the arcs that leave the source and at those that enter the sink |
+| | `cross_arc_ignored` | sends flow along the two outer paths alone, and never along the arc from A to B |
+| | `durations_added` | adds the days of all the activities |
+| | `earlier_taken` | lets an activity start when the first of those before it is finished, not the last |
+| | `finish_given` | gives the earliest finish, not the start |
+| | `arcs_shared_twice` | sends along each path all that the path alone could carry, though the paths share arcs |
+| | `backward_as_forward` | treats the arc that the path goes against as one more arc to fill |
+| | `capacity_not_reduced` | uses the whole capacities, not what the flow leaves of them |
+| | `free_float_given` | gives the free float: the delay that leaves the next activity at its earliest start |
+| | `duration_not_taken` | does not take the days of the activity itself off |
+| | `next_duration_forgotten` | measures to the latest finish of the activity that follows, not to its latest start |
+| | `earliest_given` | gives the earliest start |
+| | `latest_finish_given` | gives the latest finish |
+| `ode_systems.rhm` | `rows_as_columns` | reads the coefficients down the columns instead of along the rows |
+| | `ratio_inverted` | divides the rate of x by the rate of y |
+| | `position_slope` | gives the slope of the line from the origin to the point |
+| | `exponent_as_factor` | takes e to the power k ln 2 to be 2 k |
+| | `sign_lost` | moves the constants to the other side without changing their signs |
+| | `vectors_as_rows` | reads the two vectors across, as rows, where they stand as columns |
+| | `linear_assumed` | takes y to grow in proportion to x along the path |
+| | `rate_as_power` | uses the rate of y as the power, not the ratio of the two rates |
+| | `coordinates_exchanged` | exchanges the two coordinates |
+| | `ratios_inverted` | turns both ratios over |
+| | `eigenvalues_exchanged` | gives each eigenvector the growth of the other eigenvalue |
+| | `start_scaled` | multiplies the whole starting point by the growth of the larger eigenvalue |
+| | `smaller_eigenvalue` | follows the eigenvector of the smaller eigenvalue |
+| | `start_ratio` | gives the ratio at the start |
+| | `root_not_taken` | divides by the determinant, without taking its square root |
+| | `frequency_given` | gives the angular frequency, not the period |
+| | `coupling_ignored` | solves the second equation as if x were not in it |
 
 An integral question of `calculus.rhm`, a modulus question of `complex.rhm`
 and a factoring question list none: their answers are not computed from the

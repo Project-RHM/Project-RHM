@@ -20,7 +20,7 @@ make `x + 2x \cdot \sin x` cost at least 4.
 
 ## Mistakes
 
-Sixty grammars say what common mistakes lead to (chapter 9 of the tutorial).
+Sixty-six grammars say what common mistakes lead to (chapter 9 of the tutorial).
 `rhema run` lists them under each answer, and none of these grammars asks a
 question in which a mistake changes the working and still gives the right
 answer.
@@ -339,6 +339,121 @@ answer.
 | | `times_averaged` | averages two times |
 | | `differences_inverted` | turns a ratio of two differences of strength over |
 | | `margin_as_markup` | takes a margin on the selling price as a markup on the cost |
+| `inverse_trig.rhm` | `odd_assumed` | takes the arccosine to be odd, like the arcsine |
+| | `co_function` | reads the angle off the other function, the sine for the cosine or one tangent for the other |
+| | `functions_cancelled` | cancels the function against an inverse that is not its own, and gives what stands inside |
+| | `ratio_inverted` | turns the ratio of the two sides over |
+| | `half_turn_taken` | takes half a turn off the angle, which is right for the tangent alone |
+| | `doubled_outside` | doubles the value instead of the angle |
+| | `chain_factor_forgotten` | leaves out the factor that the chain rule gives |
+| | `inside_not_squared` | squares x alone, not the whole of what stands inside |
+| | `sign_lost` | leaves out the minus sign of the derivative of the arccosine |
+| | `root_forgotten` | leaves out the square root |
+| | `tangents_added` | adds or takes away the two tangents, with nothing underneath |
+| | `denominator_sign` | takes the wrong sign underneath |
+| | `halved_outside` | halves the tangent instead of the angle |
+| | `values_added` | adds the two sines, or the two cosines |
+| | `sum_formula_sign` | takes the sign that belongs to the formula for a difference |
+| | `scale_forgotten` | leaves out the factor 1/a in front of the arctangent |
+| | `scale_wrongly_used` | puts a factor 1/a in front of the arcsine, as for the arctangent |
+| `discrete_distributions.rhm` | `unit_not_changed` | multiplies the hourly rate by the minutes as they stand |
+| | `variance_given` | gives the variance, without taking the square root |
+| | `rate_root_scaled` | takes the square root of the rate alone and multiplies it by the length |
+| | `proportion_only` | gives the share of marked items, without the number taken |
+| | `not_marked_counted` | counts the items that are not marked |
+| | `single_success` | gives the mean wait for one success |
+| | `failures_only` | counts the failures alone, and leaves the successes out |
+| | `with_replacement` | works as if each item were put back before the next is taken |
+| | `one_order_only` | multiplies the chances along one order, and does not count the orders |
+| | `factorial_forgotten` | leaves out the factorial underneath |
+| | `mean_not_raised` | does not raise the mean to the power |
+| | `period_not_used` | uses the hourly rate as the mean, whatever the period |
+| | `complement_taken` | gives the chance of at least one event, where that of none is asked |
+| | `any_arrangement` | lets the last success fall anywhere among the trials |
+| | `zero_only` | takes away the chance of no event alone |
+| | `two_taken_too` | takes away the chance of exactly two as well |
+| | `complement_forgotten` | gives the chance of none, and does not take it from 1 |
+| | `chances_added` | adds the chance for each item taken |
+| | `equal_chances` | takes the two sources to be equally likely |
+| | `correction_forgotten` | leaves out the correction for a finite stock, and gives the variance of a binomial count |
+| `transformations.rhm` | `vector_reversed` | moves the point against the translation |
+| | `axis_assumed` | reflects in the axis instead of the line that is given |
+| | `other_coordinate` | changes the other coordinate |
+| | `direction_reversed` | turns the other way |
+| | `coordinates_only_exchanged` | exchanges the two coordinates and changes no sign |
+| | `factor_not_squared` | multiplies the area by the scale factor, not by its square |
+| | `shift_forgotten` | reflects in the diagonal through the origin, as if the line were not moved |
+| | `other_diagonal` | reflects in the diagonal of the other slope |
+| | `centre_forgotten` | works from the origin instead of the centre |
+| | `centre_not_restored` | turns the arrow from the centre to the point, and does not put it back at the centre |
+| | `sign_dropped` | takes a negative scale factor to be positive |
+| | `order_reversed` | takes the two steps in the other order |
+| | `single_distance` | moves the point by the distance between the two mirrors, not by twice that distance |
+| | `one_mirror_only` | reflects in the first mirror alone |
+| | `midpoint_taken` | gives the midpoint of the point and its image |
+| | `object_image_exchanged` | takes the image for the point and the point for the image |
+| | `foot_given` | stops at the foot of the perpendicular on the line |
+| | `straight_across` | moves the point straight across, at the same height, to the other side of the line |
+| | `shift_halved` | gives half the shift |
+| `binary_trees.rhm` | `one_not_taken` | leaves out the taking away of 1 |
+| | `level_miscounted` | counts one level too many |
+| | `internal_counted` | counts the nodes that have children, not the leaves |
+| | `zero_based` | counts the positions from 0, where the array begins at 1 |
+| | `rounded_up` | rounds the half up |
+| | `lowest_level_only` | counts the keys on the lowest level alone |
+| | `levels_counted` | counts the levels, where the edges are asked |
+| | `level_full` | takes the lowest level to be full |
+| | `power_for_full_levels` | takes the full levels to hold a power of 2, without taking 1 away |
+| | `orders_exchanged` | walks in another order: postorder for preorder, and preorder for the other two |
+| | `level_order` | reads the keys level by level |
+| | `edges_counted` | counts the steps down, and not the key that is found |
+| | `list_searched` | looks at the keys in the order they were put in, as in a list |
+| | `not_sifted` | leaves the key where it was put, without moving it |
+| | `one_swap_only` | moves the key one step and stops |
+| | `sorted_assumed` | takes the array of the heap to be sorted |
+| | `wrong_neighbour` | gives the nearest key on the other side |
+| | `previous_key` | gives the key that was put in just before |
+| | `balanced_assumed` | takes the tree to be as low as six keys allow |
+| | `smaller_child` | exchanges the key with the smaller of the two children |
+| | `root_forgotten` | adds the two smaller trees and forgets the root that joins them |
+| | `balance_ignored` | gives the answer for a tree that need not be balanced |
+| | `least_height_given` | gives the height of the lowest tree with that many nodes |
+| `network_flows.rhm` | `all_added` | adds what flows out to what flows in |
+| | `largest_taken` | takes the largest capacity on the path |
+| | `capacities_added` | adds the capacities along the path |
+| | `inside_counted` | also counts the arcs that stay on the side of the source |
+| | `backward_counted` | also counts the arc that leads back from the side of the sink |
+| | `backward_subtracted` | takes away the arc that leads back from the side of the sink |
+| | `end_cuts_only` | looks only at the arcs that leave the source and at those that enter the sink |
+| | `cross_arc_ignored` | sends flow along the two outer paths alone, and never along the arc from A to B |
+| | `durations_added` | adds the days of all the activities |
+| | `earlier_taken` | lets an activity start when the first of those before it is finished, not the last |
+| | `finish_given` | gives the earliest finish, not the start |
+| | `arcs_shared_twice` | sends along each path all that the path alone could carry, though the paths share arcs |
+| | `backward_as_forward` | treats the arc that the path goes against as one more arc to fill |
+| | `capacity_not_reduced` | uses the whole capacities, not what the flow leaves of them |
+| | `free_float_given` | gives the free float: the delay that leaves the next activity at its earliest start |
+| | `duration_not_taken` | does not take the days of the activity itself off |
+| | `next_duration_forgotten` | measures to the latest finish of the activity that follows, not to its latest start |
+| | `earliest_given` | gives the earliest start |
+| | `latest_finish_given` | gives the latest finish |
+| `ode_systems.rhm` | `rows_as_columns` | reads the coefficients down the columns instead of along the rows |
+| | `ratio_inverted` | divides the rate of x by the rate of y |
+| | `position_slope` | gives the slope of the line from the origin to the point |
+| | `exponent_as_factor` | takes e to the power k ln 2 to be 2 k |
+| | `sign_lost` | moves the constants to the other side without changing their signs |
+| | `vectors_as_rows` | reads the two vectors across, as rows, where they stand as columns |
+| | `linear_assumed` | takes y to grow in proportion to x along the path |
+| | `rate_as_power` | uses the rate of y as the power, not the ratio of the two rates |
+| | `coordinates_exchanged` | exchanges the two coordinates |
+| | `ratios_inverted` | turns both ratios over |
+| | `eigenvalues_exchanged` | gives each eigenvector the growth of the other eigenvalue |
+| | `start_scaled` | multiplies the whole starting point by the growth of the larger eigenvalue |
+| | `smaller_eigenvalue` | follows the eigenvector of the smaller eigenvalue |
+| | `start_ratio` | gives the ratio at the start |
+| | `root_not_taken` | divides by the determinant, without taking its square root |
+| | `frequency_given` | gives the angular frequency, not the period |
+| | `coupling_ignored` | solves the second equation as if x were not in it |
 
 The mistakes of `calculus.rhm` concern its derivative questions; an
 integral question lists none. `power_term_by_term` is declared in
