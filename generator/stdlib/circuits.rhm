@@ -1,0 +1,308 @@
+# ==========================================================================
+#  Electric circuits
+#
+#  Circuits of batteries and resistors with a steady current: Ohm's law,
+#  two resistors in series or in parallel, the power of a resistor, a
+#  voltage shared between two resistors and a current shared between two,
+#  a resistor in series with two in parallel, a battery with an internal
+#  resistance, two capacitors, the cost of the energy an appliance uses,
+#  two batteries that feed one resistor, the power in a load, a balanced
+#  bridge, and the power in one branch. It goes on from proportion.rhm
+#  and linear_system.rhm.
+#
+#  Voltages are in volts, currents in amperes, resistances in ohms and
+#  powers in watts. Answers are whole numbers or fractions.
+#
+#  Twenty-one mistakes are looked for: dividing where to multiply and the
+#  other way round, turning a ratio over, exchanging the rules for
+#  series and parallel, adding reciprocals and not turning the sum over,
+#  forgetting a square, taking the other resistor, dividing by one
+#  resistance where the sum belongs, taking a resistor's own resistance
+#  for its share of a current, sharing a current equally,
+#  putting everything in series, ignoring an internal resistance, giving
+#  the voltage lost inside a battery, using the rule for resistors on
+#  capacitors, leaving watts as they are, treating two loops as one,
+#  treating two branches apart, giving the power of the whole circuit,
+#  equating the wrong products of a bridge, using the whole current in a
+#  branch, and using the whole voltage across a branch.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  a voltage, a current or a resistance by Ohm's law, two resistors
+#       in series or in parallel, the power of a resistor
+#    2  a voltage shared by two resistors, a current shared by two, a
+#       resistor in series with two in parallel, a battery with an
+#       internal resistance, two capacitors, the cost of energy
+#    3  two batteries that feed one resistor, the power in a load, a
+#       balanced bridge, the power in one branch
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake divided_for_multiplied "divides one quantity by the other, where they are to be multiplied"
+mistake multiplied_for_divided "multiplies the two quantities, where one is to be divided by the other"
+mistake ratio_inverted "turns the ratio over"
+mistake rules_exchanged "uses the rule for resistors in series on resistors in parallel, or the other way round"
+mistake reciprocal_left "adds the reciprocals and does not turn the sum over"
+mistake square_forgotten "leaves out the square"
+mistake other_resistor "gives the share of the other resistor"
+mistake sum_not_used "divides by the other resistance alone, where the sum of the two belongs"
+mistake own_resistance_used "shares the current in proportion to each resistor's own resistance"
+mistake equal_split "shares the current equally"
+mistake all_series "adds all the resistances, as if every resistor were in series"
+mistake internal_ignored "leaves out the internal resistance of the battery"
+mistake drop_given "gives the voltage that is lost inside the battery"
+mistake resistor_rule "uses the rule that holds for resistors, which is the other way round for capacitors"
+mistake watts_not_changed "does not change watts into kilowatts"
+mistake one_loop "treats the circuit as one loop with both batteries and all three resistors in series"
+mistake branches_separate "lets each battery drive a current through its own resistor and the shared one, as if the other branch were not there"
+mistake total_power "gives the power of the whole circuit, the internal resistance included"
+mistake opposite_product "equates the products of neighbouring resistors"
+mistake whole_current_used "lets the whole current of the battery flow through the one branch"
+mistake battery_voltage_used "puts the whole voltage of the battery across the one branch"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# Two resistors whose resistance in parallel is whole.
+synth first on W
+synth second on W
+synth joined on W
+
+start Q
+
+W -> integer_between(1, 6) integer_between(0, 1) {
+  let small = cond($1.value = 1, 3, cond($1.value = 2, 4, cond($1.value = 3, 6, cond($1.value = 4, 10, cond($1.value = 5, 12, 20)))))
+  let large = cond($1.value = 1, 6, cond($1.value = 2, 12, cond($1.value = 3, 12, cond($1.value = 4, 15, cond($1.value = 5, 24, 30)))))
+  first = cond($2.value = 0, small, large)
+  second = cond($2.value = 0, large, small)
+  joined = small * large / (small + large)
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# V = I R.
+Q -> "ohm" integer_between(2, 12) integer_between(2, 20) integer_between(1, 3) when cost = 1 weight 3 {
+  cost = -1
+  kind = cond($4.value = 1, "ohm_voltage", cond($4.value = 2, "ohm_current", "ohm_resistance"))
+  let i = $2.value
+  let r = $3.value
+  let v = i * r
+  require i != r
+  text = cond($4.value = 1, "A current of [`" ++ str(i) ++ "`] amperes flows through a resistor of [`" ++ str(r) ++ "`] ohms. Find the voltage across the resistor, in volts.",
+              cond($4.value = 2, "A voltage of [`" ++ str(v) ++ "`] volts is put across a resistor of [`" ++ str(r) ++ "`] ohms. Find the current through the resistor, in amperes.",
+                   "A voltage of [`" ++ str(v) ++ "`] volts across a resistor drives a current of [`" ++ str(i) ++ "`] amperes through it. Find the resistance, in ohms."))
+  answer_value = cond($4.value = 1, v, cond($4.value = 2, i, r))
+  mistake divided_for_multiplied answer_value = cond($4.value = 1, r / i, answer_value)
+  mistake multiplied_for_divided answer_value = cond($4.value = 1, answer_value, cond($4.value = 2, v * r, v * i))
+  mistake ratio_inverted answer_value = cond($4.value = 1, answer_value, cond($4.value = 2, r / v, i / v))
+}
+
+# In series the resistances add; in parallel their reciprocals add.
+Q -> "pair" integer_between(2, 30) integer_between(2, 30) integer_between(0, 1) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($4.value = 0, "series_resistance", "parallel_resistance")
+  let a = $2.value
+  let b = $3.value
+  require a != b
+  text = "Resistors of [`" ++ str(a) ++ "`] ohms and [`" ++ str(b) ++ "`] ohms are joined in " ++ cond($4.value = 0, "series", "parallel") ++ ". Find the resistance of the two together, in ohms."
+  answer_value = cond($4.value = 0, a + b, a * b / (a + b))
+  mistake rules_exchanged answer_value = cond($4.value = 0, a * b / (a + b), a + b)
+  mistake reciprocal_left answer_value = cond($4.value = 0, answer_value, (a + b) / (a * b))
+}
+
+# P = V I = V^2 / R = I^2 R.
+Q -> "power" integer_between(2, 12) integer_between(2, 12) integer_between(1, 3) when cost = 1 weight 2 {
+  cost = -1
+  kind = "resistor_power"
+  let x = $2.value
+  let y = $3.value
+  let v = $4.value
+  require x != y
+  text = cond(v = 1, "A voltage of [`" ++ str(x) ++ "`] volts across a resistor drives a current of [`" ++ str(y) ++ "`] amperes through it.",
+              cond(v = 2, "A voltage of [`" ++ str(x) ++ "`] volts is put across a resistor of [`" ++ str(y) ++ "`] ohms.",
+                   "A current of [`" ++ str(x) ++ "`] amperes flows through a resistor of [`" ++ str(y) ++ "`] ohms.")) ++ " Find the power that the resistor turns into heat, in watts."
+  answer_value = cond(v = 1, x * y, cond(v = 2, x ^ 2 / y, x ^ 2 * y))
+  mistake divided_for_multiplied answer_value = cond(v = 1, x / y, answer_value)
+  mistake square_forgotten answer_value = cond(v = 1, answer_value, cond(v = 2, x / y, x * y))
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# Two resistors in series carry the same current, so they share the
+# voltage in proportion to their resistances. Dividing by the other
+# resistance alone is listed as a mistake only where it gives less than
+# the voltage of the battery.
+Q -> "voltage_share" integer_between(1, 4) integer_between(2, 12) integer_between(2, 12) when cost = 2 {
+  cost = -2
+  kind = "voltage_share"
+  let v = cond($2.value = 1, 6, cond($2.value = 2, 9, cond($2.value = 3, 12, 24)))
+  let a = $3.value
+  let b = $4.value
+  require a != b
+  text = "Resistors of [`" ++ str(a) ++ "`] ohms and [`" ++ str(b) ++ "`] ohms are joined in series across a battery of [`" ++ str(v)
+         ++ "`] volts. Find the voltage across the resistor of [`" ++ str(b) ++ "`] ohms, in volts."
+  answer_value = v * b / (a + b)
+  mistake other_resistor answer_value = v * a / (a + b)
+  mistake sum_not_used answer_value = cond(b < a, v * b / a, answer_value)
+}
+
+# Two resistors in parallel have the same voltage, so the smaller one
+# carries the larger share of the current: R2 / (R1 + R2) of it flows
+# through R1.
+Q -> "current_share" integer_between(2, 12) integer_between(2, 12) integer_between(2, 12) when cost = 2 {
+  cost = -2
+  kind = "current_share"
+  let total = $2.value
+  let a = $3.value
+  let b = $4.value
+  require a != b
+  text = "A current of [`" ++ str(total) ++ "`] amperes divides between resistors of [`" ++ str(a) ++ "`] ohms and [`" ++ str(b)
+         ++ "`] ohms that are joined in parallel. Find the current through the resistor of [`" ++ str(a) ++ "`] ohms, in amperes."
+  answer_value = total * b / (a + b)
+  mistake own_resistance_used answer_value = total * a / (a + b)
+  mistake equal_split answer_value = total / 2
+}
+
+# The two resistors in parallel count as one, in series with the third.
+Q -> "mixed" W integer_between(1, 10) integer_between(1, 4) integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($5.value = 0, "mixed_resistance", "mixed_current")
+  let alone = $3.value
+  let whole = alone + $2.joined
+  let v = cond($4.value = 1, 6, cond($4.value = 2, 12, cond($4.value = 3, 24, 36)))
+  let chain = alone + $2.first + $2.second
+  text = "Resistors of [`" ++ str($2.first) ++ "`] ohms and [`" ++ str($2.second) ++ "`] ohms are joined in parallel, and the pair is joined in series with a resistor of [`"
+         ++ str(alone) ++ "`] ohm" ++ cond(alone = 1, "", "s") ++ cond($5.value = 0, ". Find the resistance of the three together, in ohms.",
+                                                                                " across a battery of [`" ++ str(v) ++ "`] volts. Find the current that the battery gives, in amperes.")
+  answer_value = cond($5.value = 0, whole, v / whole)
+  mistake all_series answer_value = cond($5.value = 0, chain, v / chain)
+}
+
+# A battery of emf E with the internal resistance r drives the current
+# E / (R + r) through a resistor R, and E R / (R + r) is left across its
+# terminals.
+Q -> "battery" integer_between(1, 4) integer_between(1, 2) integer_between(2, 22) integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($5.value = 0, "battery_current", "terminal_voltage")
+  let e = cond($2.value = 1, 6, cond($2.value = 2, 9, cond($2.value = 3, 12, 24)))
+  let inner = $3.value
+  let load = $4.value
+  text = "A battery has an emf of [`" ++ str(e) ++ "`] volts and an internal resistance of [`" ++ str(inner) ++ "`] ohm" ++ cond(inner = 1, "", "s")
+         ++ ". It is joined to a resistor of [`" ++ str(load) ++ "`] ohms. Find " ++ cond($5.value = 0, "the current, in amperes.", "the voltage across the terminals of the battery, in volts.")
+  answer_value = cond($5.value = 0, e / (load + inner), e * load / (load + inner))
+  mistake internal_ignored answer_value = cond($5.value = 0, e / load, e)
+  mistake drop_given answer_value = cond($5.value = 0, answer_value, e * inner / (load + inner))
+}
+
+# Capacitances add in parallel, and their reciprocals add in series.
+Q -> "capacitors" integer_between(2, 30) integer_between(2, 30) integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = cond($4.value = 0, "capacitance_series", "capacitance_parallel")
+  let a = $2.value
+  let b = $3.value
+  require a != b
+  text = "Capacitors of [`" ++ str(a) ++ "`] microfarads and [`" ++ str(b) ++ "`] microfarads are joined in " ++ cond($4.value = 0, "series", "parallel")
+         ++ ". Find the capacitance of the two together, in microfarads."
+  answer_value = cond($4.value = 0, a * b / (a + b), a + b)
+  mistake resistor_rule answer_value = cond($4.value = 0, a + b, a * b / (a + b))
+}
+
+# The energy is the power in kilowatts times the hours.
+Q -> "cost" integer_between(2, 30) integer_between(2, 10) integer_between(2, 8) when cost = 2 {
+  cost = -2
+  kind = "energy_cost"
+  let watts = 100 * $2.value
+  let hours = $3.value
+  let price = 5 * $4.value
+  text = "A heater of [`" ++ str(watts) ++ "`] watts runs for [`" ++ str(hours) ++ "`] hours. A kilowatt-hour of energy costs [`" ++ str(price)
+         ++ "`] cents. Find the cost of the energy that the heater uses, in cents."
+  answer_value = watts * hours * price / 1000
+  mistake watts_not_changed answer_value = watts * hours * price
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# With the currents i and j from the two batteries, the shared resistor
+# carries i + j and has the voltage (i + j) R3 across it, and each emf is
+# that voltage and the voltage across its own resistor. The circuit is
+# built from the two currents.
+Q -> "two_batteries" integer_between(1, 4) integer_between(1, 4) integer_between(1, 6) integer_between(1, 6) integer_between(2, 8) integer_between(0, 1) when cost = 3 weight 2 {
+  cost = -3
+  kind = cond($7.value = 0, "shared_current", "shared_voltage")
+  let i = $2.value
+  let j = $3.value
+  let a = $4.value
+  let b = $5.value
+  let shared = $6.value
+  let across = (i + j) * shared
+  let e = across + i * a
+  let f = across + j * b
+  text = "Two batteries, of emf [`" ++ str(e) ++ "`] volts and [`" ++ str(f) ++ "`] volts, have their negative terminals joined at a point [`N`]. The positive terminal of the first is joined to a point [`P`] through a resistor of [`"
+         ++ str(a) ++ "`] ohm" ++ cond(a = 1, "", "s") ++ ", and that of the second is joined to [`P`] through a resistor of [`" ++ str(b) ++ "`] ohm" ++ cond(b = 1, "", "s")
+         ++ ". A resistor of [`" ++ str(shared) ++ "`] ohms joins [`P`] and [`N`]. The batteries have no internal resistance. Find the "
+         ++ cond($7.value = 0, "current through the resistor that joins [`P`] and [`N`], in amperes.", "voltage between [`P`] and [`N`], in volts.")
+  answer_value = cond($7.value = 0, i + j, across)
+  mistake one_loop answer_value = cond($7.value = 0, (e + f) / (a + b + shared), (e + f) * shared / (a + b + shared))
+  mistake branches_separate answer_value = cond($7.value = 0, e / (a + shared) + f / (b + shared), (e / (a + shared) + f / (b + shared)) * shared)
+}
+
+# The current is E / (R + r), so the load turns E^2 R / (R + r)^2 into
+# heat. The emf is a multiple of R + r, which makes the current whole:
+# 2, 3 or 4 amperes, so that the answer is not the resistance of the
+# load as it is printed.
+Q -> "load" integer_between(2, 4) integer_between(2, 10) integer_between(1, 3) when cost = 3 {
+  cost = -3
+  kind = "load_power"
+  let flow = $2.value
+  let load = $3.value
+  let inner = $4.value
+  let e = flow * (load + inner)
+  text = "A battery has an emf of [`" ++ str(e) ++ "`] volts and an internal resistance of [`" ++ str(inner) ++ "`] ohm" ++ cond(inner = 1, "", "s")
+         ++ ". It is joined to a resistor of [`" ++ str(load) ++ "`] ohms. Find the power that this resistor turns into heat, in watts."
+  answer_value = flow ^ 2 * load
+  mistake internal_ignored answer_value = e ^ 2 / load
+  mistake total_power answer_value = flow ^ 2 * (load + inner)
+}
+
+# No current crosses when the two pairs divide the voltage alike:
+# R1 / R2 = R3 / R4. The four resistances are a m, b m, a n and b n.
+Q -> "bridge" integer_between(1, 5) integer_between(1, 5) integer_between(1, 6) integer_between(1, 6) when cost = 3 {
+  cost = -3
+  kind = "bridge_balance"
+  let a = $2.value
+  let b = $3.value
+  let m = $4.value
+  let n = $5.value
+  require a != b and m != n
+  text = "Resistors [`R_1`] and [`R_2`] are joined in series across a battery, and so are [`R_3`] and [`R_4`], with [`R_1`] and [`R_3`] at the positive terminal. A meter that joins the point between [`R_1`] and [`R_2`] to the point between [`R_3`] and [`R_4`] shows no current. [`R_1 = "
+         ++ str(a * m) ++ "`], [`R_2 = " ++ str(b * m) ++ "`] and [`R_3 = " ++ str(a * n) ++ "`] ohms. Find [`R_4`], in ohms."
+  answer_value = b * n
+  mistake ratio_inverted answer_value = a * a * n / b
+  mistake opposite_product answer_value = b * m * m / n
+}
+
+# The battery gives the current I to a resistor in series with two in
+# parallel. The pair has the voltage I times its joint resistance, and
+# the first of the pair turns the square of that voltage over its
+# resistance into heat. The resistor in series is not of the same
+# resistance as either of the pair, so the question names one resistor.
+Q -> "branch" W integer_between(1, 10) integer_between(1, 4) when cost = 3 {
+  cost = -3
+  kind = "branch_power"
+  let alone = $3.value
+  let flow = $4.value
+  let v = flow * (alone + $2.joined)
+  require alone != $2.first and alone != $2.second
+  text = "Resistors of [`" ++ str($2.first) ++ "`] ohms and [`" ++ str($2.second) ++ "`] ohms are joined in parallel, and the pair is joined in series with a resistor of [`"
+         ++ str(alone) ++ "`] ohm" ++ cond(alone = 1, "", "s") ++ " across a battery of [`" ++ str(v) ++ "`] volts. Find the power that the resistor of [`" ++ str($2.first)
+         ++ "`] ohms turns into heat, in watts."
+  answer_value = (flow * $2.joined) ^ 2 / $2.first
+  mistake whole_current_used answer_value = flow ^ 2 * $2.first
+  mistake battery_voltage_used answer_value = v ^ 2 / $2.first
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

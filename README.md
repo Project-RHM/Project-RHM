@@ -173,7 +173,7 @@ has the details.
 
 ## The question library
 
-The package installs 115 grammar files, the ones in `generator/stdlib/`.
+The package installs 121 grammar files, the ones in `generator/stdlib/`.
 [`QUESTION_TYPES.md`](QUESTION_TYPES.md) gives each grammar's questions,
 prices and WeBWorK context.
 
@@ -182,13 +182,13 @@ prices and WeBWorK context.
 | Arithmetic | `arithmetic`, `proportion` |
 | Algebra | `polynomial_expand`, `factoring`, `polynomial_forms`, `linear_equation`, `inequality`, `functions`, `exponential_log`, `surds`, `partial_fractions`, `binomial_theorem`, `linear_programming`, `game_theory`, `library_linear`, `library_quadratic`, `library_polynomial`, `polynomial_roots`, `group_theory`, `rings_fields`, `financial_maths` |
 | Sequences and series | `sequence`, `sequence_parts`, `series`, `recurrence`, `sequence_limits` |
-| Calculus | `calculus`, `limits`, `definite_integral`, `derivative_applications`, `differential_equation`, `taylor`, `partial_derivatives`, `numerical_methods`, `double_integral`, `implicit_differentiation`, `improper_integral`, `vector_calculus`, `power_series`, `laplace_transform`, `optimization`, `fourier_series`, `integral_applications`, `parametric_polar`, `integral_coordinates`, `integration_techniques`, `nonhomogeneous_ode`, `ode_systems`, `indeterminate_limits`, `related_rates`, `hyperbolic`, `kinematics`, `forces`, `work_energy`, `library_formula` |
+| Calculus | `calculus`, `limits`, `definite_integral`, `derivative_applications`, `differential_equation`, `taylor`, `partial_derivatives`, `numerical_methods`, `double_integral`, `implicit_differentiation`, `improper_integral`, `vector_calculus`, `power_series`, `laplace_transform`, `optimization`, `fourier_series`, `integral_applications`, `parametric_polar`, `integral_coordinates`, `integration_techniques`, `nonhomogeneous_ode`, `ode_systems`, `indeterminate_limits`, `related_rates`, `hyperbolic`, `kinematics`, `forces`, `work_energy`, `circuits`, `oscillations`, `library_formula` |
 | Logic | `boolean`, `boolean_equiv`, `logic_forms` |
 | Sets and relations | `set`, `relations` |
 | Vectors and space | `vector`, `vector_expr`, `lines_planes`, `orthogonality` |
 | Complex numbers | `complex`, `complex_polar` |
 | Linear algebra | `matrix_expr`, `determinant`, `matrix_inverse`, `linear_system`, `eigen`, `row_reduction`, `linear_transformations`, `vector_spaces`, `matrix_powers`, `quadratic_forms` |
-| Counting, number theory and graphs | `counting`, `counting_principles`, `partitions`, `algorithm_analysis`, `binary_trees`, `number_theory`, `modular_arithmetic`, `diophantine`, `base_conversion`, `machine_numbers`, `coding_theory`, `information_theory`, `cryptography`, `graph_theory`, `graph_algorithms`, `network_flows`, `graph_coloring`, `automata` |
+| Counting, number theory and graphs | `counting`, `counting_principles`, `partitions`, `generating_functions`, `algorithm_analysis`, `binary_trees`, `sorting`, `dynamic_programming`, `number_theory`, `modular_arithmetic`, `quadratic_residues`, `diophantine`, `base_conversion`, `machine_numbers`, `coding_theory`, `information_theory`, `cryptography`, `graph_theory`, `graph_algorithms`, `network_flows`, `graph_coloring`, `automata` |
 | Geometry, trigonometry, probability and statistics | `analytic_geometry`, `transformations`, `conic_sections`, `trigonometry`, `inverse_trig`, `triangles`, `circles`, `polygons`, `solid_geometry`, `probability`, `markov_chain`, `statistics`, `random_variables`, `discrete_distributions`, `normal_distribution`, `regression`, `hypothesis_testing` |
 | Combined | `derivative_or_boolean` (one question, two imported grammars), `homework_set` (a whole assignment) |
 | Shared rules, no questions of their own | `polynomial_core`, `matrix_core` |

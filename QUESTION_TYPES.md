@@ -134,6 +134,12 @@ attribute, or by the budget.
 | `binary_trees.rhm` | 1 the nodes or the leaves of a perfect tree, the position of a child or of the parent in a heap, the leaves or the nodes of a tree whose nodes have two children or none, the leaves of a heap; 2 the least height for a number of nodes, the keys on the lowest level of a heap, the key that a walk visits at a given step, the keys that a search in a binary search tree looks at, the place at which a key added to a heap comes to rest; 3 the parent of a key in a binary search tree, the height of the tree, the cost of searching for every key, the place at which the last key comes to rest when the largest is taken from a heap, the fewest nodes or the greatest height of a balanced tree | 2 | Numeric |
 | `network_flows.rhm` | 1 the flow in a pipe at a junction, the most that a path carries, the capacity of a cut; 2 the capacity of a cut with an arc that leads back, the greatest flow in a small network, the length of a project, the earliest start of an activity; 3 the greatest flow in a larger network, the gain along a path that goes against an arc, the total float of an activity, its latest start | 2 | Numeric |
 | `ode_systems.rhm` | 1 the velocity at a point, the slope of the path at a point, the point reached at time `ln 2` when the two equations do not touch; 2 the point at which a system is at rest, the constants of a solution from its start, a path through a point, the point at which prey and predators stay constant; 3 the point reached at time `ln 2` in a linear system, the limit of `y / x` in the long run, the period of a system that turns, the value of `y` at time `ln 2` when the first equation feeds the second | 2 | Numeric (point answers; the period is a plain answer) |
+| `sorting.rhm` | 1 the numbers that insertion sort moves for one number, the place of the pivot after a split, the number at a position after one pass of bubble sort; 2 the exchanges that bubble sort makes, the list when insertion sort has done four numbers, the comparisons of a merge, the positions that binary search looks at; 3 the list after two steps of selection sort, the passes of bubble sort, the comparisons of quicksort, the list after two passes of bubble sort | 2 | Numeric |
+| `quadratic_residues.rhm` | 1 the other solution of `x^2 = a` modulo a prime, the Legendre symbol of a product of powers, the number of squares modulo a prime; 2 the smaller square root, the squares in a list of five numbers, the primes of a list for which -1 or 2 is a square, a symbol by the law of reciprocity, the value of Euler's criterion; 3 the smaller solution of a quadratic congruence, the number of square roots of 1 modulo a composite number, a square root as a power | 2 | Numeric |
+| `generating_functions.rhm` | 1 the coefficient of `x^n` in `1 / (1 - a x)`, in `1 / (1 - x)^k`, in `x^j / (1 - x)^2`, in `e^(a x)`; 2 in `1 / ((1 - a x)(1 - b x))`, in `(1 + x + ... + x^m)^2`, in `1 / ((1 - x)(1 - x^c))`, in `1 / (1 - a x)^2`; 3 in `1 / ((1 - x)(1 - x^2)(1 - x^5))`, in a fraction with a quadratic underneath, in `(1 + x + ... + x^m)^3` | 2 | Numeric |
+| `circuits.rhm` | 1 a voltage, a current or a resistance by Ohm's law, two resistors in series or in parallel, the power of a resistor; 2 a voltage shared by two resistors, a current shared by two, a resistor in series with two in parallel, a battery with an internal resistance, two capacitors, the cost of energy; 3 two batteries that feed one resistor, the power in a load, a balanced bridge, the power in one branch | 2 | Numeric |
+| `oscillations.rhm` | 1 an angular speed from turns in a time, the acceleration towards the centre from a speed or an angular speed, the time of one turn; 2 the period of a block on a spring, the time of some swings of a pendulum, the greatest speed or acceleration of a simple harmonic motion, the greatest speed on a flat bend, a period after a change, the energy of a stretched spring; 3 the tension in a string at the lowest or the highest point of a vertical circle, the speed at a displacement, the time from one place to another in a simple harmonic motion | 2 | Numeric (multiples of pi are plain answers) |
+| `dynamic_programming.rhm` | 1 the shortest routes across a grid, the ways to climb a staircase, the routes through a crossing; 2 the routes that keep away from a crossing, the greatest sum of a run, the fewest coins, the best path down a triangle; 3 the longest increasing subsequence, the most valuable load of a bag, the cheapest path across a square of costs | 2 | Numeric |
 <!-- --8<-- [end:tables] -->
 
 ## The five general types added on this branch
@@ -1416,9 +1422,87 @@ Each grammar has a test written apart from it, which reads the numbers back from
 
 The tests found no wrong answer. They found these in the first version of the grammars, all put right: a mistaken answer with the wrong sign, where a minus sign in front of a square was read as part of the number squared (every question on the slope of the arccosine); mistaken answers within one per cent of the right one, which WeBWorK could not tell apart, in two committee questions, in a slope of a path (144 of 960,800 questions) and in a system where one equation feeds the other (4 of 4,800), all now turned away; 511 against 512 in a perfect tree of nine or ten levels, now not asked; a mistake that gave back the very point of the question, for an enlargement with the factor -1, now not listed there; a mistake that fitted one activity as well as the two it was listed for, now listed for all three; a mistake listed with a reading that made no sense for a count of 0, and one left out where it gives 0 for the arccosine of -1; two cuts of the larger network that can never be the least, and a comment that counted them; and two conditions that could never fail. The grading in the renderer found nothing.
 
+## The eighteenth batch: sorting and searching, quadratic residues, generating functions, electric circuits, circular motion and oscillations, dynamic programming
+
+Six more fixed-form grammars with a default budget of 2, built answer
+first wherever there is something to find. None needed a change to the
+engine, and all six declare mistakes.
+
+- **Sorting and searching** (`sorting.rhm`) goes on from
+  `algorithm_analysis.rhm`, which counts the steps of loops: what the
+  simple sorting methods do to a list of six different numbers, step by
+  step. The numbers that insertion sort moves, the place of the pivot
+  after a split, the list after one or two passes of bubble sort, the
+  exchanges and the passes that bubble sort makes, the list while
+  insertion sort or selection sort is at work, the comparisons of a
+  merge and of quicksort, and the positions that binary search looks
+  at. The counts are found in the grammar without running the methods:
+  the exchanges of bubble sort are the pairs that stand in the wrong
+  order, and two numbers are compared by quicksort exactly when no
+  earlier number lies between them.
+- **Quadratic residues** (`quadratic_residues.rhm`) goes on from
+  `number_theory.rhm` and `modular_arithmetic.rhm`: the other solution
+  of `x^2 = a` modulo a prime, a Legendre symbol of a product, the
+  number of squares, the smaller square root, the squares in a list of
+  numbers, the primes for which -1 or 2 is a square, the law of
+  quadratic reciprocity, Euler's criterion, a quadratic congruence, the
+  square roots of 1 modulo a composite number, and a square root found
+  as a power. The primes are 7 to 67.
+- **Generating functions** (`generating_functions.rhm`) goes on from
+  `power_series.rhm`, `binomial_theorem.rhm` and
+  `counting_principles.rhm`: the coefficient of a power of x in the
+  series of `1 / (1 - a x)`, of a power of `1 / (1 - x)`, of `e^(a x)`,
+  of a product of two geometric series, of the square and the cube of
+  `1 + x + ... + x^m`, of the series that count the ways to pay a sum
+  with two or three kinds of coin, and of a fraction with a quadratic
+  underneath, whose coefficients follow a recurrence.
+- **Electric circuits** (`circuits.rhm`) goes on from `proportion.rhm`
+  and `linear_system.rhm`: Ohm's law, two resistors in series or in
+  parallel, the power of a resistor, a voltage shared between two
+  resistors and a current shared between two, a resistor in series with
+  two in parallel, a battery with an internal resistance, two
+  capacitors, the cost of the energy an appliance uses, two batteries
+  that feed one resistor, the power in a load, a balanced bridge, and
+  the power in one branch. Answers are whole numbers or fractions.
+- **Circular motion and oscillations** (`oscillations.rhm`) goes on
+  from `kinematics.rhm`, `forces.rhm` and `work_energy.rhm`: an angular
+  speed, the acceleration towards the centre, the time of one turn, the
+  period of a block on a spring and of a pendulum, the greatest speed
+  and acceleration of a simple harmonic motion, the greatest speed on a
+  flat bend, a period after a change of length, mass or stiffness, the
+  energy of a spring, the tension in a string that whirls a stone in a
+  vertical circle, the speed at a given displacement, and the time from
+  one place to another. The acceleration of gravity is taken to be 10;
+  a time or an angular speed with pi in it is entered with pi.
+- **Dynamic programming** (`dynamic_programming.rhm`) goes on from
+  `recurrence.rhm`, `counting.rhm` and `algorithm_analysis.rhm`:
+  problems that are solved by building the answer up from smaller
+  cases, where the nearest choice at each step is often not the best.
+  The routes across a grid of streets, the ways to climb a staircase,
+  the routes through or round a crossing, the greatest sum of a run of
+  neighbouring numbers, the fewest coins that make a sum, the best path
+  down a triangle of numbers, the longest increasing subsequence, the
+  most valuable load of a bag, and the cheapest path across a square of
+  costs. The short-sighted way (the largest coin first, the better
+  neighbour each time, the most valuable item first) is among the
+  mistakes, and the numbers are chosen so that it often goes wrong.
+
+```
+cost 3   quicksort on 32, 15, 99, 26, 17, 87: the comparisons                        9
+cost 3   x^2 + 17x + 8 = 0 modulo 29: the smaller solution                           18
+cost 3   the coefficient of x^24 in 1 / ((1 - x)(1 - x^2)(1 - x^5))                  39
+cost 3   batteries of 37 V and 31 V through 3 ohms each on 7 ohms: its voltage       28
+cost 3   a stone of 2 kg at 8 m/s at the top of a circle of 4 m: the tension         12
+cost 3   weights 8, 5, 6, 1 and values 13, 12, 11, 8 in a bag for 8: the best load   20
+```
+
+Each grammar has a test written apart from it, which reads the numbers back from the printed question and finds the answer again in its own way: what a sorting method does by really running it on the list, with the moves, exchanges, passes and comparisons counted as they happen, and a binary search by really searching; a square, a Legendre symbol, a solution of a congruence or a count of square roots by trying every residue, and a power by repeated multiplication; a coefficient by arithmetic on series, with division, multiplication and powers done term by term on the function as it is printed, and, where the coefficient counts something, by counting it as well; a current, a voltage or a power by writing Kirchhoff's laws for the circuit that the sentence describes and solving the equations exactly; a period, a speed or a tension by stepping the motion numerically and measuring it; and a count of routes, a best run, a fewest number of coins, a best path, a longest subsequence or a best load by trying every possibility. The mistaken answers are found again from what each mistake says, the short-sighted ones by really taking the nearest choice at every step, and each has to be far enough from the right answer for WeBWorK to tell them apart.
+
+The tests found no wrong answer. They found these in the first version of the grammars, all put right: a mistake of the circuits whose value did not do what its description says, changed for one that does; a square root of 1 asked modulo a prime, where a composite number is promised (4 of the 80 numbers); a polynomial printed with a term twice, `1 + x + x^2 + ... + x^2` (a fifth of the cubes); answers that could be read off the question: the power in a load equal to its printed resistance (one question in three), a sum of coins that is the largest coin itself, and a bag that holds no two items together, so that the first value of the table is the answer (9 per cent of the bags); and a unit in the plural after 1 in two places. A sweep of every question before the tests had already found one mistaken answer within one per cent of the right one, the time of one turn against an angular speed of 4 pi / 5, which is not asked. The grading in the renderer found nothing.
+
 ## Mistakes the library looks for
 
-Sixty-six grammars say what common mistakes lead to. `rhema run` lists them
+Seventy-two grammars say what common mistakes lead to. `rhema run` lists them
 under each answer, and none of these grammars asks a question in which a
 mistake changes the working and still gives the right answer (section 9 of
 `RHEMA_LANGUAGE_EXTENSIONS.md`).
@@ -1852,6 +1936,120 @@ mistake changes the working and still gives the right answer (section 9 of
 | | `root_not_taken` | divides by the determinant, without taking its square root |
 | | `frequency_given` | gives the angular frequency, not the period |
 | | `coupling_ignored` | solves the second equation as if x were not in it |
+| `sorting.rhm` | `smaller_counted` | counts the numbers in front that are smaller, which stay where they are |
+| | `all_moved` | moves every number in front |
+| | `larger_counted` | counts the larger numbers, not the smaller ones |
+| | `one_not_added` | counts the smaller numbers and does not add 1 for the place itself |
+| | `not_carried` | compares each pair as it stood in the list, without carrying the larger number along |
+| | `whole_sort` | sorts the whole list |
+| | `neighbours_only` | counts only the neighbours that are out of order at the start |
+| | `out_of_place_counted` | counts the numbers that are not in their final place |
+| | `untouched` | leaves the list as it was |
+| | `all_pairs` | compares every number of one list with every number of the other |
+| | `lengths_added` | counts one comparison for every number |
+| | `most_assumed` | gives the most comparisons that two such lists can need |
+| | `worst_case_given` | gives the most positions that a list of this length can need |
+| | `linear_search` | looks at the positions one after another from the left |
+| | `one_step_only` | stops after the first step |
+| | `last_pass_forgotten` | leaves out the last pass, which makes no exchange |
+| | `all_passes` | makes one pass for every number but one, whatever the list |
+| | `always_worst` | compares every pair of numbers, as for a sorted list |
+| | `first_split_only` | counts the comparisons of the first split alone |
+| | `one_pass_only` | makes one pass only |
+| `quadratic_residues.rhm` | `inverse_given` | gives the inverse of the root, not its negative |
+| | `exponents_ignored` | multiplies the two symbols once each, whatever the powers |
+| | `symbols_added` | adds the symbols where they are to be multiplied |
+| | `zero_counted` | counts 0 among the squares |
+| | `larger_given` | gives the larger of the two solutions |
+| | `perfect_squares_only` | counts only the perfect squares of whole numbers |
+| | `nonsquares_counted` | counts the numbers that are not squares |
+| | `rule_inverted` | turns the rule round, and counts the other primes |
+| | `other_rule` | uses the rule that belongs to the other number |
+| | `sign_forgotten` | takes the two symbols to be equal, though both primes leave 3 on division by 4 |
+| | `always_flipped` | changes the sign, though one of the primes leaves 1 on division by 4 |
+| | `fermat_assumed` | gives 1, as Fermat's theorem does for the power p - 1 |
+| | `sign_of_b` | takes the sum of the solutions to be the middle coefficient, without the minus sign |
+| | `two_always` | says two, as for a prime |
+| | `repeats_counted` | counts a prime once for each time it divides the number |
+| | `two_as_prime` | counts 2 as one more prime, like the odd ones |
+| | `exponent_doubled` | uses the power (p + 1) / 2, which gives the number back |
+| | `other_root_given` | gives the other square root |
+| `generating_functions.rhm` | `sign_dropped` | drops the minus sign of the number that x is multiplied by |
+| | `power_as_product` | multiplies the number by n, where its n-th power is meant |
+| | `wrong_lower_index` | chooses k of the n + k - 1, where k - 1 are to be chosen |
+| | `one_not_taken` | chooses from n + k, without taking 1 off |
+| | `shift_ignored` | ignores the power of x on top |
+| | `shift_added` | adds the power of x on top to n, where it is to be taken off |
+| | `factorial_forgotten` | leaves out the factorial underneath |
+| | `power_forgotten` | does not raise the number to the power |
+| | `coefficients_multiplied` | multiplies the coefficients of the two series |
+| | `coefficients_added` | adds the coefficients of the two series |
+| | `unbounded` | takes each factor to go on for ever, as 1 / (1 - x) does |
+| | `one_correction_only` | takes off the ways with one factor too large, and does not put back those with two |
+| | `none_forgotten` | forgets the way that uses none of the larger coins |
+| | `factor_forgotten` | leaves out the factor n + 1 |
+| | `index_not_raised` | multiplies by n, where n + 1 is meant |
+| | `largest_factor_forgotten` | leaves out the last factor underneath |
+| | `ones_forgotten` | counts one way too few for every number of the largest coin |
+| | `numerator_ignored` | ignores the term with x on top |
+| | `signs_kept` | uses the numbers of the denominator with the signs they have there |
+| `circuits.rhm` | `divided_for_multiplied` | divides one quantity by the other, where they are to be multiplied |
+| | `multiplied_for_divided` | multiplies the two quantities, where one is to be divided by the other |
+| | `ratio_inverted` | turns the ratio over |
+| | `rules_exchanged` | uses the rule for resistors in series on resistors in parallel, or the other way round |
+| | `reciprocal_left` | adds the reciprocals and does not turn the sum over |
+| | `square_forgotten` | leaves out the square |
+| | `other_resistor` | gives the share of the other resistor |
+| | `sum_not_used` | divides by the other resistance alone, where the sum of the two belongs |
+| | `own_resistance_used` | shares the current in proportion to each resistor's own resistance |
+| | `equal_split` | shares the current equally |
+| | `all_series` | adds all the resistances, as if every resistor were in series |
+| | `internal_ignored` | leaves out the internal resistance of the battery |
+| | `drop_given` | gives the voltage that is lost inside the battery |
+| | `resistor_rule` | uses the rule that holds for resistors, which is the other way round for capacitors |
+| | `watts_not_changed` | does not change watts into kilowatts |
+| | `one_loop` | treats the circuit as one loop with both batteries and all three resistors in series |
+| | `branches_separate` | lets each battery drive a current through its own resistor and the shared one, as if the other branch were not there |
+| | `total_power` | gives the power of the whole circuit, the internal resistance included |
+| | `opposite_product` | equates the products of neighbouring resistors |
+| | `whole_current_used` | lets the whole current of the battery flow through the one branch |
+| | `battery_voltage_used` | puts the whole voltage of the battery across the one branch |
+| `oscillations.rhm` | `two_pi_forgotten` | leaves out the factor 2 pi |
+| | `period_given` | gives the time of one turn |
+| | `square_forgotten` | leaves out the square |
+| | `multiplied_for_divided` | multiplies by the radius, where it is to be divided by |
+| | `divided_for_multiplied` | divides by the radius, where it is to be multiplied by |
+| | `ratio_inverted` | turns the ratio over |
+| | `root_forgotten` | leaves out the square root |
+| | `square_added` | squares the angular frequency, which gives the greatest acceleration |
+| | `root_not_taken` | gives the square of the speed |
+| | `half_forgotten` | leaves out the half |
+| | `centimetres_kept` | leaves the stretch in centimetres |
+| | `weight_sign` | takes the weight with the wrong sign |
+| | `weight_forgotten` | leaves the weight out |
+| | `displacement_ignored` | gives the greatest speed, whatever the displacement |
+| | `difference_not_squared` | takes the displacement from the amplitude before squaring |
+| | `uniform_motion` | takes the point to move at a steady speed between the two ends |
+| `dynamic_programming.rhm` | `blocks_multiplied` | multiplies the two numbers of blocks |
+| | `crossings_counted` | counts the crossings on each side, where the blocks are to be counted |
+| | `order_ignored` | counts the steps that are used and ignores their order |
+| | `largest_step_forgotten` | leaves out the largest step |
+| | `first_leg_only` | counts the routes as far as the crossing only |
+| | `legs_added` | adds the routes of the two legs, where they are to be multiplied |
+| | `block_ignored` | counts every route, the crossing closed or not |
+| | `through_given` | gives the routes that pass the crossing |
+| | `positives_added` | adds every positive number, neighbours or not |
+| | `whole_sum` | adds the whole list |
+| | `largest_single` | gives the largest number alone |
+| | `greedy_coins` | takes the largest coin as often as it goes, and then the next |
+| | `largest_avoided` | never uses the largest coin |
+| | `greedy_path` | steps to the better of the two neighbours each time, without looking further |
+| | `row_maxima` | takes the largest number of every row, whether they hang together or not |
+| | `run_only` | asks for the numbers to be neighbours in the list |
+| | `greedy_from_first` | starts with the first number and takes every later number that is larger than the last one taken |
+| | `greedy_by_value` | takes the most valuable item that still fits, again and again |
+| | `bag_filled` | fills the bag as full as it can, whatever the values |
+| | `start_not_counted` | leaves out the cost of the square where the path starts |
 
 An integral question of `calculus.rhm`, a modulus question of `complex.rhm`
 and a factoring question list none: their answers are not computed from the

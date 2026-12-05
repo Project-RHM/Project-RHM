@@ -919,6 +919,54 @@
  (deps (glob_files %{project_root}/stdlib/*.rhm))
  (action (chdir %{project_root}/stdlib (run %{test}))))
 
+(test
+ (name rhema_sorting_test)
+ (modules rhema_sorting_test)
+ (package rhema)
+ (libraries rhema str)
+ (deps (glob_files %{project_root}/stdlib/*.rhm))
+ (action (chdir %{project_root}/stdlib (run %{test}))))
+
+(test
+ (name rhema_quadratic_residues_test)
+ (modules rhema_quadratic_residues_test)
+ (package rhema)
+ (libraries rhema str)
+ (deps (glob_files %{project_root}/stdlib/*.rhm))
+ (action (chdir %{project_root}/stdlib (run %{test}))))
+
+(test
+ (name rhema_generating_functions_test)
+ (modules rhema_generating_functions_test)
+ (package rhema)
+ (libraries rhema str)
+ (deps (glob_files %{project_root}/stdlib/*.rhm))
+ (action (chdir %{project_root}/stdlib (run %{test}))))
+
+(test
+ (name rhema_circuits_test)
+ (modules rhema_circuits_test)
+ (package rhema)
+ (libraries rhema str)
+ (deps (glob_files %{project_root}/stdlib/*.rhm))
+ (action (chdir %{project_root}/stdlib (run %{test}))))
+
+(test
+ (name rhema_oscillations_test)
+ (modules rhema_oscillations_test)
+ (package rhema)
+ (libraries rhema str)
+ (deps (glob_files %{project_root}/stdlib/*.rhm))
+ (action (chdir %{project_root}/stdlib (run %{test}))))
+
+(test
+ (name rhema_dynamic_programming_test)
+ (modules rhema_dynamic_programming_test)
+ (package rhema)
+ (libraries rhema str)
+ (deps (glob_files %{project_root}/stdlib/*.rhm))
+ (action (chdir %{project_root}/stdlib (run %{test}))))
+
 ; The library's files are given by name. The test must not list the
 ; directory: the suites run side by side in it, and another one's temporary
 ; grammar may be there one moment and gone the next.

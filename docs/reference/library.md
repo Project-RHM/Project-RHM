@@ -20,7 +20,7 @@ make `x + 2x \cdot \sin x` cost at least 4.
 
 ## Mistakes
 
-Sixty-six grammars say what common mistakes lead to (chapter 9 of the tutorial).
+Seventy-two grammars say what common mistakes lead to (chapter 9 of the tutorial).
 `rhema run` lists them under each answer, and none of these grammars asks a
 question in which a mistake changes the working and still gives the right
 answer.
@@ -454,6 +454,120 @@ answer.
 | | `root_not_taken` | divides by the determinant, without taking its square root |
 | | `frequency_given` | gives the angular frequency, not the period |
 | | `coupling_ignored` | solves the second equation as if x were not in it |
+| `sorting.rhm` | `smaller_counted` | counts the numbers in front that are smaller, which stay where they are |
+| | `all_moved` | moves every number in front |
+| | `larger_counted` | counts the larger numbers, not the smaller ones |
+| | `one_not_added` | counts the smaller numbers and does not add 1 for the place itself |
+| | `not_carried` | compares each pair as it stood in the list, without carrying the larger number along |
+| | `whole_sort` | sorts the whole list |
+| | `neighbours_only` | counts only the neighbours that are out of order at the start |
+| | `out_of_place_counted` | counts the numbers that are not in their final place |
+| | `untouched` | leaves the list as it was |
+| | `all_pairs` | compares every number of one list with every number of the other |
+| | `lengths_added` | counts one comparison for every number |
+| | `most_assumed` | gives the most comparisons that two such lists can need |
+| | `worst_case_given` | gives the most positions that a list of this length can need |
+| | `linear_search` | looks at the positions one after another from the left |
+| | `one_step_only` | stops after the first step |
+| | `last_pass_forgotten` | leaves out the last pass, which makes no exchange |
+| | `all_passes` | makes one pass for every number but one, whatever the list |
+| | `always_worst` | compares every pair of numbers, as for a sorted list |
+| | `first_split_only` | counts the comparisons of the first split alone |
+| | `one_pass_only` | makes one pass only |
+| `quadratic_residues.rhm` | `inverse_given` | gives the inverse of the root, not its negative |
+| | `exponents_ignored` | multiplies the two symbols once each, whatever the powers |
+| | `symbols_added` | adds the symbols where they are to be multiplied |
+| | `zero_counted` | counts 0 among the squares |
+| | `larger_given` | gives the larger of the two solutions |
+| | `perfect_squares_only` | counts only the perfect squares of whole numbers |
+| | `nonsquares_counted` | counts the numbers that are not squares |
+| | `rule_inverted` | turns the rule round, and counts the other primes |
+| | `other_rule` | uses the rule that belongs to the other number |
+| | `sign_forgotten` | takes the two symbols to be equal, though both primes leave 3 on division by 4 |
+| | `always_flipped` | changes the sign, though one of the primes leaves 1 on division by 4 |
+| | `fermat_assumed` | gives 1, as Fermat's theorem does for the power p - 1 |
+| | `sign_of_b` | takes the sum of the solutions to be the middle coefficient, without the minus sign |
+| | `two_always` | says two, as for a prime |
+| | `repeats_counted` | counts a prime once for each time it divides the number |
+| | `two_as_prime` | counts 2 as one more prime, like the odd ones |
+| | `exponent_doubled` | uses the power (p + 1) / 2, which gives the number back |
+| | `other_root_given` | gives the other square root |
+| `generating_functions.rhm` | `sign_dropped` | drops the minus sign of the number that x is multiplied by |
+| | `power_as_product` | multiplies the number by n, where its n-th power is meant |
+| | `wrong_lower_index` | chooses k of the n + k - 1, where k - 1 are to be chosen |
+| | `one_not_taken` | chooses from n + k, without taking 1 off |
+| | `shift_ignored` | ignores the power of x on top |
+| | `shift_added` | adds the power of x on top to n, where it is to be taken off |
+| | `factorial_forgotten` | leaves out the factorial underneath |
+| | `power_forgotten` | does not raise the number to the power |
+| | `coefficients_multiplied` | multiplies the coefficients of the two series |
+| | `coefficients_added` | adds the coefficients of the two series |
+| | `unbounded` | takes each factor to go on for ever, as 1 / (1 - x) does |
+| | `one_correction_only` | takes off the ways with one factor too large, and does not put back those with two |
+| | `none_forgotten` | forgets the way that uses none of the larger coins |
+| | `factor_forgotten` | leaves out the factor n + 1 |
+| | `index_not_raised` | multiplies by n, where n + 1 is meant |
+| | `largest_factor_forgotten` | leaves out the last factor underneath |
+| | `ones_forgotten` | counts one way too few for every number of the largest coin |
+| | `numerator_ignored` | ignores the term with x on top |
+| | `signs_kept` | uses the numbers of the denominator with the signs they have there |
+| `circuits.rhm` | `divided_for_multiplied` | divides one quantity by the other, where they are to be multiplied |
+| | `multiplied_for_divided` | multiplies the two quantities, where one is to be divided by the other |
+| | `ratio_inverted` | turns the ratio over |
+| | `rules_exchanged` | uses the rule for resistors in series on resistors in parallel, or the other way round |
+| | `reciprocal_left` | adds the reciprocals and does not turn the sum over |
+| | `square_forgotten` | leaves out the square |
+| | `other_resistor` | gives the share of the other resistor |
+| | `sum_not_used` | divides by the other resistance alone, where the sum of the two belongs |
+| | `own_resistance_used` | shares the current in proportion to each resistor's own resistance |
+| | `equal_split` | shares the current equally |
+| | `all_series` | adds all the resistances, as if every resistor were in series |
+| | `internal_ignored` | leaves out the internal resistance of the battery |
+| | `drop_given` | gives the voltage that is lost inside the battery |
+| | `resistor_rule` | uses the rule that holds for resistors, which is the other way round for capacitors |
+| | `watts_not_changed` | does not change watts into kilowatts |
+| | `one_loop` | treats the circuit as one loop with both batteries and all three resistors in series |
+| | `branches_separate` | lets each battery drive a current through its own resistor and the shared one, as if the other branch were not there |
+| | `total_power` | gives the power of the whole circuit, the internal resistance included |
+| | `opposite_product` | equates the products of neighbouring resistors |
+| | `whole_current_used` | lets the whole current of the battery flow through the one branch |
+| | `battery_voltage_used` | puts the whole voltage of the battery across the one branch |
+| `oscillations.rhm` | `two_pi_forgotten` | leaves out the factor 2 pi |
+| | `period_given` | gives the time of one turn |
+| | `square_forgotten` | leaves out the square |
+| | `multiplied_for_divided` | multiplies by the radius, where it is to be divided by |
+| | `divided_for_multiplied` | divides by the radius, where it is to be multiplied by |
+| | `ratio_inverted` | turns the ratio over |
+| | `root_forgotten` | leaves out the square root |
+| | `square_added` | squares the angular frequency, which gives the greatest acceleration |
+| | `root_not_taken` | gives the square of the speed |
+| | `half_forgotten` | leaves out the half |
+| | `centimetres_kept` | leaves the stretch in centimetres |
+| | `weight_sign` | takes the weight with the wrong sign |
+| | `weight_forgotten` | leaves the weight out |
+| | `displacement_ignored` | gives the greatest speed, whatever the displacement |
+| | `difference_not_squared` | takes the displacement from the amplitude before squaring |
+| | `uniform_motion` | takes the point to move at a steady speed between the two ends |
+| `dynamic_programming.rhm` | `blocks_multiplied` | multiplies the two numbers of blocks |
+| | `crossings_counted` | counts the crossings on each side, where the blocks are to be counted |
+| | `order_ignored` | counts the steps that are used and ignores their order |
+| | `largest_step_forgotten` | leaves out the largest step |
+| | `first_leg_only` | counts the routes as far as the crossing only |
+| | `legs_added` | adds the routes of the two legs, where they are to be multiplied |
+| | `block_ignored` | counts every route, the crossing closed or not |
+| | `through_given` | gives the routes that pass the crossing |
+| | `positives_added` | adds every positive number, neighbours or not |
+| | `whole_sum` | adds the whole list |
+| | `largest_single` | gives the largest number alone |
+| | `greedy_coins` | takes the largest coin as often as it goes, and then the next |
+| | `largest_avoided` | never uses the largest coin |
+| | `greedy_path` | steps to the better of the two neighbours each time, without looking further |
+| | `row_maxima` | takes the largest number of every row, whether they hang together or not |
+| | `run_only` | asks for the numbers to be neighbours in the list |
+| | `greedy_from_first` | starts with the first number and takes every later number that is larger than the last one taken |
+| | `greedy_by_value` | takes the most valuable item that still fits, again and again |
+| | `bag_filled` | fills the bag as full as it can, whatever the values |
+| | `start_not_counted` | leaves out the cost of the square where the path starts |
 
 The mistakes of `calculus.rhm` concern its derivative questions; an
 integral question lists none. `power_term_by_term` is declared in

@@ -36,6 +36,7 @@ this document is in `DIFFICULTY_BUDGET.zh.md`.
 | `hyperbolic.rhm`, `information_theory.rhm`, `rings_fields.rhm`, `polygons.rhm`, `kinematics.rhm`, `cryptography.rhm` | fixed forms at prices 1 to 3 | 2 | QUESTION_TYPES.md |
 | `functions.rhm`, `forces.rhm`, `work_energy.rhm`, `machine_numbers.rhm`, `partitions.rhm`, `proportion.rhm` | fixed forms at prices 1 to 3 | 2 | QUESTION_TYPES.md |
 | `inverse_trig.rhm`, `discrete_distributions.rhm`, `transformations.rhm`, `binary_trees.rhm`, `network_flows.rhm`, `ode_systems.rhm` | fixed forms at prices 1 to 3 | 2 | QUESTION_TYPES.md |
+| `sorting.rhm`, `quadratic_residues.rhm`, `generating_functions.rhm`, `circuits.rhm`, `oscillations.rhm`, `dynamic_programming.rhm` | fixed forms at prices 1 to 3 | 2 | QUESTION_TYPES.md |
 | `partial_fractions.rhm`, `taylor.rhm`, `inequality.rhm`, `partial_derivatives.rhm`, `row_reduction.rhm`, `base_conversion.rhm`, `definite_integral.rhm` | fixed forms at prices 1 to 3, questions built from priced parts at 4 to 8 | 2 | 12 |
 
 > **Sets in the language.** Since the `set` declaration

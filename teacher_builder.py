@@ -77,6 +77,9 @@ TITLES = {
     "inverse_trig": "Inverse trigonometric functions", "discrete_distributions": "Discrete distributions",
     "transformations": "Transformations of the plane", "binary_trees": "Binary trees and heaps",
     "network_flows": "Network flows and project networks", "ode_systems": "Systems of differential equations",
+    "sorting": "Sorting and searching", "quadratic_residues": "Quadratic residues",
+    "generating_functions": "Generating functions", "circuits": "Electric circuits",
+    "oscillations": "Circular motion and oscillations", "dynamic_programming": "Dynamic programming",
 }
 
 
