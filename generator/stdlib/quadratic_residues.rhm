@@ -1,0 +1,271 @@
+# ==========================================================================
+#  Quadratic residues
+#
+#  Squares modulo a prime: the other solution of x^2 = a, a Legendre
+#  symbol of a product, the number of squares, the smaller square root,
+#  the squares in a list of numbers, the primes for which -1 or 2 is a
+#  square, the law of quadratic reciprocity, Euler's criterion, a
+#  quadratic congruence, the square roots of 1 modulo a composite
+#  number, and a square root found as a power. It goes on from
+#  number_theory.rhm and modular_arithmetic.rhm.
+#
+#  The primes are 7 to 67. A number is a square modulo p when it is not
+#  a multiple of p and is congruent to the square of some number; the
+#  Legendre symbol (a / p) is 1 for a square and -1 for a number that is
+#  not one. Solutions are given among 0, ..., p - 1.
+#
+#  Eighteen mistakes are looked for: giving the inverse for the other
+#  root, ignoring the powers in a product, adding symbols, counting 0
+#  among the squares, giving the larger root, counting perfect squares
+#  only, counting the numbers that are not squares, turning a rule round,
+#  using the rule for the other number, forgetting the sign of
+#  reciprocity or always changing it, taking Fermat's theorem for
+#  Euler's criterion, taking the sign of the middle coefficient wrongly,
+#  saying two roots always, counting a prime twice, counting 2 as an odd
+#  prime, doubling the power, and giving the other root.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the other solution of x^2 = a, the Legendre symbol of a product
+#       of powers, the number of squares modulo a prime
+#    2  the smaller square root, the squares in a list of five numbers,
+#       the primes of a list for which -1 or 2 is a square, a symbol by
+#       the law of reciprocity, the value of Euler's criterion
+#    3  the smaller solution of a quadratic congruence, the number of
+#       square roots of 1 modulo a composite number, a square root as a
+#       power
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake inverse_given "gives the inverse of the root, not its negative"
+mistake exponents_ignored "multiplies the two symbols once each, whatever the powers"
+mistake symbols_added "adds the symbols where they are to be multiplied"
+mistake zero_counted "counts 0 among the squares"
+mistake larger_given "gives the larger of the two solutions"
+mistake perfect_squares_only "counts only the perfect squares of whole numbers"
+mistake nonsquares_counted "counts the numbers that are not squares"
+mistake rule_inverted "turns the rule round, and counts the other primes"
+mistake other_rule "uses the rule that belongs to the other number"
+mistake sign_forgotten "takes the two symbols to be equal, though both primes leave 3 on division by 4"
+mistake always_flipped "changes the sign, though one of the primes leaves 1 on division by 4"
+mistake fermat_assumed "gives 1, as Fermat's theorem does for the power p - 1"
+mistake sign_of_b "takes the sum of the solutions to be the middle coefficient, without the minus sign"
+mistake two_always "says two, as for a prime"
+mistake repeats_counted "counts a prime once for each time it divides the number"
+mistake two_as_prime "counts 2 as one more prime, like the odd ones"
+mistake exponent_doubled "uses the power (p + 1) / 2, which gives the number back"
+mistake other_root_given "gives the other square root"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A prime from 7 to 67.
+synth prime on P
+
+start Q
+
+P -> integer_between(1, 16) {
+  prime = cond($1.value = 1, 7, cond($1.value = 2, 11, cond($1.value = 3, 13, cond($1.value = 4, 17, cond($1.value = 5, 19, cond($1.value = 6, 23, cond($1.value = 7, 29,
+          cond($1.value = 8, 31, cond($1.value = 9, 37, cond($1.value = 10, 41, cond($1.value = 11, 43, cond($1.value = 12, 47, cond($1.value = 13, 53,
+          cond($1.value = 14, 59, cond($1.value = 15, 61, 67)))))))))))))))
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# The two solutions of x^2 = a are r and p - r. The inverse of r is
+# listed as a mistake unless it is r itself.
+Q -> "other" P integer_between(1, 66) when cost = 1 weight 2 {
+  cost = -1
+  kind = "other_root"
+  let p = $2.prime
+  let r = 1 + $3.value % (p - 1)
+  let turned = mod_inverse(r, p)
+  text = "The number [`" ++ str(r) ++ "`] is one solution of [`x^2 \equiv " ++ str(pow_mod(r, 2, p)) ++ " \pmod{" ++ str(p) ++ "}`]. Find the other solution among [`0, 1, \ldots, "
+         ++ str(p - 1) ++ "`]."
+  answer_value = p - r
+  mistake inverse_given answer_value = cond(turned = r, answer_value, turned)
+}
+
+# The symbol of a product is the product of the symbols: (a^i b^j / p)
+# is (a / p)^i (b / p)^j. The two numbers are 2, 3, 5, 6 or 7.
+Q -> "product" P integer_between(1, 5) integer_between(1, 5) integer_between(1, 2) integer_between(1, 2) when cost = 1 weight 2 {
+  cost = -1
+  kind = "symbol_product"
+  let p = $2.prime
+  let a = cond($3.value = 1, 2, cond($3.value = 2, 3, cond($3.value = 3, 5, cond($3.value = 4, 6, 7))))
+  let b = cond($4.value = 1, 2, cond($4.value = 2, 3, cond($4.value = 3, 5, cond($4.value = 4, 6, 7))))
+  let i = $5.value
+  let j = $6.value
+  require a != b and p != 7
+  let s = cond(pow_mod(a, (p - 1) / 2, p) = 1, 1, -1)
+  let t = cond(pow_mod(b, (p - 1) / 2, p) = 1, 1, -1)
+  text = "The Legendre symbols [`\left(\frac{" ++ str(a) ++ "}{" ++ str(p) ++ "}\right) = " ++ str(s) ++ "`] and [`\left(\frac{" ++ str(b) ++ "}{" ++ str(p) ++ "}\right) = " ++ str(t)
+         ++ "`] are known. Find [`\left(\frac{" ++ str(a ^ i * b ^ j) ++ "}{" ++ str(p) ++ "}\right)`]."
+  answer_value = s ^ i * t ^ j
+  mistake exponents_ignored answer_value = s * t
+  mistake symbols_added answer_value = i * s + j * t
+}
+
+# Half of the numbers 1, ..., p - 1 are squares.
+Q -> "count" P when cost = 1 {
+  cost = -1
+  kind = "square_count"
+  let p = $2.prime
+  text = "How many of the numbers [`1, 2, \ldots, " ++ str(p - 1) ++ "`] are squares modulo the prime [`" ++ str(p) ++ "`]?"
+  answer_value = (p - 1) / 2
+  mistake zero_counted answer_value = (p + 1) / 2
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# The number a is the square of r, which is larger than p, so a is not a
+# perfect square and the root has to be looked for. The prime is 31 at
+# most.
+Q -> "root" integer_between(1, 8) integer_between(1, 14) when cost = 2 weight 2 {
+  cost = -2
+  kind = "smaller_root"
+  let p = cond($2.value = 1, 7, cond($2.value = 2, 11, cond($2.value = 3, 13, cond($2.value = 4, 17, cond($2.value = 5, 19, cond($2.value = 6, 23, cond($2.value = 7, 29, 31)))))))
+  let r = 2 + $3.value % ((p - 3) / 2)
+  require r * r > p
+  text = "Find the smaller of the two solutions of [`x^2 \equiv " ++ str(pow_mod(r, 2, p)) ++ " \pmod{" ++ str(p) ++ "}`] among [`1, 2, \ldots, " ++ str(p - 1) ++ "`]."
+  answer_value = r
+  mistake larger_given answer_value = p - r
+}
+
+# Five different numbers from 2 to p - 1, for p = 11, 13, 17, 19 or 23. A
+# number is a square modulo p exactly when its power (p - 1) / 2 is 1.
+Q -> "listed" integer_between(1, 5) integer_between(0, 99) integer_between(0, 99) integer_between(0, 99) integer_between(0, 99) integer_between(0, 99) when cost = 2 weight 2 {
+  cost = -2
+  kind = "squares_in_list"
+  let p = cond($2.value = 1, 11, cond($2.value = 2, 13, cond($2.value = 3, 17, cond($2.value = 4, 19, 23))))
+  let a = 2 + $3.value % (p - 2)
+  let b = 2 + $4.value % (p - 2)
+  let c = 2 + $5.value % (p - 2)
+  let d = 2 + $6.value % (p - 2)
+  let e = 2 + $7.value % (p - 2)
+  require a != b and a != c and a != d and a != e and b != c and b != d and b != e and c != d and c != e and d != e
+  let h = (p - 1) / 2
+  let squares = cond(pow_mod(a, h, p) = 1, 1, 0) + cond(pow_mod(b, h, p) = 1, 1, 0) + cond(pow_mod(c, h, p) = 1, 1, 0) + cond(pow_mod(d, h, p) = 1, 1, 0)
+                + cond(pow_mod(e, h, p) = 1, 1, 0)
+  text = "How many of the numbers [`" ++ str(a) ++ ", " ++ str(b) ++ ", " ++ str(c) ++ ", " ++ str(d) ++ ", " ++ str(e) ++ "`] are squares modulo the prime [`" ++ str(p) ++ "`]?"
+  answer_value = squares
+  mistake perfect_squares_only answer_value = cond(a = 4 or a = 9 or a = 16, 1, 0) + cond(b = 4 or b = 9 or b = 16, 1, 0) + cond(c = 4 or c = 9 or c = 16, 1, 0)
+                                              + cond(d = 4 or d = 9 or d = 16, 1, 0) + cond(e = 4 or e = 9 or e = 16, 1, 0)
+  mistake nonsquares_counted answer_value = 5 - squares
+}
+
+# -1 is a square modulo the primes that leave 1 on division by 4, and 2
+# modulo those that leave 1 or 7 on division by 8.
+Q -> "primes" P P P P P integer_between(0, 1) when cost = 2 weight 3 {
+  cost = -2
+  kind = cond($7.value = 0, "minus_one_primes", "two_primes")
+  let a = $2.prime
+  let b = $3.prime
+  let c = $4.prime
+  let d = $5.prime
+  let e = $6.prime
+  require a != b and a != c and a != d and a != e and b != c and b != d and b != e and c != d and c != e and d != e
+  let fours = cond(a % 4 = 1, 1, 0) + cond(b % 4 = 1, 1, 0) + cond(c % 4 = 1, 1, 0) + cond(d % 4 = 1, 1, 0) + cond(e % 4 = 1, 1, 0)
+  let eights = cond(a % 8 = 1 or a % 8 = 7, 1, 0) + cond(b % 8 = 1 or b % 8 = 7, 1, 0) + cond(c % 8 = 1 or c % 8 = 7, 1, 0) + cond(d % 8 = 1 or d % 8 = 7, 1, 0)
+               + cond(e % 8 = 1 or e % 8 = 7, 1, 0)
+  text = "For how many of the primes [`" ++ str(a) ++ ", " ++ str(b) ++ ", " ++ str(c) ++ ", " ++ str(d) ++ ", " ++ str(e) ++ "`] is [`" ++ cond($7.value = 0, "-1", "2")
+         ++ "`] a square modulo the prime?"
+  answer_value = cond($7.value = 0, fours, eights)
+  mistake rule_inverted answer_value = cond($7.value = 0, 5 - fours, 5 - eights)
+  mistake other_rule answer_value = cond($7.value = 0, eights, fours)
+}
+
+# (p / q) and (q / p) are equal unless both primes leave 3 on division by
+# 4, and then they are opposite.
+Q -> "reciprocity" P P when cost = 2 {
+  cost = -2
+  kind = "reciprocity"
+  let p = $2.prime
+  let q = $3.prime
+  require p != q
+  let known = cond(pow_mod(q, (p - 1) / 2, p) = 1, 1, -1)
+  let both = p % 4 = 3 and q % 4 = 3
+  text = "The primes [`" ++ str(p) ++ "`] and [`" ++ str(q) ++ "`] have [`\left(\frac{" ++ str(q) ++ "}{" ++ str(p) ++ "}\right) = " ++ str(known)
+         ++ "`]. Use the law of quadratic reciprocity to find [`\left(\frac{" ++ str(p) ++ "}{" ++ str(q) ++ "}\right)`]."
+  answer_value = cond(both, -known, known)
+  mistake sign_forgotten answer_value = cond(both, known, answer_value)
+  mistake always_flipped answer_value = cond(both, answer_value, -known)
+}
+
+# Euler's criterion: the power (p - 1) / 2 of a is 1 for a square and
+# p - 1, which is -1, for a number that is not one. The prime is 31 at
+# most.
+Q -> "criterion" integer_between(1, 8) integer_between(0, 27) when cost = 2 {
+  cost = -2
+  kind = "criterion_value"
+  let p = cond($2.value = 1, 7, cond($2.value = 2, 11, cond($2.value = 3, 13, cond($2.value = 4, 17, cond($2.value = 5, 19, cond($2.value = 6, 23, cond($2.value = 7, 29, 31)))))))
+  let a = 2 + $3.value % (p - 3)
+  text = "Find the number among [`0, 1, \ldots, " ++ str(p - 1) ++ "`] that [`" ++ str(a) ++ "^{" ++ str((p - 1) / 2) ++ "}`] is congruent to modulo the prime [`" ++ str(p) ++ "`]."
+  answer_value = pow_mod(a, (p - 1) / 2, p)
+  mistake fermat_assumed answer_value = 1
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# The congruence is (x - r)(x - s) = 0 with r < s, written out: the
+# middle coefficient is -(r + s) and the last is r s, both reduced and
+# neither 0. With the sign of the middle coefficient wrong the solutions
+# would be p - s and p - r. The prime is 31 at most.
+Q -> "congruence" integer_between(1, 8) integer_between(0, 99) integer_between(0, 99) when cost = 3 {
+  cost = -3
+  kind = "quadratic_congruence"
+  let p = cond($2.value = 1, 7, cond($2.value = 2, 11, cond($2.value = 3, 13, cond($2.value = 4, 17, cond($2.value = 5, 19, cond($2.value = 6, 23, cond($2.value = 7, 29, 31)))))))
+  let r = 1 + $3.value % (p - 2)
+  let s = r + 1 + $4.value % (p - 1 - r)
+  let middle = pow_mod(p * 2 - r - s, 1, p)
+  let last = pow_mod(r * s, 1, p)
+  require middle != 0
+  text = "Find the smaller of the two solutions of [`x^2 + " ++ cond(middle = 1, "", str(middle)) ++ "x + " ++ str(last) ++ " \equiv 0 \pmod{" ++ str(p)
+         ++ "}`] among [`0, 1, \ldots, " ++ str(p - 1) ++ "`]."
+  answer_value = r
+  mistake larger_given answer_value = s
+  mistake sign_of_b answer_value = p - s
+}
+
+# Modulo an odd prime power there are two square roots of 1, modulo 2
+# one, modulo 4 two and modulo 8 or a higher power of 2 four; modulo a
+# product of such numbers without common factors the counts are
+# multiplied. The number is 2^e 3^a 5^b 7^c 11^d, not above 2000, with an
+# odd prime in it, and not a prime itself.
+Q -> "roots_of_one" integer_between(0, 3) integer_between(0, 2) integer_between(0, 1) integer_between(0, 1) integer_between(0, 1) when cost = 3 {
+  cost = -3
+  kind = "roots_of_one"
+  let e = $2.value
+  let a = $3.value
+  let odd = cond(a > 0, 1, 0) + $4.value + $5.value + $6.value
+  let n = 2 ^ e * 3 ^ a * 5 ^ $4.value * 7 ^ $5.value * 11 ^ $6.value
+  require odd > 0 and n <= 2000 and e + a + $4.value + $5.value + $6.value > 1
+  let twos = cond(e <= 1, 1, cond(e = 2, 2, 4))
+  text = "How many solutions has [`x^2 \equiv 1 \pmod{" ++ str(n) ++ "}`] among [`0, 1, \ldots, " ++ str(n - 1) ++ "`]?"
+  answer_value = 2 ^ odd * twos
+  mistake two_always answer_value = 2
+  mistake repeats_counted answer_value = 2 ^ (a + $4.value + $5.value + $6.value) * twos
+  mistake two_as_prime answer_value = 2 ^ (odd + cond(e > 0, 1, 0))
+}
+
+# For a prime p that leaves 3 on division by 4, the power (p + 1) / 4 of
+# a square a is a square root of a. The primes are 7, 11, 19, 23, 31,
+# 43, 47 and 59, and a is the square of a number from 2 to p - 2.
+Q -> "power_root" integer_between(1, 8) integer_between(0, 56) when cost = 3 {
+  cost = -3
+  kind = "root_by_power"
+  let p = cond($2.value = 1, 7, cond($2.value = 2, 11, cond($2.value = 3, 19, cond($2.value = 4, 23, cond($2.value = 5, 31, cond($2.value = 6, 43, cond($2.value = 7, 47, 59)))))))
+  let a = pow_mod(2 + $3.value % (p - 3), 2, p)
+  let found = pow_mod(a, (p + 1) / 4, p)
+  text = "The prime [`" ++ str(p) ++ "`] leaves [`3`] on division by [`4`], so for a square [`a`] modulo it the power [`a^{" ++ str((p + 1) / 4)
+         ++ "}`] is a square root of [`a`]. Find the number among [`0, 1, \ldots, " ++ str(p - 1) ++ "`] that [`" ++ str(a) ++ "^{" ++ str((p + 1) / 4) ++ "}`] is congruent to."
+  answer_value = found
+  mistake exponent_doubled answer_value = a
+  mistake other_root_given answer_value = p - found
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

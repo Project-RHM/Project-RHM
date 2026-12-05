@@ -1,0 +1,296 @@
+# ==========================================================================
+#  Inverse trigonometric functions
+#
+#  The arcsine, the arccosine and the arctangent: a principal value, a
+#  trigonometric function of an inverse one, an angle brought back into
+#  the range of the inverse function, a double and a half angle, the
+#  tangent of a sum of two arctangents, the sine or the cosine of a sum
+#  of two angles, the slope of the graph of an inverse function, and the
+#  two integrals that lead to an arctangent and to an arcsine. It goes on
+#  from trigonometry.rhm and integration_techniques.rhm.
+#
+#  Angles are in radians, and an angle that is asked for is a multiple of
+#  pi by a fraction with denominator 12 at most. The arcsine takes values
+#  from -pi/2 to pi/2, the arccosine from 0 to pi, and the arctangent
+#  strictly between -pi/2 and pi/2. Where a ratio of sides is needed it
+#  comes from a right-angled triangle with whole sides: 3, 4, 5; 5, 12,
+#  13; 8, 15, 17; 7, 24, 25; 20, 21, 29; or 9, 40, 41.
+#
+#  Seventeen mistakes are looked for: taking the arccosine to be odd,
+#  reading the angle off the other function, cancelling a function
+#  against the inverse of another, turning a ratio over, taking half a
+#  turn off where a reflection is needed, doubling or halving outside
+#  instead of the angle, adding the tangents or the values of a sum,
+#  taking the wrong sign in a sum formula, leaving out the factor of the
+#  chain rule, squaring x alone, losing the sign or the square root in a
+#  derivative, and leaving out or putting in the factor 1/a of an
+#  integral.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  a principal value of the arcsine, the arccosine or the
+#       arctangent; a trigonometric function of an inverse one
+#    2  an angle brought back into range, a double angle, the slope of
+#       the graph of arctan(kx), of the arcsine or of the arccosine, the
+#       tangent of a sum or a difference of two arctangents
+#    3  the tangent of half an angle, the sine or the cosine of a sum of
+#       two angles, an integral that gives an arctangent, an integral
+#       that gives an arcsine
+# ==========================================================================
+
+attribute cost = 2 split
+
+let pi = formula_pi()
+let exact = " Give the exact value, with [`\pi`] written as pi where it is needed."
+
+mistake odd_assumed "takes the arccosine to be odd, like the arcsine"
+mistake co_function "reads the angle off the other function, the sine for the cosine or one tangent for the other"
+mistake functions_cancelled "cancels the function against an inverse that is not its own, and gives what stands inside"
+mistake ratio_inverted "turns the ratio of the two sides over"
+mistake half_turn_taken "takes half a turn off the angle, which is right for the tangent alone"
+mistake doubled_outside "doubles the value instead of the angle"
+mistake chain_factor_forgotten "leaves out the factor that the chain rule gives"
+mistake inside_not_squared "squares x alone, not the whole of what stands inside"
+mistake sign_lost "leaves out the minus sign of the derivative of the arccosine"
+mistake root_forgotten "leaves out the square root"
+mistake tangents_added "adds or takes away the two tangents, with nothing underneath"
+mistake denominator_sign "takes the wrong sign underneath"
+mistake halved_outside "halves the tangent instead of the angle"
+mistake values_added "adds the two sines, or the two cosines"
+mistake sum_formula_sign "takes the sign that belongs to the formula for a difference"
+mistake scale_forgotten "leaves out the factor 1/a in front of the arctangent"
+mistake scale_wrongly_used "puts a factor 1/a in front of the arcsine, as for the arctangent"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A right-angled triangle with whole sides, seen from one of its acute
+# angles: the side opposite the angle, the side next to it, and the
+# longest side.
+synth opposite on T
+synth adjacent on T
+synth longest on T
+
+start Q
+
+T -> integer_between(1, 6) integer_between(0, 1) {
+  let p = cond($1.value = 1, 3, cond($1.value = 2, 5, cond($1.value = 3, 8, cond($1.value = 4, 7, cond($1.value = 5, 20, 9)))))
+  let q = cond($1.value = 1, 4, cond($1.value = 2, 12, cond($1.value = 3, 15, cond($1.value = 4, 24, cond($1.value = 5, 21, 40)))))
+  opposite = cond($2.value = 0, p, q)
+  adjacent = cond($2.value = 0, q, p)
+  longest = cond($1.value = 1, 5, cond($1.value = 2, 13, cond($1.value = 3, 17, cond($1.value = 4, 25, cond($1.value = 5, 29, 41)))))
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# The angles are counted in twelfths of pi. The arcsine of 1/2, of root 2
+# over 2, of root 3 over 2 and of 1 is 2, 3, 4 and 6 twelfths; the
+# arccosine of the first three is 4, 3 and 2 twelfths, of 0 it is 6 and of
+# -1 it is 12; the arctangent of 1 over root 3, of 1 and of root 3 is 2, 3
+# and 4 twelfths. The arcsine and the arctangent are odd, and the
+# arccosine of -x is pi less the arccosine of x. No angle asked for is 0;
+# taking the arccosine to be odd gives 0 for the arccosine of -1.
+Q -> "principal" integer_between(1, 3) integer_between(1, 4) integer_between(0, 1) when cost = 1 weight 2 {
+  cost = -1
+  let f = $2.value
+  let i = cond(f = 3, 1 + ($3.value - 1) % 3, $3.value)
+  let minus = $4.value = 1
+  let last = f != 3 and i = 4
+  kind = cond(f = 1, "arcsine_value", cond(f = 2, "arccosine_value", "arctangent_value"))
+  let base = cond(f = 1, cond(i = 1, 2, cond(i = 2, 3, cond(i = 3, 4, 6))),
+                  cond(f = 2, cond(i = 1, 4, cond(i = 2, 3, cond(i = 3, 2, 6))), cond(i = 1, 2, cond(i = 2, 3, 4))))
+  let twelfths = cond(f = 2, cond(i = 4, cond(minus, 12, 6), cond(minus, 12 - base, base)), cond(minus, -base, base))
+  let other = cond(f = 2, cond(minus, 6 + base, 6 - base), cond(minus, base - 6, 6 - base))
+  let inside = cond(f = 3, cond(i = 1, "\frac{1}{\sqrt{3}}", cond(i = 2, "1", "\sqrt{3}")),
+                    cond(i = 1, "\frac{1}{2}", cond(i = 2, "\frac{\sqrt{2}}{2}", cond(i = 3, "\frac{\sqrt{3}}{2}", cond(f = 1, "1", cond(minus, "1", "0"))))))
+  text = "Find [`" ++ cond(f = 1, "\arcsin", cond(f = 2, "\arccos", "\arctan")) ++ "\left(" ++ cond(minus, "-", "") ++ inside ++ "\right)`]." ++ exact
+  answer_value = plain(formula_multiply(formula_constant(twelfths / 12), pi))
+  mistake odd_assumed answer_value = cond(f = 2 and minus, cond(i = 4, plain(0), plain(formula_multiply(formula_constant(-base / 12), pi))), answer_value)
+  mistake co_function answer_value = cond(last, answer_value, plain(formula_multiply(formula_constant(other / 12), pi)))
+}
+
+# The angle has the sides of a triangle, so each of its ratios is known:
+# the sine is opposite over longest, the cosine adjacent over longest and
+# the tangent opposite over adjacent. The outer function is never the one
+# that the inverse undoes.
+Q -> "ratio" T integer_between(1, 3) integer_between(1, 2) when cost = 1 weight 3 {
+  cost = -1
+  kind = "composite_ratio"
+  let o = $2.opposite
+  let a = $2.adjacent
+  let h = $2.longest
+  let g = $3.value
+  let f = cond(g = 1, $4.value + 1, cond(g = 2, cond($4.value = 1, 1, 3), $4.value))
+  let inside = cond(g = 1, o / h, cond(g = 2, a / h, o / a))
+  text = "Find [`" ++ cond(f = 1, "\sin", cond(f = 2, "\cos", "\tan")) ++ "\left(" ++ cond(g = 1, "\arcsin ", cond(g = 2, "\arccos ", "\arctan "))
+         ++ number_latex(inside) ++ "\right)`]."
+  answer_value = cond(f = 1, o / h, cond(f = 2, a / h, o / a))
+  mistake functions_cancelled answer_value = inside
+  mistake ratio_inverted answer_value = cond(f = 3, a / o, answer_value)
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# The angle is m twelfths of pi, outside the range of the inverse
+# function. The arcsine of its sine is pi less the angle up to 18
+# twelfths and the angle less a whole turn after that; the arccosine of
+# its cosine is a whole turn less the angle; the arctangent of its
+# tangent is the angle less half a turn up to 18 twelfths and less a
+# whole turn after that. The angle is not pi, where the answer would be
+# 0, nor 3 pi / 2 for the tangent, which has no value there.
+Q -> "range" integer_between(1, 3) integer_between(7, 23) when cost = 2 weight 2 {
+  cost = -2
+  kind = "back_in_range"
+  let f = $2.value
+  let m = cond(f = 2, 13 + ($3.value - 7) % 11, $3.value)
+  require m != 12
+  require not (f = 3 and m = 18)
+  let back = cond(f = 1, cond(m <= 18, 12 - m, m - 24), cond(f = 2, 24 - m, cond(m < 18, m - 12, m - 24)))
+  let shared = gcd(m, 12)
+  let name = cond(f = 1, "\sin", cond(f = 2, "\cos", "\tan"))
+  text = "Find [`\arc" ++ cond(f = 1, "sin", cond(f = 2, "cos", "tan")) ++ "\left(" ++ name ++ " \frac{" ++ str(m / shared) ++ " \pi}{" ++ str(12 / shared)
+         ++ "}\right)`]." ++ exact
+  answer_value = plain(formula_multiply(formula_constant(back / 12), pi))
+  mistake functions_cancelled answer_value = plain(formula_multiply(formula_constant(m / 12), pi))
+  mistake half_turn_taken answer_value = cond(f = 2 or (f = 1 and m <= 18), plain(formula_multiply(formula_constant((m - 12) / 12), pi)), answer_value)
+}
+
+# With the sides o, a and h of the triangle: sin 2t = 2 o a / h^2,
+# cos 2t = 2 a^2 / h^2 - 1 = 1 - 2 o^2 / h^2, tan 2t = 2 o a / (a^2 - o^2).
+# Doubling the value instead of the angle is listed as a mistake even
+# where it gives more than 1: who makes it does not look at the size.
+Q -> "double" T integer_between(1, 4) when cost = 2 weight 2 {
+  cost = -2
+  kind = "double_angle"
+  let o = $2.opposite
+  let a = $2.adjacent
+  let h = $2.longest
+  let v = $3.value
+  text = "Find [`" ++ cond(v = 1, "\sin\left(2 \arcsin " ++ number_latex(o / h), cond(v = 2, "\cos\left(2 \arccos " ++ number_latex(a / h),
+         cond(v = 3, "\cos\left(2 \arcsin " ++ number_latex(o / h), "\tan\left(2 \arctan " ++ number_latex(o / a)))) ++ "\right)`]."
+  answer_value = cond(v = 1, 2 * o * a / h ^ 2, cond(v = 2, 2 * a ^ 2 / h ^ 2 - 1, cond(v = 3, 1 - 2 * o ^ 2 / h ^ 2, 2 * o * a / (a ^ 2 - o ^ 2))))
+  mistake doubled_outside answer_value = cond(v = 1, 2 * o / h, cond(v = 2, 2 * a / h, cond(v = 3, 2 * a / h, 2 * o / a)))
+}
+
+# The derivative of arctan(kx) is k / (1 + k^2 x^2).
+Q -> "arctangent_slope" integer_between(2, 7) integer_between(1, 5) when cost = 2 {
+  cost = -2
+  kind = "arctangent_slope"
+  let k = $2.value
+  let c = $3.value
+  text = "Find the slope of the graph of [`y = \arctan(" ++ str(k) ++ "x)`] at [`x = " ++ str(c) ++ "`]."
+  answer_value = k / (1 + k ^ 2 * c ^ 2)
+  mistake chain_factor_forgotten answer_value = 1 / (1 + k ^ 2 * c ^ 2)
+  mistake inside_not_squared answer_value = k / (1 + c ^ 2)
+}
+
+# The derivative of the arcsine is 1 over the root of 1 - x^2, and that of
+# the arccosine is the same with a minus sign. At x = o / h the root is
+# a / h.
+Q -> "arcsine_slope" T integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = cond($3.value = 0, "arcsine_slope", "arccosine_slope")
+  let o = $2.opposite
+  let a = $2.adjacent
+  let h = $2.longest
+  text = "Find the slope of the graph of [`y = " ++ cond($3.value = 0, "\arcsin", "\arccos") ++ " x`] at [`x = " ++ number_latex(o / h) ++ "`]."
+  answer_value = cond($3.value = 0, h / a, -h / a)
+  mistake sign_lost answer_value = cond($3.value = 0, answer_value, h / a)
+  mistake root_forgotten answer_value = cond($3.value = 0, h ^ 2 / a ^ 2, -(h ^ 2) / a ^ 2)
+}
+
+# tan(s + t) = (tan s + tan t) / (1 - tan s tan t), and with the other
+# two signs for a difference. The two tangents are 1/3, 1/2, 2, 3, 4 or
+# 5; for a sum their product is not 1, where the tangent has no value,
+# and for a difference they are not the same.
+Q -> "tangent_sum" integer_between(1, 6) integer_between(1, 6) integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = "tangent_of_sum"
+  let a = cond($2.value = 1, 1 / 3, cond($2.value = 2, 1 / 2, $2.value - 1))
+  let b = cond($3.value = 1, 1 / 3, cond($3.value = 2, 1 / 2, $3.value - 1))
+  let plus = $4.value = 0
+  require cond(plus, a * b != 1, a != b)
+  text = "Find [`\tan\left(\arctan " ++ number_latex(a) ++ cond(plus, " + ", " - ") ++ "\arctan " ++ number_latex(b) ++ "\right)`]."
+  answer_value = cond(plus, (a + b) / (1 - a * b), (a - b) / (1 + a * b))
+  mistake tangents_added answer_value = cond(plus, a + b, a - b)
+  mistake denominator_sign answer_value = cond(plus, (a + b) / (1 + a * b), cond(a * b = 1, answer_value, (a - b) / (1 - a * b)))
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# tan(t / 2) = (1 - cos t) / sin t = (h - a) / o, whichever inverse
+# function names the angle.
+Q -> "half" T integer_between(1, 3) when cost = 3 weight 2 {
+  cost = -3
+  kind = "half_angle"
+  let o = $2.opposite
+  let a = $2.adjacent
+  let h = $2.longest
+  let g = $3.value
+  text = "Find [`\tan\left(\frac{1}{2} " ++ cond(g = 1, "\arcsin " ++ number_latex(o / h), cond(g = 2, "\arccos " ++ number_latex(a / h), "\arctan " ++ number_latex(o / a)))
+         ++ "\right)`]."
+  answer_value = (h - a) / o
+  mistake halved_outside answer_value = o / (2 * a)
+}
+
+# Two angles, each named by an inverse function of a ratio of its
+# triangle. sin(s + t) = sin s cos t + cos s sin t and cos(s + t) =
+# cos s cos t - sin s sin t. The two angles do not add up to a right
+# angle, where the answers would be 1 and 0. Adding the two values is
+# listed as a mistake even where the sum is more than 1.
+Q -> "sum" T T integer_between(1, 3) integer_between(1, 3) integer_between(0, 1) when cost = 3 weight 4 {
+  cost = -3
+  kind = cond($6.value = 0, "sine_of_sum", "cosine_of_sum")
+  let o = $2.opposite
+  let a = $2.adjacent
+  let h = $2.longest
+  let p = $3.opposite
+  let q = $3.adjacent
+  let r = $3.longest
+  require a * q != o * p
+  let first = cond($4.value = 1, "\arcsin " ++ number_latex(o / h), cond($4.value = 2, "\arccos " ++ number_latex(a / h), "\arctan " ++ number_latex(o / a)))
+  let second = cond($5.value = 1, "\arcsin " ++ number_latex(p / r), cond($5.value = 2, "\arccos " ++ number_latex(q / r), "\arctan " ++ number_latex(p / q)))
+  text = "Find [`" ++ cond($6.value = 0, "\sin", "\cos") ++ "\left(" ++ first ++ " + " ++ second ++ "\right)`]."
+  answer_value = cond($6.value = 0, (o * q + a * p) / (h * r), (a * q - o * p) / (h * r))
+  mistake values_added answer_value = cond($6.value = 0, o / h + p / r, a / h + q / r)
+  mistake sum_formula_sign answer_value = cond($6.value = 0, (o * q - a * p) / (h * r), (a * q + o * p) / (h * r))
+}
+
+# The integral of k / (a^2 + x^2) is (k / a) arctan(x / a). From 0 to a
+# the arctangent grows by pi/4, from 0 to a root 3 by pi/3, and from a to
+# a root 3 by pi/12.
+Q -> "arctangent_integral" integer_between(2, 6) integer_between(1, 6) integer_between(1, 3) when cost = 3 weight 2 {
+  cost = -3
+  kind = "arctangent_integral"
+  let a = $2.value
+  let k = $3.value
+  let v = $4.value
+  let part = cond(v = 1, 1 / 4, cond(v = 2, 1 / 3, 1 / 12))
+  text = "Evaluate [`\int_{" ++ cond(v = 3, str(a), "0") ++ "}^{" ++ cond(v = 1, str(a), str(a) ++ "\sqrt{3}") ++ "} \frac{" ++ str(k) ++ "}{" ++ str(a ^ 2)
+         ++ " + x^2} \, dx`]." ++ exact
+  answer_value = plain(formula_multiply(formula_constant(k * part / a), pi))
+  mistake scale_forgotten answer_value = plain(formula_multiply(formula_constant(k * part), pi))
+}
+
+# The integral of k over the root of a^2 - x^2 is k arcsin(x / a), with
+# no factor 1/a. With a = 2 b: from 0 to b the arcsine grows by pi/6,
+# from 0 to b root 3 by pi/3, from -b to b by pi/3, and from b to b
+# root 3 by pi/6.
+Q -> "arcsine_integral" integer_between(1, 5) integer_between(1, 6) integer_between(1, 4) when cost = 3 weight 2 {
+  cost = -3
+  kind = "arcsine_integral"
+  let b = $2.value
+  let k = $3.value
+  let v = $4.value
+  let part = cond(v = 1 or v = 4, 1 / 6, 1 / 3)
+  let high = cond(b = 1, "", str(b)) ++ "\sqrt{3}"
+  text = "Evaluate [`\int_{" ++ cond(v = 3, "-" ++ str(b), cond(v = 4, str(b), "0")) ++ "}^{" ++ cond(v = 1 or v = 3, str(b), high) ++ "} \frac{" ++ str(k)
+         ++ "}{\sqrt{" ++ str(4 * b ^ 2) ++ " - x^2}} \, dx`]." ++ exact
+  answer_value = plain(formula_multiply(formula_constant(k * part), pi))
+  mistake scale_wrongly_used answer_value = plain(formula_multiply(formula_constant(k * part / (2 * b)), pi))
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

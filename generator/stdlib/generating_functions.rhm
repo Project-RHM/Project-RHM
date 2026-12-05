@@ -1,0 +1,248 @@
+# ==========================================================================
+#  Generating functions
+#
+#  The coefficient of a power of x in the series of a function: of
+#  1 / (1 - a x), of a power of 1 / (1 - x), of the same with a power of x
+#  on top, of e^(a x), of a product of two geometric series, of the
+#  square and the cube of 1 + x + ... + x^m, of the series that count the
+#  ways to pay a sum with two or three kinds of coin, of 1 / (1 - a x)^2,
+#  and of a fraction with a quadratic underneath, which follows a
+#  recurrence. It goes on from power_series.rhm, binomial_theorem.rhm and
+#  counting_principles.rhm.
+#
+#  Every answer is a whole number, but for the coefficient of x^n in
+#  e^(a x), which is a fraction in all but two of its questions.
+#
+#  Nineteen mistakes are looked for: dropping the sign of a, multiplying
+#  where a power is meant, choosing with the wrong lower number, not
+#  taking 1 off, ignoring a shift or adding it, leaving out a factorial
+#  or a power, multiplying or adding the coefficients of two series,
+#  forgetting that a factor is bounded, correcting once only, forgetting
+#  the way with no large coin, leaving out the factor n + 1 or taking n
+#  for it, forgetting the largest coin, forgetting the 1 of each term,
+#  ignoring the numerator, and keeping the signs of the denominator.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the coefficient in 1 / (1 - a x), in 1 / (1 - x)^k, in
+#       x^j / (1 - x)^2, in e^(a x)
+#    2  the coefficient in 1 / ((1 - a x)(1 - b x)), in
+#       (1 + x + ... + x^m)^2, in 1 / ((1 - x)(1 - x^c)), in
+#       1 / (1 - a x)^2
+#    3  the coefficient in 1 / ((1 - x)(1 - x^2)(1 - x^5)), in a fraction
+#       with a quadratic underneath, in (1 + x + ... + x^m)^3
+# ==========================================================================
+
+attribute cost = 2 split
+
+let find = "Find the coefficient of [`x^{"
+let series = "}`] in the power series of [`"
+
+mistake sign_dropped "drops the minus sign of the number that x is multiplied by"
+mistake power_as_product "multiplies the number by n, where its n-th power is meant"
+mistake wrong_lower_index "chooses k of the n + k - 1, where k - 1 are to be chosen"
+mistake one_not_taken "chooses from n + k, without taking 1 off"
+mistake shift_ignored "ignores the power of x on top"
+mistake shift_added "adds the power of x on top to n, where it is to be taken off"
+mistake factorial_forgotten "leaves out the factorial underneath"
+mistake power_forgotten "does not raise the number to the power"
+mistake coefficients_multiplied "multiplies the coefficients of the two series"
+mistake coefficients_added "adds the coefficients of the two series"
+mistake unbounded "takes each factor to go on for ever, as 1 / (1 - x) does"
+mistake one_correction_only "takes off the ways with one factor too large, and does not put back those with two"
+mistake none_forgotten "forgets the way that uses none of the larger coins"
+mistake factor_forgotten "leaves out the factor n + 1"
+mistake index_not_raised "multiplies by n, where n + 1 is meant"
+mistake largest_factor_forgotten "leaves out the last factor underneath"
+mistake ones_forgotten "counts one way too few for every number of the largest coin"
+mistake numerator_ignored "ignores the term with x on top"
+mistake signs_kept "uses the numbers of the denominator with the signs they have there"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+start Q
+
+# ---- Price 1 --------------------------------------------------------------
+
+# 1 / (1 - a x) = 1 + a x + a^2 x^2 + ..., with a = 2, 3, 4, 5, -2 or -3.
+Q -> "geometric" integer_between(1, 6) integer_between(2, 6) when cost = 1 {
+  cost = -1
+  kind = "geometric_coefficient"
+  let a = cond($2.value = 5, -2, cond($2.value = 6, -3, $2.value + 1))
+  let n = $3.value
+  text = find ++ str(n) ++ series ++ "\frac{1}{1 " ++ cond(a > 0, "- " ++ str(a), "+ " ++ str(-a)) ++ "x}`]."
+  answer_value = a ^ n
+  mistake sign_dropped answer_value = abs(a) ^ n
+  mistake power_as_product answer_value = a * n
+}
+
+# 1 / (1 - x)^k has the coefficient C(n + k - 1, k - 1) at x^n.
+Q -> "power" integer_between(2, 5) integer_between(3, 10) when cost = 1 {
+  cost = -1
+  kind = "power_coefficient"
+  let k = $2.value
+  let n = $3.value
+  text = find ++ str(n) ++ series ++ "\frac{1}{(1 - x)^{" ++ str(k) ++ "}}`]."
+  answer_value = choose(n + k - 1, k - 1)
+  mistake wrong_lower_index answer_value = choose(n + k - 1, k)
+  mistake one_not_taken answer_value = choose(n + k, k - 1)
+}
+
+# 1 / (1 - x)^2 has the coefficient n + 1 at x^n, and x^j on top moves
+# every coefficient j places up.
+Q -> "shifted" integer_between(1, 4) integer_between(6, 15) when cost = 1 {
+  cost = -1
+  kind = "shifted_coefficient"
+  let j = $2.value
+  let n = $3.value
+  text = find ++ str(n) ++ series ++ "\frac{x" ++ cond(j = 1, "", "^{" ++ str(j) ++ "}") ++ "}{(1 - x)^2}`]."
+  answer_value = n - j + 1
+  mistake shift_ignored answer_value = n + 1
+  mistake shift_added answer_value = n + j + 1
+}
+
+# e^(a x) has the coefficient a^n / n! at x^n.
+Q -> "exponential" integer_between(2, 5) integer_between(2, 5) when cost = 1 {
+  cost = -1
+  kind = "exponential_coefficient"
+  let a = $2.value
+  let n = $3.value
+  text = find ++ str(n) ++ series ++ "e^{" ++ str(a) ++ "x}`]."
+  answer_value = a ^ n / factorial(n)
+  mistake factorial_forgotten answer_value = a ^ n
+  mistake power_forgotten answer_value = a / factorial(n)
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# By partial fractions 1 / ((1 - a x)(1 - b x)) has the coefficient
+# (a^(n + 1) - b^(n + 1)) / (a - b) at x^n: the sum of a^i b^(n - i).
+Q -> "two_geometric" integer_between(1, 4) integer_between(1, 4) integer_between(2, 6) when cost = 2 weight 2 {
+  cost = -2
+  kind = "two_geometric"
+  let a = $2.value
+  let b = $3.value
+  let n = $4.value
+  require a < b
+  text = find ++ str(n) ++ series ++ "\frac{1}{(1 - " ++ cond(a = 1, "", str(a)) ++ "x)(1 - " ++ str(b) ++ "x)}`]."
+  answer_value = (b ^ (n + 1) - a ^ (n + 1)) / (b - a)
+  mistake coefficients_multiplied answer_value = a ^ n * b ^ n
+  mistake coefficients_added answer_value = a ^ n + b ^ n
+}
+
+# The square of 1 + x + ... + x^m counts the pairs of numbers from 0 to m
+# with the sum n: n + 1 of them up to n = m, and 2 m - n + 1 after that.
+# n runs from m - 1 to 2 m - 1, so the bound mostly matters. The dots are
+# printed only where they stand for a term: up to x^3 the polynomial is
+# written out in full.
+Q -> "bounded_square" integer_between(3, 9) integer_between(0, 99) when cost = 2 {
+  cost = -2
+  kind = "bounded_square"
+  let m = $2.value
+  let n = m - 1 + $3.value % (m + 1)
+  text = find ++ str(n) ++ "}`] in [`\left(1 + x + x^2 + " ++ cond(m = 3, "x^3", "\cdots + x^{" ++ str(m) ++ "}") ++ "\right)^2`]."
+  answer_value = min(n, 2 * m - n) + 1
+  mistake unbounded answer_value = n + 1
+}
+
+# 1 / ((1 - x)(1 - x^c)) counts the ways to pay n with coins of 1 and of
+# c: one for each number of the larger coin, from none to as many as go
+# into n.
+Q -> "two_coins" integer_between(2, 5) integer_between(6, 30) when cost = 2 {
+  cost = -2
+  kind = "two_coins"
+  let c = $2.value
+  let n = $3.value
+  text = find ++ str(n) ++ series ++ "\frac{1}{(1 - x)(1 - x^{" ++ str(c) ++ "})}`]."
+  answer_value = (n - n % c) / c + 1
+  mistake none_forgotten answer_value = (n - n % c) / c
+}
+
+# Differentiating 1 / (1 - a x) gives a / (1 - a x)^2, so 1 / (1 - a x)^2
+# has the coefficient (n + 1) a^n at x^n.
+Q -> "squared_geometric" integer_between(2, 4) integer_between(2, 6) when cost = 2 {
+  cost = -2
+  kind = "squared_geometric"
+  let a = $2.value
+  let n = $3.value
+  text = find ++ str(n) ++ series ++ "\frac{1}{(1 - " ++ str(a) ++ "x)^2}`]."
+  answer_value = (n + 1) * a ^ n
+  mistake factor_forgotten answer_value = a ^ n
+  mistake index_not_raised answer_value = n * a ^ n
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# The ways to pay n with coins of 1, 2 and 5: for each number j of fives,
+# as many ways as there are numbers of twos that go into what is left,
+# none included. n is 10 to 30, so j goes at least to 2 and at most to
+# 6.
+Q -> "three_coins" integer_between(10, 30) when cost = 3 {
+  cost = -3
+  kind = "three_coins"
+  let n = $2.value
+  let fives = (n - n % 5) / 5
+  let ways = (n - n % 2) / 2 + 1 + (n - 5 - (n - 5) % 2) / 2 + 1 + (n - 10 - (n - 10) % 2) / 2 + 1 + cond(n >= 15, (n - 15 - (n - 15) % 2) / 2 + 1, 0)
+             + cond(n >= 20, (n - 20 - (n - 20) % 2) / 2 + 1, 0) + cond(n >= 25, (n - 25 - (n - 25) % 2) / 2 + 1, 0) + cond(n >= 30, 1, 0)
+  text = find ++ str(n) ++ series ++ "\frac{1}{(1 - x)(1 - x^2)(1 - x^5)}`]."
+  answer_value = ways
+  mistake largest_factor_forgotten answer_value = (n - n % 2) / 2 + 1
+  mistake ones_forgotten answer_value = ways - fives - 1
+}
+
+# (c + d x) / (1 - p x - q x^2) = a_0 + a_1 x + ...: multiplying out,
+# a_0 = c, a_1 = d + p c and a_n = p a_(n-1) + q a_(n-2) after that.
+Q -> "recurrence" integer_between(1, 3) nonzero_integer_between(-2, 3) integer_between(1, 3) integer_between(-3, 3) integer_between(3, 5) when cost = 3 weight 2 {
+  cost = -3
+  kind = "rational_recurrence"
+  let p = $2.value
+  let q = $3.value
+  let c = $4.value
+  let d = $5.value
+  let n = $6.value
+  let a1 = d + p * c
+  let a2 = p * a1 + q * c
+  let a3 = p * a2 + q * a1
+  let a4 = p * a3 + q * a2
+  let a5 = p * a4 + q * a3
+  let b1 = p * c
+  let b2 = p * b1 + q * c
+  let b3 = p * b2 + q * b1
+  let b4 = p * b3 + q * b2
+  let b5 = p * b4 + q * b3
+  let s1 = d - p * c
+  let s2 = -p * s1 - q * c
+  let s3 = -p * s2 - q * s1
+  let s4 = -p * s3 - q * s2
+  let s5 = -p * s4 - q * s3
+  text = find ++ str(n) ++ series ++ "\frac{" ++ str(c) ++ cond(d = 0, "", cond(d > 0, " + ", " - ") ++ cond(abs(d) = 1, "", str(abs(d))) ++ "x") ++ "}{1 - " ++ cond(p = 1, "", str(p)) ++ "x "
+         ++ cond(q > 0, "- ", "+ ") ++ cond(abs(q) = 1, "", str(abs(q))) ++ "x^2}`]."
+  answer_value = cond(n = 3, a3, cond(n = 4, a4, a5))
+  mistake numerator_ignored answer_value = cond(n = 3, b3, cond(n = 4, b4, b5))
+  mistake signs_kept answer_value = cond(n = 3, s3, cond(n = 4, s4, s5))
+}
+
+# The cube of 1 + x + ... + x^m counts the triples of numbers from 0 to m
+# with the sum n: all C(n + 2, 2) triples of numbers from 0 on, less
+# three times those with a given number above m, plus three times those
+# with two given numbers above m. With n at most 3 m no triple has all
+# three above m.
+Q -> "bounded_cube" integer_between(2, 6) integer_between(0, 99) when cost = 3 {
+  cost = -3
+  kind = "bounded_cube"
+  let m = $2.value
+  let n = 3 + $3.value % (3 * m - 4)
+  let all = choose(n + 2, 2)
+  let one = cond(n >= m + 1, 3 * choose(n - m + 1, 2), 0)
+  let two = cond(n >= 2 * m + 2, 3 * choose(n - 2 * m, 2), 0)
+  text = find ++ str(n) ++ "}`] in [`\left(1 + x + x^2" ++ cond(m = 2, "", cond(m = 3, " + x^3", " + \cdots + x^{" ++ str(m) ++ "}")) ++ "\right)^3`]."
+  answer_value = all - one + two
+  mistake unbounded answer_value = all
+  mistake one_correction_only answer_value = all - one
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

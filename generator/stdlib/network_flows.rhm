@@ -1,0 +1,330 @@
+# ==========================================================================
+#  Network flows and project networks
+#
+#  Flows in a network with capacities, and the timing of a project: what
+#  flows in at a junction flows out, the most that a path carries, the
+#  capacity of a cut, with or without an arc that leads back, the greatest
+#  flow in a small network and in a larger one, a flow made larger along
+#  a path that goes against an arc, the length of a project, the earliest
+#  and the latest start of an activity, and its total float. It goes on
+#  from graph_algorithms.rhm, which has shortest paths and spanning
+#  trees.
+#
+#  The small network has the arcs SA, SB, AB, AT and BT; the larger one
+#  SA, SB, AC, AD, BD, CT and DT. The project has the six activities A to
+#  F: C and D come after A, E after B and C, and F after D and E.
+#
+#  Nineteen mistakes are looked for: adding what flows out to what flows
+#  in, taking the largest capacity of a path or the sum of them, counting
+#  arcs inside one side of a cut, counting or taking away an arc that
+#  leads back, looking at the cuts round the source and the sink alone,
+#  leaving out the arc that crosses, adding all the durations, taking the
+#  earlier of two activities that come before, giving a finish for a
+#  start, sending along each path as if no arc were shared, treating an
+#  arc that leads back as one that leads on, using whole capacities for
+#  what is left of them, giving the free float, not taking the duration
+#  off, measuring to the finish of the next activity, giving the earliest
+#  start for the latest, and giving the latest finish.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the flow in a pipe at a junction, the most that a path carries,
+#       the capacity of a cut
+#    2  the capacity of a cut with an arc that leads back, the greatest
+#       flow in the small network, the length of a project, the earliest
+#       start of an activity
+#    3  the greatest flow in the larger network, the gain along a path
+#       that goes against an arc, the total float of an activity, its
+#       latest start
+# ==========================================================================
+
+attribute cost = 2 split
+
+let leads = ", where the arc [`XY`] leads from [`X`] to [`Y`]. "
+let small_net = "A network leads from the source [`S`] to the sink [`T`] through [`A`] and [`B`]. "
+
+mistake all_added "adds what flows out to what flows in"
+mistake largest_taken "takes the largest capacity on the path"
+mistake capacities_added "adds the capacities along the path"
+mistake inside_counted "also counts the arcs that stay on the side of the source"
+mistake backward_counted "also counts the arc that leads back from the side of the sink"
+mistake backward_subtracted "takes away the arc that leads back from the side of the sink"
+mistake end_cuts_only "looks only at the arcs that leave the source and at those that enter the sink"
+mistake cross_arc_ignored "sends flow along the two outer paths alone, and never along the arc from A to B"
+mistake durations_added "adds the days of all the activities"
+mistake earlier_taken "lets an activity start when the first of those before it is finished, not the last"
+mistake finish_given "gives the earliest finish, not the start"
+mistake arcs_shared_twice "sends along each path all that the path alone could carry, though the paths share arcs"
+mistake backward_as_forward "treats the arc that the path goes against as one more arc to fill"
+mistake capacity_not_reduced "uses the whole capacities, not what the flow leaves of them"
+mistake free_float_given "gives the free float: the delay that leaves the next activity at its earliest start"
+mistake duration_not_taken "does not take the days of the activity itself off"
+mistake next_duration_forgotten "measures to the latest finish of the activity that follows, not to its latest start"
+mistake earliest_given "gives the earliest start"
+mistake latest_finish_given "gives the latest finish"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# The small network: its five capacities and the sentence that shows
+# them.
+synth cap_sa on D
+synth cap_sb on D
+synth cap_ab on D
+synth cap_at on D
+synth cap_bt on D
+synth net on D
+
+# The larger network: its seven capacities and the sentence that shows
+# them.
+synth big_sa on G
+synth big_sb on G
+synth big_ac on G
+synth big_ad on G
+synth big_bd on G
+synth big_ct on G
+synth big_dt on G
+synth big_net on G
+
+# The project: the days of its six activities, the sentence that shows
+# them, the earliest starts of E and of F, and what those would be if an
+# activity started when the first of those before it is finished.
+synth dur_a on P
+synth dur_b on P
+synth dur_c on P
+synth dur_d on P
+synth dur_e on P
+synth dur_f on P
+synth plan on P
+synth early_e on P
+synth early_f on P
+synth hasty_e on P
+synth hasty_f on P
+
+start Q
+
+# SA and BT are the wide arcs and SB, AB and AT the narrow ones, so that
+# the arc from A to B often carries flow.
+D -> integer_between(5, 14) integer_between(2, 9) integer_between(1, 7) integer_between(2, 9) integer_between(5, 14) {
+  cap_sa = $1.value
+  cap_sb = $2.value
+  cap_ab = $3.value
+  cap_at = $4.value
+  cap_bt = $5.value
+  net = small_net ++ "Its arcs and their capacities are [`\begin{array}{c|ccccc} \text{arc} & SA & SB & AB & AT & BT \\\\ \hline \text{capacity} & " ++ str($1.value) ++ " & "
+        ++ str($2.value) ++ " & " ++ str($3.value) ++ " & " ++ str($4.value) ++ " & " ++ str($5.value) ++ " \end{array}`]" ++ leads
+}
+
+G -> integer_between(2, 15) integer_between(2, 15) integer_between(2, 15) integer_between(2, 15) integer_between(2, 15) integer_between(2, 15) integer_between(2, 15) {
+  big_sa = $1.value
+  big_sb = $2.value
+  big_ac = $3.value
+  big_ad = $4.value
+  big_bd = $5.value
+  big_ct = $6.value
+  big_dt = $7.value
+  big_net = "A network leads from the source [`S`] to the sink [`T`] through [`A`], [`B`], [`C`] and [`D`]. Its arcs and their capacities are [`\begin{array}{c|ccccccc} \text{arc} & SA & SB & AC & AD & BD & CT & DT \\\\ \hline \text{capacity} & "
+            ++ str($1.value) ++ " & " ++ str($2.value) ++ " & " ++ str($3.value) ++ " & " ++ str($4.value) ++ " & " ++ str($5.value) ++ " & " ++ str($6.value) ++ " & " ++ str($7.value)
+            ++ " \end{array}`]" ++ leads
+}
+
+# E can start when both B and C are finished, and F when both D and E
+# are.
+P -> integer_between(1, 9) integer_between(1, 9) integer_between(1, 9) integer_between(1, 9) integer_between(1, 9) integer_between(1, 9) {
+  let a = $1.value
+  let b = $2.value
+  let c = $3.value
+  let d = $4.value
+  let e = $5.value
+  dur_a = a
+  dur_b = b
+  dur_c = c
+  dur_d = d
+  dur_e = e
+  dur_f = $6.value
+  plan = "A project has six activities. The days that each takes, and the activities that must be finished before it can start, are [`\begin{array}{c|cccccc} \text{activity} & A & B & C & D & E & F \\\\ \hline \text{days} & "
+         ++ str(a) ++ " & " ++ str(b) ++ " & " ++ str(c) ++ " & " ++ str(d) ++ " & " ++ str(e) ++ " & " ++ str($6.value)
+         ++ " \\\\ \text{comes after} & - & - & A & A & B, C & D, E \end{array}`]. "
+  early_e = max(a + c, b)
+  early_f = max(a + d, max(a + c, b) + e)
+  hasty_e = min(a + c, b)
+  hasty_f = min(a + d, min(a + c, b) + e)
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# What the two pipes bring in, the two others carry away.
+Q -> "junction" integer_between(2, 15) integer_between(2, 15) integer_between(2, 15) when cost = 1 {
+  cost = -1
+  kind = "junction"
+  let first = $2.value
+  let second = $3.value
+  let away = $4.value
+  require first + second > away
+  text = "At a junction of a network of pipes, two pipes bring in [`" ++ str(first) ++ "`] and [`" ++ str(second)
+         ++ "`] litres of water a second, and two other pipes carry all of it away. One of these carries [`" ++ str(away) ++ "`] litres a second. How many litres a second does the other carry?"
+  answer_value = first + second - away
+  mistake all_added answer_value = first + second + away
+}
+
+# A path carries no more than its narrowest arc. The four capacities are
+# not all the same.
+Q -> "path" integer_between(2, 20) integer_between(2, 20) integer_between(2, 20) integer_between(2, 20) when cost = 1 {
+  cost = -1
+  kind = "path_bottleneck"
+  let narrow = min(min($2.value, $3.value), min($4.value, $5.value))
+  let wide = max(max($2.value, $3.value), max($4.value, $5.value))
+  require narrow != wide
+  text = "Along the path [`S \to A \to B \to C \to T`] of a network the four arcs have, in this order, the capacities [`" ++ str($2.value) ++ "`], [`" ++ str($3.value)
+         ++ "`], [`" ++ str($4.value) ++ "`] and [`" ++ str($5.value) ++ "`]. What is the most that can be sent from [`S`] to [`T`] along this path?"
+  answer_value = narrow
+  mistake largest_taken answer_value = wide
+  mistake capacities_added answer_value = $2.value + $3.value + $4.value + $5.value
+}
+
+# The capacity of a cut is the sum of the arcs that lead from the side of
+# the source to the side of the sink: SB, AB and AT for the cut with S
+# and A on the side of the source, AT and BT for the cut with T alone on
+# the other side.
+Q -> "cut" D integer_between(2, 3) when cost = 1 {
+  cost = -1
+  kind = "cut_capacity"
+  text = $2.net ++ "Find the capacity of the cut that has " ++ cond($3.value = 2, "[`S`] and [`A`] on the side of the source and [`B`] and [`T`]", "[`S`], [`A`] and [`B`] on the side of the source and [`T`] alone")
+         ++ " on the side of the sink."
+  answer_value = cond($3.value = 2, $2.cap_sb + $2.cap_ab + $2.cap_at, $2.cap_at + $2.cap_bt)
+  mistake inside_counted answer_value = cond($3.value = 2, $2.cap_sa + $2.cap_sb + $2.cap_ab + $2.cap_at, $2.cap_sa + $2.cap_sb + $2.cap_ab + $2.cap_at + $2.cap_bt)
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# With S and B on the side of the source, the arcs SA and BT lead across
+# and the arc AB leads back, so it does not count. SA and BT together
+# are always wider than AB, so taking AB away leaves something.
+Q -> "backward" D when cost = 2 {
+  cost = -2
+  kind = "cut_with_backward"
+  let across = $2.cap_sa + $2.cap_bt
+  text = $2.net ++ "Find the capacity of the cut that has [`S`] and [`B`] on the side of the source and [`A`] and [`T`] on the side of the sink."
+  answer_value = across
+  mistake backward_counted answer_value = across + $2.cap_ab
+  mistake backward_subtracted answer_value = across - $2.cap_ab
+}
+
+# The greatest flow is the least capacity of a cut, and the small network
+# has four cuts: SA + SB, SB + AB + AT, SA + BT and AT + BT.
+Q -> "small_flow" D when cost = 2 weight 2 {
+  cost = -2
+  kind = "max_flow_small"
+  text = $2.net ++ "Find the greatest flow from [`S`] to [`T`]."
+  answer_value = min(min($2.cap_sa + $2.cap_sb, $2.cap_sb + $2.cap_ab + $2.cap_at), min($2.cap_sa + $2.cap_bt, $2.cap_at + $2.cap_bt))
+  mistake end_cuts_only answer_value = min($2.cap_sa + $2.cap_sb, $2.cap_at + $2.cap_bt)
+  mistake cross_arc_ignored answer_value = min($2.cap_sa, $2.cap_at) + min($2.cap_sb, $2.cap_bt)
+}
+
+# The project is finished when F is, and F starts when D and E are both
+# finished.
+Q -> "length" P when cost = 2 {
+  cost = -2
+  kind = "project_length"
+  text = $2.plan ++ "Find the least number of days in which the whole project can be finished."
+  answer_value = $2.early_f + $2.dur_f
+  mistake durations_added answer_value = $2.dur_a + $2.dur_b + $2.dur_c + $2.dur_d + $2.dur_e + $2.dur_f
+  mistake earlier_taken answer_value = $2.hasty_f + $2.dur_f
+}
+
+Q -> "earliest" P integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = "earliest_start"
+  text = $2.plan ++ "Find the earliest time, in days from the start of the project, at which activity [`" ++ cond($3.value = 0, "E", "F") ++ "`] can start."
+  answer_value = cond($3.value = 0, $2.early_e, $2.early_f)
+  mistake earlier_taken answer_value = cond($3.value = 0, $2.hasty_e, $2.hasty_f)
+  mistake finish_given answer_value = cond($3.value = 0, $2.early_e + $2.dur_e, $2.early_f + $2.dur_f)
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# The greatest flow is the least capacity of a cut. Of the sixteen ways
+# to put A, B, C and D on one side or the other, nine can be the least:
+# the others have C on the side of the source without A, or D without
+# B, and such a cut gets smaller when one node changes sides.
+Q -> "flow" G when cost = 3 weight 2 {
+  cost = -3
+  kind = "max_flow"
+  let sa = $2.big_sa
+  let sb = $2.big_sb
+  let ac = $2.big_ac
+  let ad = $2.big_ad
+  let bd = $2.big_bd
+  let ct = $2.big_ct
+  let dt = $2.big_dt
+  let near = min(min(sa + sb, sb + ac + ad), min(sa + bd, ac + ad + bd))
+  let middle = min(sb + ad + ct, min(sa + dt, ad + bd + ct))
+  let far = min(ac + dt, ct + dt)
+  text = $2.big_net ++ "Find the greatest flow from [`S`] to [`T`]."
+  answer_value = min(near, min(middle, far))
+  mistake end_cuts_only answer_value = min(sa + sb, ct + dt)
+  mistake arcs_shared_twice answer_value = min(sa, min(ac, ct)) + min(sa, min(ad, dt)) + min(sb, min(bd, dt))
+}
+
+# The flow sends p along S A B T, q along S A T and r along S B T. The
+# path S B A T can take what SB has left, what AB carries (which is sent
+# back) and what AT has left.
+Q -> "augment" integer_between(3, 9) integer_between(0, 4) integer_between(0, 4) integer_between(0, 3) integer_between(1, 7) integer_between(0, 6) integer_between(1, 7) integer_between(0, 3) when cost = 3 weight 2 {
+  cost = -3
+  kind = "augmenting_path"
+  let p = $2.value
+  let q = $3.value
+  let r = $4.value
+  let spare_sb = $6.value
+  let spare_ab = $7.value
+  let spare_at = $8.value
+  text = small_net ++ "Its arcs, their capacities and a flow in it are [`\begin{array}{c|ccccc} \text{arc} & SA & SB & AB & AT & BT \\\\ \hline \text{capacity} & " ++ str(p + q + $5.value) ++ " & "
+         ++ str(r + spare_sb) ++ " & " ++ str(p + spare_ab) ++ " & " ++ str(q + spare_at) ++ " & " ++ str(p + r + $9.value) ++ " \\\\ \text{flow} & " ++ str(p + q) ++ " & " ++ str(r)
+         ++ " & " ++ str(p) ++ " & " ++ str(q) ++ " & " ++ str(p + r) ++ " \end{array}`]" ++ leads
+         ++ "The flow is to be made larger along the path [`S \to B \to A \to T`], which goes against the arc [`AB`]. By how much can it be made larger along this path?"
+  answer_value = min(spare_sb, min(p, spare_at))
+  mistake backward_as_forward answer_value = min(spare_sb, min(spare_ab, spare_at))
+  mistake capacity_not_reduced answer_value = min(r + spare_sb, min(p, q + spare_at))
+}
+
+# F cannot be delayed, so D must finish by the earliest start of F, and E
+# must start by then less its own days; B and C must finish by that
+# latest start of E. The total float of an activity is its latest finish
+# less its earliest start and its own days. The free float of B and of C
+# is measured to the earliest start of E; for D the two are the same.
+# The activity that follows B and C is E, and the one that follows D is
+# F.
+# The activity asked about is not on the longest path, so its float is
+# not 0; one draw in three is turned away for that, which the weight
+# makes up for.
+Q -> "float" P integer_between(1, 3) when cost = 3 weight 3 {
+  cost = -3
+  kind = "total_float"
+  let v = $3.value
+  let late_e = $2.early_f - $2.dur_e
+  let slack = cond(v = 1, late_e - $2.dur_b, cond(v = 2, late_e - $2.dur_a - $2.dur_c, $2.early_f - $2.dur_a - $2.dur_d))
+  require slack > 0
+  text = $2.plan ++ "Find the total float of activity [`" ++ cond(v = 1, "B", cond(v = 2, "C", "D")) ++ "`], in days: the longest that it can be delayed without delaying the whole project."
+  answer_value = slack
+  mistake free_float_given answer_value = cond(v = 1, $2.early_e - $2.dur_b, cond(v = 2, $2.early_e - $2.dur_a - $2.dur_c, answer_value))
+  mistake duration_not_taken answer_value = slack + cond(v = 1, $2.dur_b, cond(v = 2, $2.dur_c, $2.dur_d))
+  mistake next_duration_forgotten answer_value = slack + cond(v = 3, $2.dur_f, $2.dur_e)
+}
+
+Q -> "latest" P integer_between(1, 4) when cost = 3 weight 2 {
+  cost = -3
+  kind = "latest_start"
+  let v = $3.value
+  let late_e = $2.early_f - $2.dur_e
+  let late = cond(v = 1, late_e - $2.dur_b, cond(v = 2, late_e - $2.dur_c, cond(v = 3, $2.early_f - $2.dur_d, late_e)))
+  text = $2.plan ++ "Find the latest time, in days from the start of the project, at which activity [`" ++ cond(v = 1, "B", cond(v = 2, "C", cond(v = 3, "D", "E")))
+         ++ "`] can start without delaying the whole project."
+  answer_value = late
+  mistake earliest_given answer_value = cond(v = 1, 0, cond(v = 4, $2.early_e, $2.dur_a))
+  mistake latest_finish_given answer_value = late + cond(v = 1, $2.dur_b, cond(v = 2, $2.dur_c, cond(v = 3, $2.dur_d, $2.dur_e)))
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

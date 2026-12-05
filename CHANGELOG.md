@@ -296,6 +296,53 @@ is announced one version before the removal.
   existing builtins only, and has a test that recomputes its answers
   from the printed question. All six declare mistakes, seventy-three in
   all. The library now has 109 files.
+- **Six more question types (a seventeenth batch).** `inverse_trig.rhm`
+  (principal values, a function of an inverse function, an angle
+  brought back into range, double and half angles, sums of angles,
+  slopes, the integrals that give an arctangent and an arcsine),
+  `discrete_distributions.rhm` (the Poisson distribution over a period,
+  its approximation to a binomial count, samples taken without putting
+  back, the wait for the k-th success, two Poisson counts with a known
+  total), `transformations.rhm` (translations, reflections in lines of
+  several slopes, turns about a point, enlargements, two reflections,
+  the centre of an enlargement or of a rotation, a turn followed by a
+  shift), `binary_trees.rhm` (perfect and complete trees, the array of a
+  heap, walks, a binary search tree built key by key, a key added to a
+  heap or taken from it, trees balanced as AVL trees are),
+  `network_flows.rhm` (a junction, a path, cuts, the greatest flow in
+  two networks, a path that goes against an arc, and the length, the
+  earliest and latest starts and the float in a project) and
+  `ode_systems.rhm` (the velocity and the slope of a path, a point of
+  rest, the constants of a solution, prey and predators, the solution
+  of a linear system at a later time, its direction in the long run, a
+  period, one equation that feeds another). Each has fixed forms at
+  prices 1 to 3 and a default budget of 2, uses the existing builtins
+  only, and has a test that recomputes its answers from the printed
+  question. All six declare mistakes, one hundred and fifteen in
+  all. The library now has 115 files.
+- **Six more question types (an eighteenth batch).** `sorting.rhm`
+  (what insertion sort, selection sort, bubble sort, a merge, quicksort
+  and binary search do to a list, step by step), `quadratic_residues.rhm`
+  (squares modulo a prime, Legendre symbols, the law of reciprocity,
+  Euler's criterion, quadratic congruences, the square roots of 1
+  modulo a composite number), `generating_functions.rhm` (the
+  coefficient of a power of x in geometric series and their products,
+  in powers of `1 / (1 - x)`, in bounded factors, in the series that
+  count ways to pay with coins, in a fraction with a quadratic
+  underneath), `circuits.rhm` (Ohm's law, resistors in series and in
+  parallel, shared voltages and currents, an internal resistance,
+  capacitors, the cost of energy, two batteries on one resistor, a
+  balanced bridge), `oscillations.rhm` (angular speed, the acceleration
+  towards the centre, the periods of a spring and of a pendulum, simple
+  harmonic motion, a flat bend, a stone whirled in a vertical circle)
+  and `dynamic_programming.rhm` (routes across a grid, a staircase, the
+  best run of a list, the fewest coins, a path down a triangle, the
+  longest increasing subsequence, the load of a bag, the cheapest path
+  across a square). Each has fixed forms at prices 1 to 3 and a default
+  budget of 2, uses the existing builtins only, and has a test that
+  recomputes its answers from the printed question. All six declare
+  mistakes, one hundred and fourteen in all. The library now has
+  121 files.
 - **Changed.** `--count` with a negative number is an error of the command
   line (status 2); it was `rhema: error: List.init`. The "not run through
   WeBWorK" line of the summary is said only where PG was written. In the

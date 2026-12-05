@@ -20,7 +20,7 @@ make `x + 2x \cdot \sin x` cost at least 4.
 
 ## Mistakes
 
-Sixty grammars say what common mistakes lead to (chapter 9 of the tutorial).
+Seventy-two grammars say what common mistakes lead to (chapter 9 of the tutorial).
 `rhema run` lists them under each answer, and none of these grammars asks a
 question in which a mistake changes the working and still gives the right
 answer.
@@ -339,6 +339,235 @@ answer.
 | | `times_averaged` | averages two times |
 | | `differences_inverted` | turns a ratio of two differences of strength over |
 | | `margin_as_markup` | takes a margin on the selling price as a markup on the cost |
+| `inverse_trig.rhm` | `odd_assumed` | takes the arccosine to be odd, like the arcsine |
+| | `co_function` | reads the angle off the other function, the sine for the cosine or one tangent for the other |
+| | `functions_cancelled` | cancels the function against an inverse that is not its own, and gives what stands inside |
+| | `ratio_inverted` | turns the ratio of the two sides over |
+| | `half_turn_taken` | takes half a turn off the angle, which is right for the tangent alone |
+| | `doubled_outside` | doubles the value instead of the angle |
+| | `chain_factor_forgotten` | leaves out the factor that the chain rule gives |
+| | `inside_not_squared` | squares x alone, not the whole of what stands inside |
+| | `sign_lost` | leaves out the minus sign of the derivative of the arccosine |
+| | `root_forgotten` | leaves out the square root |
+| | `tangents_added` | adds or takes away the two tangents, with nothing underneath |
+| | `denominator_sign` | takes the wrong sign underneath |
+| | `halved_outside` | halves the tangent instead of the angle |
+| | `values_added` | adds the two sines, or the two cosines |
+| | `sum_formula_sign` | takes the sign that belongs to the formula for a difference |
+| | `scale_forgotten` | leaves out the factor 1/a in front of the arctangent |
+| | `scale_wrongly_used` | puts a factor 1/a in front of the arcsine, as for the arctangent |
+| `discrete_distributions.rhm` | `unit_not_changed` | multiplies the hourly rate by the minutes as they stand |
+| | `variance_given` | gives the variance, without taking the square root |
+| | `rate_root_scaled` | takes the square root of the rate alone and multiplies it by the length |
+| | `proportion_only` | gives the share of marked items, without the number taken |
+| | `not_marked_counted` | counts the items that are not marked |
+| | `single_success` | gives the mean wait for one success |
+| | `failures_only` | counts the failures alone, and leaves the successes out |
+| | `with_replacement` | works as if each item were put back before the next is taken |
+| | `one_order_only` | multiplies the chances along one order, and does not count the orders |
+| | `factorial_forgotten` | leaves out the factorial underneath |
+| | `mean_not_raised` | does not raise the mean to the power |
+| | `period_not_used` | uses the hourly rate as the mean, whatever the period |
+| | `complement_taken` | gives the chance of at least one event, where that of none is asked |
+| | `any_arrangement` | lets the last success fall anywhere among the trials |
+| | `zero_only` | takes away the chance of no event alone |
+| | `two_taken_too` | takes away the chance of exactly two as well |
+| | `complement_forgotten` | gives the chance of none, and does not take it from 1 |
+| | `chances_added` | adds the chance for each item taken |
+| | `equal_chances` | takes the two sources to be equally likely |
+| | `correction_forgotten` | leaves out the correction for a finite stock, and gives the variance of a binomial count |
+| `transformations.rhm` | `vector_reversed` | moves the point against the translation |
+| | `axis_assumed` | reflects in the axis instead of the line that is given |
+| | `other_coordinate` | changes the other coordinate |
+| | `direction_reversed` | turns the other way |
+| | `coordinates_only_exchanged` | exchanges the two coordinates and changes no sign |
+| | `factor_not_squared` | multiplies the area by the scale factor, not by its square |
+| | `shift_forgotten` | reflects in the diagonal through the origin, as if the line were not moved |
+| | `other_diagonal` | reflects in the diagonal of the other slope |
+| | `centre_forgotten` | works from the origin instead of the centre |
+| | `centre_not_restored` | turns the arrow from the centre to the point, and does not put it back at the centre |
+| | `sign_dropped` | takes a negative scale factor to be positive |
+| | `order_reversed` | takes the two steps in the other order |
+| | `single_distance` | moves the point by the distance between the two mirrors, not by twice that distance |
+| | `one_mirror_only` | reflects in the first mirror alone |
+| | `midpoint_taken` | gives the midpoint of the point and its image |
+| | `object_image_exchanged` | takes the image for the point and the point for the image |
+| | `foot_given` | stops at the foot of the perpendicular on the line |
+| | `straight_across` | moves the point straight across, at the same height, to the other side of the line |
+| | `shift_halved` | gives half the shift |
+| `binary_trees.rhm` | `one_not_taken` | leaves out the taking away of 1 |
+| | `level_miscounted` | counts one level too many |
+| | `internal_counted` | counts the nodes that have children, not the leaves |
+| | `zero_based` | counts the positions from 0, where the array begins at 1 |
+| | `rounded_up` | rounds the half up |
+| | `lowest_level_only` | counts the keys on the lowest level alone |
+| | `levels_counted` | counts the levels, where the edges are asked |
+| | `level_full` | takes the lowest level to be full |
+| | `power_for_full_levels` | takes the full levels to hold a power of 2, without taking 1 away |
+| | `orders_exchanged` | walks in another order: postorder for preorder, and preorder for the other two |
+| | `level_order` | reads the keys level by level |
+| | `edges_counted` | counts the steps down, and not the key that is found |
+| | `list_searched` | looks at the keys in the order they were put in, as in a list |
+| | `not_sifted` | leaves the key where it was put, without moving it |
+| | `one_swap_only` | moves the key one step and stops |
+| | `sorted_assumed` | takes the array of the heap to be sorted |
+| | `wrong_neighbour` | gives the nearest key on the other side |
+| | `previous_key` | gives the key that was put in just before |
+| | `balanced_assumed` | takes the tree to be as low as six keys allow |
+| | `smaller_child` | exchanges the key with the smaller of the two children |
+| | `root_forgotten` | adds the two smaller trees and forgets the root that joins them |
+| | `balance_ignored` | gives the answer for a tree that need not be balanced |
+| | `least_height_given` | gives the height of the lowest tree with that many nodes |
+| `network_flows.rhm` | `all_added` | adds what flows out to what flows in |
+| | `largest_taken` | takes the largest capacity on the path |
+| | `capacities_added` | adds the capacities along the path |
+| | `inside_counted` | also counts the arcs that stay on the side of the source |
+| | `backward_counted` | also counts the arc that leads back from the side of the sink |
+| | `backward_subtracted` | takes away the arc that leads back from the side of the sink |
+| | `end_cuts_only` | looks only at the arcs that leave the source and at those that enter the sink |
+| | `cross_arc_ignored` | sends flow along the two outer paths alone, and never along the arc from A to B |
+| | `durations_added` | adds the days of all the activities |
+| | `earlier_taken` | lets an activity start when the first of those before it is finished, not the last |
+| | `finish_given` | gives the earliest finish, not the start |
+| | `arcs_shared_twice` | sends along each path all that the path alone could carry, though the paths share arcs |
+| | `backward_as_forward` | treats the arc that the path goes against as one more arc to fill |
+| | `capacity_not_reduced` | uses the whole capacities, not what the flow leaves of them |
+| | `free_float_given` | gives the free float: the delay that leaves the next activity at its earliest start |
+| | `duration_not_taken` | does not take the days of the activity itself off |
+| | `next_duration_forgotten` | measures to the latest finish of the activity that follows, not to its latest start |
+| | `earliest_given` | gives the earliest start |
+| | `latest_finish_given` | gives the latest finish |
+| `ode_systems.rhm` | `rows_as_columns` | reads the coefficients down the columns instead of along the rows |
+| | `ratio_inverted` | divides the rate of x by the rate of y |
+| | `position_slope` | gives the slope of the line from the origin to the point |
+| | `exponent_as_factor` | takes e to the power k ln 2 to be 2 k |
+| | `sign_lost` | moves the constants to the other side without changing their signs |
+| | `vectors_as_rows` | reads the two vectors across, as rows, where they stand as columns |
+| | `linear_assumed` | takes y to grow in proportion to x along the path |
+| | `rate_as_power` | uses the rate of y as the power, not the ratio of the two rates |
+| | `coordinates_exchanged` | exchanges the two coordinates |
+| | `ratios_inverted` | turns both ratios over |
+| | `eigenvalues_exchanged` | gives each eigenvector the growth of the other eigenvalue |
+| | `start_scaled` | multiplies the whole starting point by the growth of the larger eigenvalue |
+| | `smaller_eigenvalue` | follows the eigenvector of the smaller eigenvalue |
+| | `start_ratio` | gives the ratio at the start |
+| | `root_not_taken` | divides by the determinant, without taking its square root |
+| | `frequency_given` | gives the angular frequency, not the period |
+| | `coupling_ignored` | solves the second equation as if x were not in it |
+| `sorting.rhm` | `smaller_counted` | counts the numbers in front that are smaller, which stay where they are |
+| | `all_moved` | moves every number in front |
+| | `larger_counted` | counts the larger numbers, not the smaller ones |
+| | `one_not_added` | counts the smaller numbers and does not add 1 for the place itself |
+| | `not_carried` | compares each pair as it stood in the list, without carrying the larger number along |
+| | `whole_sort` | sorts the whole list |
+| | `neighbours_only` | counts only the neighbours that are out of order at the start |
+| | `out_of_place_counted` | counts the numbers that are not in their final place |
+| | `untouched` | leaves the list as it was |
+| | `all_pairs` | compares every number of one list with every number of the other |
+| | `lengths_added` | counts one comparison for every number |
+| | `most_assumed` | gives the most comparisons that two such lists can need |
+| | `worst_case_given` | gives the most positions that a list of this length can need |
+| | `linear_search` | looks at the positions one after another from the left |
+| | `one_step_only` | stops after the first step |
+| | `last_pass_forgotten` | leaves out the last pass, which makes no exchange |
+| | `all_passes` | makes one pass for every number but one, whatever the list |
+| | `always_worst` | compares every pair of numbers, as for a sorted list |
+| | `first_split_only` | counts the comparisons of the first split alone |
+| | `one_pass_only` | makes one pass only |
+| `quadratic_residues.rhm` | `inverse_given` | gives the inverse of the root, not its negative |
+| | `exponents_ignored` | multiplies the two symbols once each, whatever the powers |
+| | `symbols_added` | adds the symbols where they are to be multiplied |
+| | `zero_counted` | counts 0 among the squares |
+| | `larger_given` | gives the larger of the two solutions |
+| | `perfect_squares_only` | counts only the perfect squares of whole numbers |
+| | `nonsquares_counted` | counts the numbers that are not squares |
+| | `rule_inverted` | turns the rule round, and counts the other primes |
+| | `other_rule` | uses the rule that belongs to the other number |
+| | `sign_forgotten` | takes the two symbols to be equal, though both primes leave 3 on division by 4 |
+| | `always_flipped` | changes the sign, though one of the primes leaves 1 on division by 4 |
+| | `fermat_assumed` | gives 1, as Fermat's theorem does for the power p - 1 |
+| | `sign_of_b` | takes the sum of the solutions to be the middle coefficient, without the minus sign |
+| | `two_always` | says two, as for a prime |
+| | `repeats_counted` | counts a prime once for each time it divides the number |
+| | `two_as_prime` | counts 2 as one more prime, like the odd ones |
+| | `exponent_doubled` | uses the power (p + 1) / 2, which gives the number back |
+| | `other_root_given` | gives the other square root |
+| `generating_functions.rhm` | `sign_dropped` | drops the minus sign of the number that x is multiplied by |
+| | `power_as_product` | multiplies the number by n, where its n-th power is meant |
+| | `wrong_lower_index` | chooses k of the n + k - 1, where k - 1 are to be chosen |
+| | `one_not_taken` | chooses from n + k, without taking 1 off |
+| | `shift_ignored` | ignores the power of x on top |
+| | `shift_added` | adds the power of x on top to n, where it is to be taken off |
+| | `factorial_forgotten` | leaves out the factorial underneath |
+| | `power_forgotten` | does not raise the number to the power |
+| | `coefficients_multiplied` | multiplies the coefficients of the two series |
+| | `coefficients_added` | adds the coefficients of the two series |
+| | `unbounded` | takes each factor to go on for ever, as 1 / (1 - x) does |
+| | `one_correction_only` | takes off the ways with one factor too large, and does not put back those with two |
+| | `none_forgotten` | forgets the way that uses none of the larger coins |
+| | `factor_forgotten` | leaves out the factor n + 1 |
+| | `index_not_raised` | multiplies by n, where n + 1 is meant |
+| | `largest_factor_forgotten` | leaves out the last factor underneath |
+| | `ones_forgotten` | counts one way too few for every number of the largest coin |
+| | `numerator_ignored` | ignores the term with x on top |
+| | `signs_kept` | uses the numbers of the denominator with the signs they have there |
+| `circuits.rhm` | `divided_for_multiplied` | divides one quantity by the other, where they are to be multiplied |
+| | `multiplied_for_divided` | multiplies the two quantities, where one is to be divided by the other |
+| | `ratio_inverted` | turns the ratio over |
+| | `rules_exchanged` | uses the rule for resistors in series on resistors in parallel, or the other way round |
+| | `reciprocal_left` | adds the reciprocals and does not turn the sum over |
+| | `square_forgotten` | leaves out the square |
+| | `other_resistor` | gives the share of the other resistor |
+| | `sum_not_used` | divides by the other resistance alone, where the sum of the two belongs |
+| | `own_resistance_used` | shares the current in proportion to each resistor's own resistance |
+| | `equal_split` | shares the current equally |
+| | `all_series` | adds all the resistances, as if every resistor were in series |
+| | `internal_ignored` | leaves out the internal resistance of the battery |
+| | `drop_given` | gives the voltage that is lost inside the battery |
+| | `resistor_rule` | uses the rule that holds for resistors, which is the other way round for capacitors |
+| | `watts_not_changed` | does not change watts into kilowatts |
+| | `one_loop` | treats the circuit as one loop with both batteries and all three resistors in series |
+| | `branches_separate` | lets each battery drive a current through its own resistor and the shared one, as if the other branch were not there |
+| | `total_power` | gives the power of the whole circuit, the internal resistance included |
+| | `opposite_product` | equates the products of neighbouring resistors |
+| | `whole_current_used` | lets the whole current of the battery flow through the one branch |
+| | `battery_voltage_used` | puts the whole voltage of the battery across the one branch |
+| `oscillations.rhm` | `two_pi_forgotten` | leaves out the factor 2 pi |
+| | `period_given` | gives the time of one turn |
+| | `square_forgotten` | leaves out the square |
+| | `multiplied_for_divided` | multiplies by the radius, where it is to be divided by |
+| | `divided_for_multiplied` | divides by the radius, where it is to be multiplied by |
+| | `ratio_inverted` | turns the ratio over |
+| | `root_forgotten` | leaves out the square root |
+| | `square_added` | squares the angular frequency, which gives the greatest acceleration |
+| | `root_not_taken` | gives the square of the speed |
+| | `half_forgotten` | leaves out the half |
+| | `centimetres_kept` | leaves the stretch in centimetres |
+| | `weight_sign` | takes the weight with the wrong sign |
+| | `weight_forgotten` | leaves the weight out |
+| | `displacement_ignored` | gives the greatest speed, whatever the displacement |
+| | `difference_not_squared` | takes the displacement from the amplitude before squaring |
+| | `uniform_motion` | takes the point to move at a steady speed between the two ends |
+| `dynamic_programming.rhm` | `blocks_multiplied` | multiplies the two numbers of blocks |
+| | `crossings_counted` | counts the crossings on each side, where the blocks are to be counted |
+| | `order_ignored` | counts the steps that are used and ignores their order |
+| | `largest_step_forgotten` | leaves out the largest step |
+| | `first_leg_only` | counts the routes as far as the crossing only |
+| | `legs_added` | adds the routes of the two legs, where they are to be multiplied |
+| | `block_ignored` | counts every route, the crossing closed or not |
+| | `through_given` | gives the routes that pass the crossing |
+| | `positives_added` | adds every positive number, neighbours or not |
+| | `whole_sum` | adds the whole list |
+| | `largest_single` | gives the largest number alone |
+| | `greedy_coins` | takes the largest coin as often as it goes, and then the next |
+| | `largest_avoided` | never uses the largest coin |
+| | `greedy_path` | steps to the better of the two neighbours each time, without looking further |
+| | `row_maxima` | takes the largest number of every row, whether they hang together or not |
+| | `run_only` | asks for the numbers to be neighbours in the list |
+| | `greedy_from_first` | starts with the first number and takes every later number that is larger than the last one taken |
+| | `greedy_by_value` | takes the most valuable item that still fits, again and again |
+| | `bag_filled` | fills the bag as full as it can, whatever the values |
+| | `start_not_counted` | leaves out the cost of the square where the path starts |
 
 The mistakes of `calculus.rhm` concern its derivative questions; an
 integral question lists none. `power_term_by_term` is declared in

@@ -1,0 +1,312 @@
+# ==========================================================================
+#  Systems of differential equations
+#
+#  Two functions x(t) and y(t) whose rates of change depend on both: the
+#  velocity at a point, the slope of the path in the plane, two equations
+#  that do not touch each other, the point at which a system is at rest,
+#  the constants of a solution from where it starts, a path through a
+#  point, the point at which prey and predators stay constant, the
+#  solution of a linear system at a later time, the direction that a
+#  solution takes in the long run, the period of a system that turns, and
+#  a system in which one equation feeds the other. It goes on from
+#  differential_equation.rhm and eigen.rhm.
+#
+#  A later time is ln 2, where e^(k t) is 2^k, so the values asked for
+#  are whole numbers or fractions. A matrix that is given has two
+#  different whole eigenvalues among -2, -1, 1, 2 and 3, with the
+#  eigenvectors (1, n) and (m, 1 + m n).
+#
+#  Seventeen mistakes are looked for: reading a matrix by columns,
+#  turning a slope over, giving the slope of the line from the origin,
+#  taking e^(k ln 2) to be 2 k, losing the sign of the constants, reading
+#  two vectors as rows, taking a path to be a straight line through the
+#  origin, using a rate as a power, exchanging two coordinates, turning
+#  two ratios over, exchanging the eigenvalues, scaling the starting
+#  point as a whole, taking the eigenvector of the smaller eigenvalue,
+#  giving the ratio at the start, not taking a square root, giving a
+#  frequency for a period, and ignoring the term that joins two
+#  equations.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the velocity at a point, the slope of the path at a point, the
+#       point reached at time ln 2 when the two equations do not touch
+#    2  the point at which a system is at rest, the constants of a
+#       solution from its start, a path through a point, the point at
+#       which prey and predators stay constant
+#    3  the point reached at time ln 2 in a linear system, the limit of
+#       y / x in the long run, the period of a system that turns, the
+#       value of y at time ln 2 when the first equation feeds the second
+# ==========================================================================
+
+attribute cost = 2 split
+
+let pi = formula_pi()
+let functions = "The functions [`x(t)`] and [`y(t)`] satisfy "
+let with_matrix = functions ++ "[`\begin{pmatrix} x' \\\\ y' \end{pmatrix} = A \begin{pmatrix} x \\\\ y \end{pmatrix}`] with [`A = "
+
+mistake rows_as_columns "reads the coefficients down the columns instead of along the rows"
+mistake ratio_inverted "divides the rate of x by the rate of y"
+mistake position_slope "gives the slope of the line from the origin to the point"
+mistake exponent_as_factor "takes e to the power k ln 2 to be 2 k"
+mistake sign_lost "moves the constants to the other side without changing their signs"
+mistake vectors_as_rows "reads the two vectors across, as rows, where they stand as columns"
+mistake linear_assumed "takes y to grow in proportion to x along the path"
+mistake rate_as_power "uses the rate of y as the power, not the ratio of the two rates"
+mistake coordinates_exchanged "exchanges the two coordinates"
+mistake ratios_inverted "turns both ratios over"
+mistake eigenvalues_exchanged "gives each eigenvector the growth of the other eigenvalue"
+mistake start_scaled "multiplies the whole starting point by the growth of the larger eigenvalue"
+mistake smaller_eigenvalue "follows the eigenvector of the smaller eigenvalue"
+mistake start_ratio "gives the ratio at the start"
+mistake root_not_taken "divides by the determinant, without taking its square root"
+mistake frequency_given "gives the angular frequency, not the period"
+mistake coupling_ignored "solves the second equation as if x were not in it"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# One side of an equation: a x + b y with neither coefficient zero.
+synth cx on R
+synth cy on R
+synth side on R
+
+# A matrix with the eigenvalue lam_p for the eigenvector (1, vec_py) and
+# lam_q for (vec_qx, vec_qy), its LaTeX, and the general solution of its
+# system.
+synth lam_p on E
+synth lam_q on E
+synth vec_py on E
+synth vec_qx on E
+synth vec_qy on E
+synth matrix_text on E
+synth general on E
+
+start Q
+
+R -> nonzero_integer_between(-5, 5) nonzero_integer_between(-5, 5) {
+  cx = $1.value
+  cy = $2.value
+  side = cond($1.value = 1, "x", cond($1.value = -1, "-x", str($1.value) ++ "x")) ++ cond($2.value > 0, " + ", " - ")
+         ++ cond(abs($2.value) = 1, "y", str(abs($2.value)) ++ "y")
+}
+
+# With P the matrix whose columns are the two eigenvectors, of
+# determinant 1, the matrix of the system is P D P^(-1), which is whole.
+E -> nonzero_integer_between(-2, 2) nonzero_integer_between(-2, 2) integer_between(1, 5) integer_between(1, 5) {
+  let m = $1.value
+  let n = $2.value
+  let first = cond($3.value = 1, -2, cond($3.value = 2, -1, cond($3.value = 3, 1, cond($3.value = 4, 2, 3))))
+  let second = cond($4.value = 1, -2, cond($4.value = 2, -1, cond($4.value = 3, 1, cond($4.value = 4, 2, 3))))
+  require first != second
+  let basis = matrix2(1, m, n, 1 + m * n)
+  lam_p = first
+  lam_q = second
+  vec_py = n
+  vec_qx = m
+  vec_qy = 1 + m * n
+  matrix_text = matrix_latex(matrix_multiply(matrix_multiply(basis, matrix2(first, 0, 0, second)), matrix_inverse(basis)))
+  general = "[`\begin{pmatrix} x \\\\ y \end{pmatrix} = c_1 e^{" ++ cond(first = 1, "", cond(first = -1, "-", str(first))) ++ "t} \begin{pmatrix} 1 \\\\ " ++ str(n)
+            ++ " \end{pmatrix} + c_2 e^{" ++ cond(second = 1, "", cond(second = -1, "-", str(second))) ++ "t} \begin{pmatrix} " ++ str(m) ++ " \\\\ " ++ str(1 + m * n)
+            ++ " \end{pmatrix}`]"
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# The rates are read off the two equations at the point.
+Q -> "velocity" R R nonzero_integer_between(-5, 5) nonzero_integer_between(-5, 5) when cost = 1 {
+  cost = -1
+  kind = "velocity"
+  let p = $4.value
+  let q = $5.value
+  text = functions ++ "[`x' = " ++ $2.side ++ "`] and [`y' = " ++ $3.side ++ "`]. At a certain moment [`x = " ++ str(p) ++ "`] and [`y = " ++ str(q)
+         ++ "`]. Find [`x'`] and [`y'`] at that moment. Enter them as the point [`(x', y')`]."
+  answer_value = point2($2.cx * p + $2.cy * q, $3.cx * p + $3.cy * q)
+  mistake rows_as_columns answer_value = point2($2.cx * p + $3.cx * q, $2.cy * p + $3.cy * q)
+}
+
+# Along the path dy/dx = y' / x', where x' is not 0.
+Q -> "slope" R R nonzero_integer_between(-5, 5) nonzero_integer_between(-5, 5) when cost = 1 {
+  cost = -1
+  kind = "path_slope"
+  let p = $4.value
+  let q = $5.value
+  let across = $2.cx * p + $2.cy * q
+  let up = $3.cx * p + $3.cy * q
+  require across != 0
+  # The slope of the line from the origin, which is a mistake, must be the
+  # slope asked for or stay more than 1% away from it, well beyond WeBWorK's
+  # tolerance of one part in a thousand: 4/5 against 33/41 would be too near.
+  require q / p = up / across or abs(q / p - up / across) * 100 > abs(up / across)
+  text = functions ++ "[`x' = " ++ $2.side ++ "`] and [`y' = " ++ $3.side ++ "`]. Find the slope [`\frac{dy}{dx}`] of the path that the point [`(x, y)`] follows in the plane, where it passes through [`"
+         ++ point_latex(point2(p, q)) ++ "`]."
+  answer_value = up / across
+  mistake ratio_inverted answer_value = cond(up != 0, across / up, answer_value)
+  mistake position_slope answer_value = q / p
+}
+
+# x = x(0) e^(a t) and y = y(0) e^(b t), and e^(k ln 2) = 2^k.
+Q -> "uncoupled" nonzero_integer_between(-2, 3) nonzero_integer_between(-2, 3) nonzero_integer_between(-5, 5) nonzero_integer_between(-5, 5) when cost = 1 {
+  cost = -1
+  kind = "uncoupled_value"
+  let a = $2.value
+  let b = $3.value
+  let p = $4.value
+  let q = $5.value
+  text = functions ++ "[`x' = " ++ cond(a = 1, "", cond(a = -1, "-", str(a))) ++ "x`] and [`y' = " ++ cond(b = 1, "", cond(b = -1, "-", str(b))) ++ "y`], with [`x(0) = " ++ str(p)
+         ++ "`] and [`y(0) = " ++ str(q) ++ "`]. Find the point [`(x(\ln 2), y(\ln 2))`]."
+  answer_value = point2(p * 2 ^ a, q * 2 ^ b)
+  mistake exponent_as_factor answer_value = point2(2 * a * p, 2 * b * q)
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# The system is at rest at (h, k) when both right sides are 0 there, so
+# the constants are built from the point. The two equations are not
+# multiples of each other.
+Q -> "rest" R R nonzero_integer_between(-5, 5) integer_between(-5, 5) when cost = 2 {
+  cost = -2
+  kind = "rest_point"
+  let h = $4.value
+  let k = $5.value
+  require $2.cx * $3.cy != $2.cy * $3.cx
+  let first = -($2.cx * h + $2.cy * k)
+  let second = -($3.cx * h + $3.cy * k)
+  text = functions ++ "[`x' = " ++ $2.side ++ cond(first > 0, " + " ++ str(first), cond(first < 0, " - " ++ str(-first), "")) ++ "`] and [`y' = " ++ $3.side
+         ++ cond(second > 0, " + " ++ str(second), cond(second < 0, " - " ++ str(-second), "")) ++ "`]. Find the point [`(x, y)`] at which the system is at rest: both [`x'`] and [`y'`] are [`0`] there. Enter it as a point."
+  answer_value = point2(h, k)
+  mistake sign_lost answer_value = point2(-h, -k)
+}
+
+# At t = 0 the solution is c_1 times the first vector and c_2 times the
+# second, so the start is built from the two constants.
+Q -> "constants" E nonzero_integer_between(-4, 4) nonzero_integer_between(-4, 4) when cost = 2 {
+  cost = -2
+  kind = "starting_constants"
+  let c = $3.value
+  let d = $4.value
+  let p = c + d * $2.vec_qx
+  let q = c * $2.vec_py + d * $2.vec_qy
+  text = "Every solution of a certain system of differential equations is " ++ $2.general ++ " for some constants [`c_1`] and [`c_2`]. Find them for the solution with [`x(0) = "
+         ++ str(p) ++ "`] and [`y(0) = " ++ str(q) ++ "`]. Enter them as the point [`(c_1, c_2)`]."
+  answer_value = point2(c, d)
+  mistake vectors_as_rows answer_value = point2(p * $2.vec_qy - q * $2.vec_py, q - p * $2.vec_qx)
+}
+
+# With y' / x' = n y / x the path is y = C x^n, so y grows by k^n where x
+# grows by k. The power n is 2, 3, -1 or -2.
+Q -> "path_through" integer_between(1, 3) integer_between(1, 4) integer_between(1, 4) nonzero_integer_between(-6, 6) integer_between(2, 3) when cost = 2 {
+  cost = -2
+  kind = "path_through"
+  let a = $2.value
+  let n = cond($3.value = 1, 2, cond($3.value = 2, 3, cond($3.value = 3, -1, -2)))
+  let p = $4.value
+  let q = $5.value
+  let k = $6.value
+  text = functions ++ "[`x' = " ++ cond(a = 1, "", str(a)) ++ "x`] and [`y' = " ++ cond(n * a = -1, "-", str(n * a)) ++ "y`]. The path of one solution in the plane passes through the point [`"
+         ++ point_latex(point2(p, q)) ++ "`]. Find [`y`] at the point of this path where [`x = " ++ str(k * p) ++ "`]."
+  answer_value = q * k ^ n
+  mistake linear_assumed answer_value = q * k
+  mistake rate_as_power answer_value = q * k ^ (n * a)
+}
+
+# Both numbers stay constant where a - b y = 0 and d x - c = 0: at
+# (c / d, a / b), which is built to be whole.
+Q -> "coexistence" integer_between(1, 5) integer_between(1, 5) integer_between(1, 9) integer_between(1, 9) when cost = 2 {
+  cost = -2
+  kind = "coexistence_point"
+  let b = $2.value
+  let d = $3.value
+  let prey = $4.value
+  let hunters = $5.value
+  text = "The numbers [`x`] of prey and [`y`] of predators, both in hundreds, satisfy [`x' = x(" ++ str(b * hunters) ++ " - " ++ cond(b = 1, "", str(b)) ++ "y)`] and [`y' = y("
+         ++ cond(d = 1, "", str(d)) ++ "x - " ++ str(d * prey) ++ ")`]. Find the point [`(x, y)`], with neither number [`0`], at which both numbers stay constant. Enter it as a point."
+  answer_value = point2(prey, hunters)
+  mistake coordinates_exchanged answer_value = point2(hunters, prey)
+  mistake ratios_inverted answer_value = point2(1 / prey, 1 / hunters)
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# The start is c times the first eigenvector and d times the second; at
+# time ln 2 the first part has grown by 2 to the power of its eigenvalue
+# and the second by 2 to the power of the other.
+Q -> "value" E nonzero_integer_between(-3, 3) nonzero_integer_between(-3, 3) when cost = 3 weight 2 {
+  cost = -3
+  kind = "value_at_time"
+  let c = $3.value
+  let d = $4.value
+  let p = c + d * $2.vec_qx
+  let q = c * $2.vec_py + d * $2.vec_qy
+  let grown = 2 ^ max($2.lam_p, $2.lam_q)
+  text = with_matrix ++ $2.matrix_text ++ "`], and [`x(0) = " ++ str(p) ++ "`], [`y(0) = " ++ str(q) ++ "`]. Find the point [`(x(\ln 2), y(\ln 2))`]."
+  answer_value = point2(c * 2 ^ $2.lam_p + d * 2 ^ $2.lam_q * $2.vec_qx, c * 2 ^ $2.lam_p * $2.vec_py + d * 2 ^ $2.lam_q * $2.vec_qy)
+  mistake eigenvalues_exchanged answer_value = point2(c * 2 ^ $2.lam_q + d * 2 ^ $2.lam_p * $2.vec_qx, c * 2 ^ $2.lam_q * $2.vec_py + d * 2 ^ $2.lam_p * $2.vec_qy)
+  mistake start_scaled answer_value = point2(grown * p, grown * q)
+}
+
+# In the long run the part with the larger eigenvalue outgrows the other,
+# and y / x tends to the slope of its eigenvector. Neither constant is 0,
+# and the solution does not start on the y-axis.
+Q -> "long_run" E nonzero_integer_between(-3, 3) nonzero_integer_between(-3, 3) when cost = 3 weight 2 {
+  cost = -3
+  kind = "limiting_ratio"
+  let c = $3.value
+  let d = $4.value
+  let p = c + d * $2.vec_qx
+  let q = c * $2.vec_py + d * $2.vec_qy
+  require p != 0
+  text = with_matrix ++ $2.matrix_text ++ "`], and [`x(0) = " ++ str(p) ++ "`], [`y(0) = " ++ str(q) ++ "`]. Find the limit of [`\frac{y(t)}{x(t)}`] as [`t \to \infty`]."
+  answer_value = cond($2.lam_p > $2.lam_q, $2.vec_py, $2.vec_qy / $2.vec_qx)
+  mistake smaller_eigenvalue answer_value = cond($2.lam_p > $2.lam_q, $2.vec_qy / $2.vec_qx, $2.vec_py)
+  mistake start_ratio answer_value = q / p
+}
+
+# The matrix has trace 0 and determinant w^2, so its eigenvalues are w i
+# and -w i and every solution has the period 2 pi / w. With the corner a
+# and s = a^2 + w^2, the other two entries are b, which divides s, and
+# -s / b.
+Q -> "period" integer_between(2, 8) integer_between(-4, 4) integer_between(1, 5) integer_between(0, 1) when cost = 3 weight 2 {
+  cost = -3
+  kind = "turning_period"
+  let w = $2.value
+  let a = $3.value
+  let s = a ^ 2 + w ^ 2
+  require s % $4.value = 0
+  let b = cond($5.value = 0, $4.value, -$4.value)
+  text = with_matrix ++ matrix_latex(matrix2(a, b, -s / b, -a)) ++ "`]. Every solution comes back to its starting point again and again. Find the period: the least time after which it does."
+         ++ " Give the exact value, with [`\pi`] written as pi."
+  answer_value = plain(formula_multiply(formula_constant(2 / w), pi))
+  mistake root_not_taken answer_value = plain(formula_multiply(formula_constant(2 / w ^ 2), pi))
+  mistake frequency_given answer_value = w
+}
+
+# x = p e^(a t), and with c = j (a - b) the second equation gives
+# y = (q - j p) e^(b t) + j p e^(a t).
+Q -> "feeds" nonzero_integer_between(-2, 3) nonzero_integer_between(-2, 3) nonzero_integer_between(-3, 3) integer_between(1, 4) nonzero_integer_between(-5, 5) when cost = 3 weight 2 {
+  cost = -3
+  kind = "fed_value"
+  let a = $2.value
+  let b = $3.value
+  let j = $4.value
+  let p = $5.value
+  let q = $6.value
+  require a != b
+  let c = j * (a - b)
+  text = functions ++ "[`x' = " ++ cond(a = 1, "", cond(a = -1, "-", str(a))) ++ "x`] and [`y' = " ++ cond(c = 1, "", cond(c = -1, "-", str(c))) ++ "x" ++ cond(b > 0, " + ", " - ")
+         ++ cond(abs(b) = 1, "", str(abs(b))) ++ "y`], with [`x(0) = " ++ str(p) ++ "`] and [`y(0) = " ++ str(q) ++ "`]. Find [`y(\ln 2)`]."
+  let value = (q - j * p) * 2 ^ b + j * p * 2 ^ a
+  let doubled = (q - j * p) * 2 * b + j * p * 2 * a
+  # The mistake must be the value asked for or stay more than 1% away from
+  # it, well beyond WeBWorK's tolerance of one part in a thousand: 68
+  # against 137/2 would be too near.
+  require doubled = value or abs(doubled - value) * 100 > abs(value)
+  answer_value = value
+  mistake exponent_as_factor answer_value = doubled
+  mistake coupling_ignored answer_value = q * 2 ^ b
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

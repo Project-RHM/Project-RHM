@@ -1,0 +1,370 @@
+# ==========================================================================
+#  Sorting and searching
+#
+#  What the simple sorting methods do to a list of six different
+#  numbers, step by step: the numbers that insertion sort moves, the
+#  place of the pivot after a split, the list after one or two passes of
+#  bubble sort, the exchanges and the passes that bubble sort makes, the
+#  list while insertion sort or selection sort is at work, the
+#  comparisons of a merge and of quicksort, and the positions that binary
+#  search looks at. It goes on from algorithm_analysis.rhm, which counts
+#  the steps of loops and has the worst case of binary search.
+#
+#  Positions are counted from 1 and a list is sorted from the smallest
+#  number to the largest. Bubble sort goes from left to right and
+#  exchanges two neighbours that are out of order; insertion sort puts
+#  each number in its place among those before it; selection sort
+#  exchanges the smallest number that is left with the first one that is
+#  left.
+#
+#  Twenty mistakes are looked for: counting the smaller numbers, counting
+#  every number in front, counting the larger numbers, not adding 1,
+#  comparing the list as it was, sorting the whole list, counting
+#  neighbours only, counting the numbers out of place, leaving the list
+#  as it was, comparing every pair, adding the lengths, taking the most
+#  comparisons there can be, giving the worst case, searching from the
+#  left, stopping a step or a pass early, forgetting the last pass,
+#  making every pass, taking the worst case of quicksort, and counting
+#  its first split only.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the numbers that insertion sort moves for one number, the place
+#       of the pivot after a split, the number at a position after one
+#       pass of bubble sort
+#    2  the exchanges that bubble sort makes, the list when insertion
+#       sort has done four numbers, the comparisons of a merge, the
+#       positions that binary search looks at
+#    3  the list after two steps of selection sort, the passes of bubble
+#       sort, the comparisons of quicksort, the list after two passes of
+#       bubble sort
+# ==========================================================================
+
+attribute cost = 2 split
+
+let bubble = "exchanging two neighbours whenever the left one is the larger"
+
+mistake smaller_counted "counts the numbers in front that are smaller, which stay where they are"
+mistake all_moved "moves every number in front"
+mistake larger_counted "counts the larger numbers, not the smaller ones"
+mistake one_not_added "counts the smaller numbers and does not add 1 for the place itself"
+mistake not_carried "compares each pair as it stood in the list, without carrying the larger number along"
+mistake whole_sort "sorts the whole list"
+mistake neighbours_only "counts only the neighbours that are out of order at the start"
+mistake out_of_place_counted "counts the numbers that are not in their final place"
+mistake untouched "leaves the list as it was"
+mistake all_pairs "compares every number of one list with every number of the other"
+mistake lengths_added "counts one comparison for every number"
+mistake most_assumed "gives the most comparisons that two such lists can need"
+mistake worst_case_given "gives the most positions that a list of this length can need"
+mistake linear_search "looks at the positions one after another from the left"
+mistake one_step_only "stops after the first step"
+mistake last_pass_forgotten "leaves out the last pass, which makes no exchange"
+mistake all_passes "makes one pass for every number but one, whatever the list"
+mistake always_worst "compares every pair of numbers, as for a sorted list"
+mistake first_split_only "counts the comparisons of the first split alone"
+mistake one_pass_only "makes one pass only"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# Six different numbers in the order of the list, the rank of each (1
+# for the smallest), the count for each of the larger numbers in front
+# of it, and the sum of those counts.
+synth item_a on L
+synth item_b on L
+synth item_c on L
+synth item_d on L
+synth item_e on L
+synth item_f on L
+synth listing on L
+synth rank_a on L
+synth rank_b on L
+synth rank_c on L
+synth rank_d on L
+synth rank_e on L
+synth rank_f on L
+synth ahead_b on L
+synth ahead_c on L
+synth ahead_d on L
+synth ahead_e on L
+synth ahead_f on L
+synth disorder on L
+
+start Q
+
+L -> integer_between(10, 99) integer_between(10, 99) integer_between(10, 99) integer_between(10, 99) integer_between(10, 99) integer_between(10, 99) {
+  let a = $1.value
+  let b = $2.value
+  let c = $3.value
+  let d = $4.value
+  let e = $5.value
+  let f = $6.value
+  require a != b and a != c and a != d and a != e and a != f and b != c and b != d and b != e and b != f
+  require c != d and c != e and c != f and d != e and d != f and e != f
+  let ab = cond(a > b, 1, 0)
+  let ac = cond(a > c, 1, 0)
+  let ad = cond(a > d, 1, 0)
+  let ae = cond(a > e, 1, 0)
+  let af = cond(a > f, 1, 0)
+  let bc = cond(b > c, 1, 0)
+  let bd = cond(b > d, 1, 0)
+  let be = cond(b > e, 1, 0)
+  let bf = cond(b > f, 1, 0)
+  let cd = cond(c > d, 1, 0)
+  let ce = cond(c > e, 1, 0)
+  let cf = cond(c > f, 1, 0)
+  let de = cond(d > e, 1, 0)
+  let df = cond(d > f, 1, 0)
+  let ef = cond(e > f, 1, 0)
+  item_a = a
+  item_b = b
+  item_c = c
+  item_d = d
+  item_e = e
+  item_f = f
+  listing = "[`" ++ str(a) ++ ", " ++ str(b) ++ ", " ++ str(c) ++ ", " ++ str(d) ++ ", " ++ str(e) ++ ", " ++ str(f) ++ "`]"
+  rank_a = 1 + ab + ac + ad + ae + af
+  rank_b = 2 - ab + bc + bd + be + bf
+  rank_c = 3 - ac - bc + cd + ce + cf
+  rank_d = 4 - ad - bd - cd + de + df
+  rank_e = 5 - ae - be - ce - de + ef
+  rank_f = 6 - af - bf - cf - df - ef
+  ahead_b = ab
+  ahead_c = ac + bc
+  ahead_d = ad + bd + cd
+  ahead_e = ae + be + ce + de
+  ahead_f = af + bf + cf + df + ef
+  disorder = ab + ac + ad + ae + af + bc + bd + be + bf + cd + ce + cf + de + df + ef
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# The numbers in front that are larger each move one place to the right.
+Q -> "shifts" L integer_between(4, 6) when cost = 1 {
+  cost = -1
+  kind = "insertion_shifts"
+  let k = $3.value
+  let moved = cond(k = 4, $2.ahead_d, cond(k = 5, $2.ahead_e, $2.ahead_f))
+  text = "Insertion sort works through the list " ++ $2.listing ++ " from left to right and puts each number in its place among those in front of it. When it comes to [`"
+         ++ str(cond(k = 4, $2.item_d, cond(k = 5, $2.item_e, $2.item_f))) ++ "`], how many numbers move one place to the right to make room for it?"
+  answer_value = moved
+  mistake smaller_counted answer_value = k - 1 - moved
+  mistake all_moved answer_value = k - 1
+}
+
+# The first number comes to stand behind the numbers smaller than it: at
+# its rank.
+Q -> "pivot" L when cost = 1 {
+  cost = -1
+  kind = "pivot_position"
+  text = "The list " ++ $2.listing ++ " is split about its first number, [`" ++ str($2.item_a)
+         ++ "`]: the smaller numbers are put in front of it and the larger ones behind it. At which position of the list, counted from [`1`], does [`" ++ str($2.item_a) ++ "`] then stand?"
+  answer_value = $2.rank_a
+  mistake larger_counted answer_value = 7 - $2.rank_a
+  mistake one_not_added answer_value = $2.rank_a - 1
+}
+
+# A pass carries the largest number met so far to the right: position k
+# gets the smaller of that number and the next one of the list.
+Q -> "one_pass" L integer_between(1, 5) when cost = 1 {
+  cost = -1
+  kind = "after_one_pass"
+  let k = $3.value
+  let c2 = max($2.item_a, $2.item_b)
+  let c3 = max(c2, $2.item_c)
+  let c4 = max(c3, $2.item_d)
+  let c5 = max(c4, $2.item_e)
+  text = "One pass of bubble sort goes through the list " ++ $2.listing ++ " from left to right, " ++ bubble ++ ". Which number stands at position [`" ++ str(k)
+         ++ "`] after this one pass?"
+  answer_value = cond(k = 1, min($2.item_a, $2.item_b), cond(k = 2, min(c2, $2.item_c), cond(k = 3, min(c3, $2.item_d), cond(k = 4, min(c4, $2.item_e), min(c5, $2.item_f)))))
+  mistake not_carried answer_value = cond(k = 1, min($2.item_a, $2.item_b), cond(k = 2, min($2.item_b, $2.item_c), cond(k = 3, min($2.item_c, $2.item_d),
+                                          cond(k = 4, min($2.item_d, $2.item_e), min($2.item_e, $2.item_f)))))
+  mistake whole_sort answer_value = cond($2.rank_a = k, $2.item_a, cond($2.rank_b = k, $2.item_b, cond($2.rank_c = k, $2.item_c, cond($2.rank_d = k, $2.item_d,
+                                         cond($2.rank_e = k, $2.item_e, $2.item_f)))))
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# Every exchange puts right one pair that is out of order, so the
+# exchanges are as many as the pairs with the larger number in front.
+Q -> "exchanges" L when cost = 2 {
+  cost = -2
+  kind = "bubble_exchanges"
+  text = "Bubble sort sorts the list " ++ $2.listing ++ " by " ++ bubble ++ ", until none is left. How many exchanges does it make in all?"
+  answer_value = $2.disorder
+  mistake neighbours_only answer_value = cond($2.item_a > $2.item_b, 1, 0) + cond($2.item_b > $2.item_c, 1, 0) + cond($2.item_c > $2.item_d, 1, 0)
+                                         + cond($2.item_d > $2.item_e, 1, 0) + cond($2.item_e > $2.item_f, 1, 0)
+  mistake out_of_place_counted answer_value = cond($2.rank_a = 1, 0, 1) + cond($2.rank_b = 2, 0, 1) + cond($2.rank_c = 3, 0, 1) + cond($2.rank_d = 4, 0, 1)
+                                              + cond($2.rank_e = 5, 0, 1) + cond($2.rank_f = 6, 0, 1)
+}
+
+# The first four numbers stand in order and the last two are where they
+# were: position p holds the p-th smallest of the first four.
+Q -> "insertion_state" L integer_between(1, 4) when cost = 2 {
+  cost = -2
+  kind = "insertion_state"
+  let p = $3.value
+  let a = $2.item_a
+  let b = $2.item_b
+  let c = $2.item_c
+  let d = $2.item_d
+  let place_a = 1 + cond(b < a, 1, 0) + cond(c < a, 1, 0) + cond(d < a, 1, 0)
+  let place_b = 1 + cond(a < b, 1, 0) + cond(c < b, 1, 0) + cond(d < b, 1, 0)
+  let place_c = 1 + cond(a < c, 1, 0) + cond(b < c, 1, 0) + cond(d < c, 1, 0)
+  text = "Insertion sort works through the list " ++ $2.listing ++ " from left to right and puts each number in its place among those in front of it. Which number stands at position [`"
+         ++ str(p) ++ "`] when it has dealt with the first four numbers and not yet with the last two?"
+  answer_value = cond(place_a = p, a, cond(place_b = p, b, cond(place_c = p, c, d)))
+  mistake whole_sort answer_value = cond($2.rank_a = p, a, cond($2.rank_b = p, b, cond($2.rank_c = p, c, cond($2.rank_d = p, d, cond($2.rank_e = p, $2.item_e, $2.item_f)))))
+  mistake untouched answer_value = cond(p = 1, a, cond(p = 2, b, cond(p = 3, c, d)))
+}
+
+# A list of four and a list of three, both sorted, with seven different
+# numbers. Each comparison takes one number off; when one list is used
+# up, what is left of the other is taken without comparing. So the
+# comparisons are 7 less the numbers that are larger than the largest
+# number of the other list.
+Q -> "merge" integer_between(10, 30) integer_between(2, 15) integer_between(2, 15) integer_between(2, 15) integer_between(10, 40) integer_between(2, 20) integer_between(2, 20) when cost = 2 {
+  cost = -2
+  kind = "merge_comparisons"
+  let a = $2.value
+  let b = a + $3.value
+  let c = b + $4.value
+  let d = c + $5.value
+  let p = $6.value
+  let q = p + $7.value
+  let r = q + $8.value
+  require a != p and a != q and a != r and b != p and b != q and b != r and c != p and c != q and c != r and d != p and d != q and d != r
+  let tail = cond(d > r, 1 + cond(a > r, 1, 0) + cond(b > r, 1, 0) + cond(c > r, 1, 0), 1 + cond(p > d, 1, 0) + cond(q > d, 1, 0))
+  text = "The sorted lists [`" ++ str(a) ++ ", " ++ str(b) ++ ", " ++ str(c) ++ ", " ++ str(d) ++ "`] and [`" ++ str(p) ++ ", " ++ str(q) ++ ", " ++ str(r)
+         ++ "`] are merged into one sorted list: the first numbers that are left of the two lists are compared and the smaller is taken, until one list is used up, and what is left of the other is taken as it is. How many comparisons are made?"
+  answer_value = 7 - tail
+  mistake all_pairs answer_value = 12
+  mistake lengths_added answer_value = 7
+  mistake most_assumed answer_value = 6
+}
+
+# The part that is left runs from lo to hi, and its middle is half of
+# lo + hi, rounded down. A list of fewer than 32 numbers needs at most
+# five positions.
+Q -> "probes" integer_between(8, 31) integer_between(0, 30) when cost = 2 {
+  cost = -2
+  kind = "probe_count"
+  let n = $2.value
+  let p = 1 + $3.value % n
+  let m1 = (n + 1 - (n + 1) % 2) / 2
+  let lo2 = cond(p > m1, m1 + 1, 1)
+  let hi2 = cond(p < m1, m1 - 1, n)
+  let m2 = (lo2 + hi2 - (lo2 + hi2) % 2) / 2
+  let lo3 = cond(p > m2, m2 + 1, lo2)
+  let hi3 = cond(p < m2, m2 - 1, hi2)
+  let m3 = (lo3 + hi3 - (lo3 + hi3) % 2) / 2
+  let lo4 = cond(p > m3, m3 + 1, lo3)
+  let hi4 = cond(p < m3, m3 - 1, hi3)
+  let m4 = (lo4 + hi4 - (lo4 + hi4) % 2) / 2
+  text = "A sorted list holds [`" ++ str(n) ++ "`] different numbers at the positions [`1`] to [`" ++ str(n)
+         ++ "`]. Binary search looks at the middle position of the part that is left, the left one of two middles, and goes on with the half that can hold the number it looks for. How many positions does it look at to find the number that stands at position [`"
+         ++ str(p) ++ "`], counting that position?"
+  answer_value = cond(p = m1, 1, cond(p = m2, 2, cond(p = m3, 3, cond(p = m4, 4, 5))))
+  mistake worst_case_given answer_value = cond(n < 16, 4, 5)
+  mistake linear_search answer_value = p
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# The first step exchanges the smallest number with the first, and the
+# second step the smallest of the other five with the second.
+Q -> "selection" L integer_between(3, 6) when cost = 3 {
+  cost = -3
+  kind = "selection_state"
+  let k = $3.value
+  let a = $2.item_a
+  let least = min(min(a, $2.item_b), min(min($2.item_c, $2.item_d), min($2.item_e, $2.item_f)))
+  let b = cond($2.item_b = least, a, $2.item_b)
+  let c = cond($2.item_c = least, a, $2.item_c)
+  let d = cond($2.item_d = least, a, $2.item_d)
+  let e = cond($2.item_e = least, a, $2.item_e)
+  let f = cond($2.item_f = least, a, $2.item_f)
+  let next = min(b, min(min(c, d), min(e, f)))
+  text = "Selection sort sorts the list " ++ $2.listing ++ ": it exchanges the smallest number with the first, then the smallest of the others with the second, and so on. Which number stands at position [`"
+         ++ str(k) ++ "`] after its first two steps?"
+  answer_value = cond(k = 3, cond(c = next, b, c), cond(k = 4, cond(d = next, b, d), cond(k = 5, cond(e = next, b, e), cond(f = next, b, f))))
+  mistake whole_sort answer_value = cond($2.rank_a = k, a, cond($2.rank_b = k, $2.item_b, cond($2.rank_c = k, $2.item_c, cond($2.rank_d = k, $2.item_d,
+                                         cond($2.rank_e = k, $2.item_e, $2.item_f)))))
+  mistake one_step_only answer_value = cond(k = 3, c, cond(k = 4, d, cond(k = 5, e, f)))
+}
+
+# In each pass a number with larger numbers in front of it moves one
+# place to the left, so the passes that make an exchange are as many as
+# the most larger numbers that any number has in front; one more pass
+# finds nothing to exchange.
+Q -> "passes" L when cost = 3 {
+  cost = -3
+  kind = "bubble_passes"
+  let most = max($2.ahead_b, max(max($2.ahead_c, $2.ahead_d), max($2.ahead_e, $2.ahead_f)))
+  text = "Bubble sort passes over the list " ++ $2.listing ++ " again and again, each time from left to right, " ++ bubble
+         ++ ". It stops after the first pass that makes no exchange. How many passes does it make?"
+  answer_value = most + 1
+  mistake last_pass_forgotten answer_value = most
+  mistake all_passes answer_value = 5
+}
+
+# The pivot of a part is its first number, and the smaller and the larger
+# numbers keep their order. Two numbers are compared exactly when one of
+# them is the pivot of a part that holds the other: when no number in
+# front of the earlier one lies between the two. Each of bc to ef is 1
+# where the two numbers named are compared; the first number is compared
+# with all five others.
+Q -> "quicksort" L when cost = 3 {
+  cost = -3
+  kind = "quicksort_comparisons"
+  let a = $2.item_a
+  let b = $2.item_b
+  let c = $2.item_c
+  let d = $2.item_d
+  let e = $2.item_e
+  let f = $2.item_f
+  let bc = cond((a - b) * (a - c) < 0, 0, 1)
+  let bd = cond((a - b) * (a - d) < 0, 0, 1)
+  let cd = cond((a - c) * (a - d) < 0 or (b - c) * (b - d) < 0, 0, 1)
+  let be = cond((a - b) * (a - e) < 0, 0, 1)
+  let ce = cond((a - c) * (a - e) < 0 or (b - c) * (b - e) < 0, 0, 1)
+  let de = cond((a - d) * (a - e) < 0 or (b - d) * (b - e) < 0 or (c - d) * (c - e) < 0, 0, 1)
+  let bf = cond((a - b) * (a - f) < 0, 0, 1)
+  let cf = cond((a - c) * (a - f) < 0 or (b - c) * (b - f) < 0, 0, 1)
+  let df = cond((a - d) * (a - f) < 0 or (b - d) * (b - f) < 0 or (c - d) * (c - f) < 0, 0, 1)
+  let ef = cond((a - e) * (a - f) < 0 or (b - e) * (b - f) < 0 or (c - e) * (c - f) < 0 or (d - e) * (d - f) < 0, 0, 1)
+  text = "Quicksort sorts the list " ++ $2.listing ++ ". The pivot of a part is always its first number: every other number of the part is compared with it once, the smaller numbers go in front of it and the larger ones behind it, each group in the order it had, and the two groups are sorted in the same way. A part of one number needs no comparison. How many comparisons are made in all?"
+  answer_value = 5 + bc + bd + cd + be + ce + de + bf + cf + df + ef
+  mistake always_worst answer_value = 15
+  mistake first_split_only answer_value = 5
+}
+
+# The second pass does to the first five places what the first pass did
+# to all six.
+Q -> "two_passes" L integer_between(1, 4) when cost = 3 {
+  cost = -3
+  kind = "after_two_passes"
+  let k = $3.value
+  let c2 = max($2.item_a, $2.item_b)
+  let c3 = max(c2, $2.item_c)
+  let c4 = max(c3, $2.item_d)
+  let p1 = min($2.item_a, $2.item_b)
+  let p2 = min(c2, $2.item_c)
+  let p3 = min(c3, $2.item_d)
+  let p4 = min(c4, $2.item_e)
+  let p5 = min(max(c4, $2.item_e), $2.item_f)
+  let d2 = max(p1, p2)
+  let d3 = max(d2, p3)
+  let d4 = max(d3, p4)
+  text = "Bubble sort passes over the list " ++ $2.listing ++ " from left to right, " ++ bubble ++ ". Which number stands at position [`" ++ str(k) ++ "`] after two such passes?"
+  answer_value = cond(k = 1, min(p1, p2), cond(k = 2, min(d2, p3), cond(k = 3, min(d3, p4), min(d4, p5))))
+  mistake whole_sort answer_value = cond($2.rank_a = k, $2.item_a, cond($2.rank_b = k, $2.item_b, cond($2.rank_c = k, $2.item_c, cond($2.rank_d = k, $2.item_d,
+                                         cond($2.rank_e = k, $2.item_e, $2.item_f)))))
+  mistake one_pass_only answer_value = cond(k = 1, p1, cond(k = 2, p2, cond(k = 3, p3, p4)))
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

@@ -1,0 +1,413 @@
+# ==========================================================================
+#  Binary trees and heaps
+#
+#  Trees as a way of keeping data: the nodes and the leaves of a perfect
+#  tree, the positions of the children and of the parent in the array of
+#  a heap, the leaves of a tree whose nodes have two children or none,
+#  the leaves and the lowest level of a heap, the least height of a tree
+#  with a given number of nodes, the order in which a walk visits the
+#  keys, the place of a key in a binary search tree that is built key by
+#  key (how many keys a search looks at, its parent, the height of the
+#  tree, the cost of all the searches), a key added to a heap or taken
+#  from it, and the fewest nodes and the greatest height of a tree that
+#  is balanced as AVL trees are. It goes on from graph_theory.rhm, which
+#  has trees as graphs, and from algorithm_analysis.rhm.
+#
+#  The height of a tree is the number of edges on the longest path down
+#  from its root, so a tree of one node has height 0. A heap is a
+#  max-heap, kept in an array whose first position is 1: the children of
+#  the key at position i are at 2 i and 2 i + 1.
+#
+#  Twenty-three mistakes are looked for: leaving out the taking away of
+#  1, counting one level too many, counting the nodes that are not
+#  leaves, counting positions from 0, rounding a half up, counting the
+#  lowest level alone, counting levels for edges, taking the lowest level
+#  to be full, taking the full levels to hold a power of 2, walking in
+#  another order or level by level, counting edges for keys, searching a
+#  list, not moving a key or moving it one step only, taking a heap to be
+#  sorted, giving the neighbour on the other side or the key put in just
+#  before, taking a tree to be as low as can be, exchanging with the
+#  smaller child, forgetting the root, ignoring the balance, and giving
+#  the height of the lowest tree.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the nodes or the leaves of a perfect tree, the position of a
+#       child or of the parent in a heap, the leaves or the nodes of a
+#       tree whose nodes have two children or none, the leaves of a heap
+#    2  the least height for a number of nodes, the keys on the lowest
+#       level of a heap, the key that a walk visits at a given step, the
+#       keys that a search in a binary search tree looks at, the place
+#       that a key added to a heap comes to rest at
+#    3  the parent of a key in a binary search tree, the height of the
+#       tree, the cost of searching for every key, the place that the
+#       last key comes to rest at when the largest is taken from a heap,
+#       the fewest nodes or the greatest height of a balanced tree
+# ==========================================================================
+
+attribute cost = 2 split
+
+let complete = " keys in a complete binary tree: every level is full except perhaps the lowest, which is filled from the left. "
+let height_is = " The height of a tree is the number of edges on the longest path down from its root."
+let balanced = "A binary tree is balanced as AVL trees are: at every node the heights of the two subtrees differ by at most [`1`]." ++ height_is ++ " "
+let built = " are put one by one, in this order, into an empty binary search tree. "
+let heap_kept = "A max-heap is kept in an array, the root first: [`"
+
+mistake one_not_taken "leaves out the taking away of 1"
+mistake level_miscounted "counts one level too many"
+mistake internal_counted "counts the nodes that have children, not the leaves"
+mistake zero_based "counts the positions from 0, where the array begins at 1"
+mistake rounded_up "rounds the half up"
+mistake lowest_level_only "counts the keys on the lowest level alone"
+mistake levels_counted "counts the levels, where the edges are asked"
+mistake level_full "takes the lowest level to be full"
+mistake power_for_full_levels "takes the full levels to hold a power of 2, without taking 1 away"
+mistake orders_exchanged "walks in another order: postorder for preorder, and preorder for the other two"
+mistake level_order "reads the keys level by level"
+mistake edges_counted "counts the steps down, and not the key that is found"
+mistake list_searched "looks at the keys in the order they were put in, as in a list"
+mistake not_sifted "leaves the key where it was put, without moving it"
+mistake one_swap_only "moves the key one step and stops"
+mistake sorted_assumed "takes the array of the heap to be sorted"
+mistake wrong_neighbour "gives the nearest key on the other side"
+mistake previous_key "gives the key that was put in just before"
+mistake balanced_assumed "takes the tree to be as low as six keys allow"
+mistake smaller_child "exchanges the key with the smaller of the two children"
+mistake root_forgotten "adds the two smaller trees and forgets the root that joins them"
+mistake balance_ignored "gives the answer for a tree that need not be balanced"
+mistake least_height_given "gives the height of the lowest tree with that many nodes"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# Six different keys in the order they are put into a binary search
+# tree, the depth of the third to the sixth of them, and for the sixth
+# its parent and the nearest earlier keys below and above it (0 and 1000
+# where there is none).
+synth key_a on B
+synth key_b on B
+synth key_c on B
+synth key_d on B
+synth key_e on B
+synth key_f on B
+synth listing on B
+synth deep_c on B
+synth deep_d on B
+synth deep_e on B
+synth deep_f on B
+synth above_f on B
+synth lower_f on B
+synth upper_f on B
+
+# A max-heap of seven keys in the order of its array.
+synth heap_a on H
+synth heap_b on H
+synth heap_c on H
+synth heap_d on H
+synth heap_e on H
+synth heap_f on H
+synth heap_g on H
+synth heap_list on H
+
+start Q
+
+# An earlier key x is above a later key z in the tree exactly when no key
+# put in before x lies between the two. Each of bc to ef is 1 where the
+# first key named is above the second.
+B -> integer_between(10, 99) integer_between(10, 99) integer_between(10, 99) integer_between(10, 99) integer_between(10, 99) integer_between(10, 99) {
+  let a = $1.value
+  let b = $2.value
+  let c = $3.value
+  let d = $4.value
+  let e = $5.value
+  let f = $6.value
+  require a != b and a != c and a != d and a != e and a != f and b != c and b != d and b != e and b != f
+  require c != d and c != e and c != f and d != e and d != f and e != f
+  let bc = cond((a - b) * (a - c) < 0, 0, 1)
+  let bd = cond((a - b) * (a - d) < 0, 0, 1)
+  let cd = cond((a - c) * (a - d) < 0 or (b - c) * (b - d) < 0, 0, 1)
+  let be = cond((a - b) * (a - e) < 0, 0, 1)
+  let ce = cond((a - c) * (a - e) < 0 or (b - c) * (b - e) < 0, 0, 1)
+  let de = cond((a - d) * (a - e) < 0 or (b - d) * (b - e) < 0 or (c - d) * (c - e) < 0, 0, 1)
+  let bf = cond((a - b) * (a - f) < 0, 0, 1)
+  let cf = cond((a - c) * (a - f) < 0 or (b - c) * (b - f) < 0, 0, 1)
+  let df = cond((a - d) * (a - f) < 0 or (b - d) * (b - f) < 0 or (c - d) * (c - f) < 0, 0, 1)
+  let ef = cond((a - e) * (a - f) < 0 or (b - e) * (b - f) < 0 or (c - e) * (c - f) < 0 or (d - e) * (d - f) < 0, 0, 1)
+  key_a = a
+  key_b = b
+  key_c = c
+  key_d = d
+  key_e = e
+  key_f = f
+  listing = "[`" ++ str(a) ++ ", " ++ str(b) ++ ", " ++ str(c) ++ ", " ++ str(d) ++ ", " ++ str(e) ++ ", " ++ str(f) ++ "`]"
+  deep_c = 1 + bc
+  deep_d = 1 + bd + cd
+  deep_e = 1 + be + ce + de
+  deep_f = 1 + bf + cf + df + ef
+  above_f = cond(ef = 1, e, cond(df = 1, d, cond(cf = 1, c, cond(bf = 1, b, a))))
+  lower_f = max(cond(a < f, a, 0), max(cond(b < f, b, 0), max(cond(c < f, c, 0), max(cond(d < f, d, 0), cond(e < f, e, 0)))))
+  upper_f = min(cond(a > f, a, 1000), min(cond(b > f, b, 1000), min(cond(c > f, c, 1000), min(cond(d > f, d, 1000), cond(e > f, e, 1000)))))
+}
+
+# The root is 80 to 98, its children 50 to 79 and the four keys of the
+# lowest level 10 to 49, all different, so every parent is larger than
+# its children.
+H -> integer_between(80, 98) integer_between(50, 79) integer_between(50, 79) integer_between(10, 49) integer_between(10, 49) integer_between(10, 49) integer_between(10, 49) {
+  require $2.value != $3.value
+  require $4.value != $5.value and $4.value != $6.value and $4.value != $7.value and $5.value != $6.value and $5.value != $7.value and $6.value != $7.value
+  heap_a = $1.value
+  heap_b = $2.value
+  heap_c = $3.value
+  heap_d = $4.value
+  heap_e = $5.value
+  heap_f = $6.value
+  heap_g = $7.value
+  heap_list = heap_kept ++ str($1.value) ++ ", " ++ str($2.value) ++ ", " ++ str($3.value) ++ ", " ++ str($4.value) ++ ", " ++ str($5.value) ++ ", " ++ str($6.value)
+              ++ ", " ++ str($7.value) ++ "`]. "
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# A perfect tree of h levels has 2^h - 1 nodes, and 2^(h - 1) of them are
+# leaves. The nodes are not asked with 9 levels, nor the leaves with 10:
+# a mistaken answer would be 512 for 511, or 511 for 512, too near to be
+# told apart safely.
+Q -> "perfect" integer_between(3, 10) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = cond($3.value = 0, "perfect_nodes", "perfect_leaves")
+  let h = $2.value
+  require not ($3.value = 0 and h = 9) and not ($3.value = 1 and h = 10)
+  text = "A binary tree is perfect: every one of its [`" ++ str(h) ++ "`] levels is full. " ++ cond($3.value = 0, "How many nodes has it?", "How many of its nodes are leaves?")
+  answer_value = cond($3.value = 0, 2 ^ h - 1, 2 ^ (h - 1))
+  mistake one_not_taken answer_value = cond($3.value = 0, 2 ^ h, answer_value)
+  mistake level_miscounted answer_value = cond($3.value = 0, 2 ^ (h + 1) - 1, 2 ^ h)
+  mistake internal_counted answer_value = cond($3.value = 0, answer_value, 2 ^ (h - 1) - 1)
+}
+
+# The children of position i are 2 i and 2 i + 1, and its parent is half
+# of i, rounded down. Counted from 0 they would be 2 i + 1, 2 i + 2 and
+# half of i - 1.
+Q -> "index" integer_between(2, 60) integer_between(1, 3) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($3.value = 3, "heap_parent", "heap_child")
+  let i = $2.value
+  let v = $3.value
+  text = "A heap is kept in an array whose first position is [`1`]. Find the position of the " ++ cond(v = 1, "left child", cond(v = 2, "right child", "parent"))
+         ++ " of the key at position [`" ++ str(i) ++ "`]."
+  answer_value = cond(v = 1, 2 * i, cond(v = 2, 2 * i + 1, (i - i % 2) / 2))
+  mistake zero_based answer_value = cond(v = 1, 2 * i + 1, cond(v = 2, 2 * i + 2, (i - 1 - (i - 1) % 2) / 2))
+  mistake rounded_up answer_value = cond(v = 3 and i % 2 = 1, (i + 1) / 2, answer_value)
+}
+
+# With two children or none at every node, a tree with L leaves has L - 1
+# other nodes, 2 L - 1 in all.
+Q -> "full" integer_between(4, 50) integer_between(0, 1) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($3.value = 0, "full_tree_leaves", "full_tree_nodes")
+  let leaves = $2.value
+  text = "In a binary tree every node has either two children or none. The tree has [`" ++ cond($3.value = 0, str(2 * leaves - 1) ++ "`] nodes. How many of them are leaves?",
+                                                                                              str(leaves) ++ "`] leaves. How many nodes has it in all?")
+  answer_value = cond($3.value = 0, leaves, 2 * leaves - 1)
+  mistake one_not_taken answer_value = cond($3.value = 0, answer_value, 2 * leaves)
+  mistake internal_counted answer_value = cond($3.value = 0, leaves - 1, answer_value)
+}
+
+# In a heap of n keys the keys at positions 1 to n / 2, rounded down,
+# have a child, and the others are leaves.
+Q -> "heap_leaves" integer_between(10, 120) when cost = 1 {
+  cost = -1
+  kind = "heap_leaves"
+  let n = $2.value
+  let full = cond(n < 16, 8, cond(n < 32, 16, cond(n < 64, 32, 64)))
+  text = "A heap holds [`" ++ str(n) ++ "`]" ++ complete ++ "How many of its nodes are leaves?"
+  answer_value = n - (n - n % 2) / 2
+  mistake internal_counted answer_value = (n - n % 2) / 2
+  mistake lowest_level_only answer_value = n - full + 1
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# A tree of height h has at most 2^(h + 1) - 1 nodes, so n nodes need the
+# height h with 2^h <= n < 2^(h + 1). The height is drawn first, 2 to 8,
+# and then the number of nodes that needs it.
+Q -> "least_height" integer_between(2, 8) integer_between(0, 255) when cost = 2 {
+  cost = -2
+  kind = "least_height"
+  let h = $2.value
+  let n = 2 ^ h + $3.value % 2 ^ h
+  text = "What is the least height that a binary tree with [`" ++ str(n) ++ "`] nodes can have?" ++ height_is
+  answer_value = h
+  mistake levels_counted answer_value = h + 1
+}
+
+# The full levels of a heap of n keys hold 2^h - 1 keys, with 2^h the
+# largest power of 2 that is at most n, and the lowest level holds the
+# other n - 2^h + 1. Taking the full levels to hold 2^h keys is listed as
+# a mistake only where it leaves a key for the lowest level.
+Q -> "lowest_level" integer_between(10, 120) when cost = 2 {
+  cost = -2
+  kind = "lowest_level"
+  let n = $2.value
+  let full = cond(n < 16, 8, cond(n < 32, 16, cond(n < 64, 32, 64)))
+  text = "A heap holds [`" ++ str(n) ++ "`]" ++ complete ++ "How many keys are on its lowest level?"
+  answer_value = n - full + 1
+  mistake level_full answer_value = full
+  mistake power_for_full_levels answer_value = cond(n > full, n - full, answer_value)
+}
+
+# The seven keys stand at the positions 1 to 7 of a perfect tree. Their
+# tens are a rearrangement of 1 to 7, so they are all different. Preorder
+# visits the positions 1, 2, 4, 5, 3, 6, 7; inorder 4, 2, 5, 1, 6, 3, 7;
+# postorder 4, 5, 2, 6, 7, 3, 1.
+Q -> "walk" integer_between(1, 6) integer_between(0, 6) integer_between(0, 9) integer_between(0, 9) integer_between(1, 3) integer_between(2, 6) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($6.value = 1, "preorder_visit", cond($6.value = 2, "inorder_visit", "postorder_visit"))
+  let m = $2.value
+  let s = $3.value
+  let u = $4.value
+  let w = $5.value
+  let order = $6.value
+  let k = $7.value
+  let pre = cond(k = 2, 2, cond(k = 3, 4, cond(k = 4, 5, cond(k = 5, 3, 6))))
+  let mid = cond(k = 2, 2, cond(k = 3, 5, cond(k = 4, 1, cond(k = 5, 6, 3))))
+  let post = cond(k = 2, 5, cond(k = 3, 2, cond(k = 4, 6, cond(k = 5, 7, 3))))
+  let place = cond(order = 1, pre, cond(order = 2, mid, post))
+  let other = cond(order = 1, post, pre)
+  text = "In a binary tree the root [`" ++ str(10 * (1 + (m + s) % 7) + (u + w) % 10) ++ "`] has the left child [`" ++ str(10 * (1 + (2 * m + s) % 7) + (u + 2 * w) % 10)
+         ++ "`] and the right child [`" ++ str(10 * (1 + (3 * m + s) % 7) + (u + 3 * w) % 10) ++ "`]. The children of [`" ++ str(10 * (1 + (2 * m + s) % 7) + (u + 2 * w) % 10)
+         ++ "`] are [`" ++ str(10 * (1 + (4 * m + s) % 7) + (u + 4 * w) % 10) ++ "`] on the left and [`" ++ str(10 * (1 + (5 * m + s) % 7) + (u + 5 * w) % 10)
+         ++ "`] on the right, and those of [`" ++ str(10 * (1 + (3 * m + s) % 7) + (u + 3 * w) % 10) ++ "`] are [`" ++ str(10 * (1 + (6 * m + s) % 7) + (u + 6 * w) % 10)
+         ++ "`] on the left and [`" ++ str(10 * (1 + (7 * m + s) % 7) + (u + 7 * w) % 10) ++ "`] on the right. The tree is walked in "
+         ++ cond(order = 1, "preorder (a node, then its left subtree, then its right subtree)",
+                 cond(order = 2, "inorder (the left subtree of a node, then the node, then its right subtree)", "postorder (the left subtree of a node, then its right subtree, then the node)"))
+         ++ ". Which key is visited " ++ cond(k = 2, "second", cond(k = 3, "third", cond(k = 4, "fourth", cond(k = 5, "fifth", "sixth")))) ++ "?"
+  answer_value = 10 * (1 + (place * m + s) % 7) + (u + place * w) % 10
+  mistake orders_exchanged answer_value = 10 * (1 + (other * m + s) % 7) + (u + other * w) % 10
+  mistake level_order answer_value = 10 * (1 + (k * m + s) % 7) + (u + k * w) % 10
+}
+
+# A search for the last key goes down from the root through every key
+# above it, so it looks at one key more than the depth of that key.
+Q -> "comparisons" B when cost = 2 weight 2 {
+  cost = -2
+  kind = "search_tree_comparisons"
+  text = "The keys " ++ $2.listing ++ built ++ "How many keys does a search for [`" ++ str($2.key_f) ++ "`] then look at, counting [`" ++ str($2.key_f) ++ "`] itself?"
+  answer_value = $2.deep_f + 1
+  mistake edges_counted answer_value = $2.deep_f
+  mistake list_searched answer_value = 6
+}
+
+# The new key is put at position 8 and climbs past every key above it
+# that is smaller: those at positions 4, 2 and 1.
+Q -> "insert" H integer_between(11, 99) when cost = 2 weight 2 {
+  cost = -2
+  kind = "heap_insert"
+  let k = $3.value
+  require k != $2.heap_a and k != $2.heap_b and k != $2.heap_c and k != $2.heap_d and k != $2.heap_e and k != $2.heap_f and k != $2.heap_g
+  let place = cond(k < $2.heap_d, 8, cond(k < $2.heap_b, 4, cond(k < $2.heap_a, 2, 1)))
+  text = $2.heap_list ++ "The key [`" ++ str(k) ++ "`] is added to the heap. At which position of the array, counted from [`1`], does it come to rest?"
+  answer_value = place
+  mistake not_sifted answer_value = 8
+  mistake one_swap_only answer_value = cond(place <= 2, 4, answer_value)
+  mistake sorted_assumed answer_value = 1 + cond($2.heap_a > k, 1, 0) + cond($2.heap_b > k, 1, 0) + cond($2.heap_c > k, 1, 0) + cond($2.heap_d > k, 1, 0)
+                                        + cond($2.heap_e > k, 1, 0) + cond($2.heap_f > k, 1, 0) + cond($2.heap_g > k, 1, 0)
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# The parent of the last key is the key above it that was put in last.
+# It is the nearest earlier key below it or the nearest one above it.
+Q -> "parent" B when cost = 3 weight 2 {
+  cost = -3
+  kind = "search_tree_parent"
+  let other = cond($2.above_f = $2.lower_f, $2.upper_f, $2.lower_f)
+  text = "The keys " ++ $2.listing ++ built ++ "Which key is the parent of [`" ++ str($2.key_f) ++ "`] in the tree?"
+  answer_value = $2.above_f
+  mistake wrong_neighbour answer_value = cond(other = 0 or other = 1000, answer_value, other)
+  mistake previous_key answer_value = $2.key_e
+}
+
+# The height is the greatest depth of a key. Six keys allow a height of
+# 2 at least.
+Q -> "height" B when cost = 3 weight 2 {
+  cost = -3
+  kind = "search_tree_height"
+  let tall = max($2.deep_c, max($2.deep_d, max($2.deep_e, $2.deep_f)))
+  text = "The keys " ++ $2.listing ++ built ++ "Find the height of the tree." ++ height_is
+  answer_value = tall
+  mistake levels_counted answer_value = tall + 1
+  mistake balanced_assumed answer_value = 2
+}
+
+# A search for a key looks at one key more than its depth. The first key
+# has depth 0 and the second depth 1.
+Q -> "total" B when cost = 3 weight 2 {
+  cost = -3
+  kind = "search_tree_total"
+  let depths = 1 + $2.deep_c + $2.deep_d + $2.deep_e + $2.deep_f
+  text = "The keys " ++ $2.listing ++ built ++ "Each of the six keys is then searched for once. How many keys do the six searches look at in all, each search counting the key that it finds?"
+  answer_value = depths + 6
+  mistake edges_counted answer_value = depths
+  mistake list_searched answer_value = 21
+}
+
+# The last key goes to the root and is exchanged with the larger child
+# while that child is larger than it. Being from the lowest level, it is
+# smaller than both keys of the second level, so it goes to position 2
+# or 3. From 2 it goes on to the larger of the keys at 4 and 5 if that
+# is larger; from 3 to the key at 6 if that is larger, position 7 being
+# empty now.
+Q -> "remove" H when cost = 3 weight 2 {
+  cost = -3
+  kind = "heap_remove"
+  let b = $2.heap_b
+  let c = $2.heap_c
+  let d = $2.heap_d
+  let e = $2.heap_e
+  let f = $2.heap_f
+  let g = $2.heap_g
+  let from_two = cond(max(d, e) > g, cond(d > e, 4, 5), 2)
+  let from_three = cond(f > g, 6, 3)
+  text = $2.heap_list ++ "Its largest key is taken out: the last key, [`" ++ str(g) ++ "`], is put at the root and sinks to its place. At which position of the array, counted from [`1`], does [`"
+         ++ str(g) ++ "`] come to rest?"
+  answer_value = cond(b > c, from_two, from_three)
+  mistake not_sifted answer_value = 1
+  mistake one_swap_only answer_value = cond(b > c, 2, 3)
+  mistake smaller_child answer_value = cond(b < c, cond(min(d, e) > g, cond(d < e, 4, 5), 2), from_three)
+}
+
+# The fewest nodes N(h) of a balanced tree of height h: a root, a
+# smallest tree of height h - 1 and one of height h - 2, so N(h) =
+# N(h - 1) + N(h - 2) + 1 from N(0) = 1 and N(1) = 2: 4, 7, 12, 20, 33,
+# 54, 88, 143.
+Q -> "balanced_fewest" integer_between(3, 9) when cost = 3 {
+  cost = -3
+  kind = "balanced_fewest"
+  let h = $2.value
+  text = balanced ++ "Find the fewest nodes that such a tree of height [`" ++ str(h) ++ "`] can have."
+  answer_value = cond(h = 3, 7, cond(h = 4, 12, cond(h = 5, 20, cond(h = 6, 33, cond(h = 7, 54, cond(h = 8, 88, 143))))))
+  mistake root_forgotten answer_value = cond(h = 3, 5, cond(h = 4, 8, cond(h = 5, 13, cond(h = 6, 21, cond(h = 7, 34, cond(h = 8, 55, 89))))))
+  mistake balance_ignored answer_value = h + 1
+}
+
+# With n nodes the height can be h as long as n is at least N(h). The
+# height is drawn first, 3 to 9, and then a number of nodes from N(h) to
+# just below N(h + 1); N(10) is 232.
+Q -> "balanced_tallest" integer_between(3, 9) integer_between(0, 99) when cost = 3 weight 2 {
+  cost = -3
+  kind = "balanced_tallest"
+  let h = $2.value
+  let fewest = cond(h = 3, 7, cond(h = 4, 12, cond(h = 5, 20, cond(h = 6, 33, cond(h = 7, 54, cond(h = 8, 88, 143))))))
+  let next = cond(h = 3, 12, cond(h = 4, 20, cond(h = 5, 33, cond(h = 6, 54, cond(h = 7, 88, cond(h = 8, 143, 232))))))
+  let n = fewest + $3.value % (next - fewest)
+  text = balanced ++ "Find the greatest height that such a tree with [`" ++ str(n) ++ "`] nodes can have."
+  answer_value = h
+  mistake levels_counted answer_value = h + 1
+  mistake balance_ignored answer_value = n - 1
+  mistake least_height_given answer_value = cond(n < 8, 2, cond(n < 16, 3, cond(n < 32, 4, cond(n < 64, 5, cond(n < 128, 6, 7)))))
+}
+
+prompt "{Q.text}"
+answer Q.answer_value
