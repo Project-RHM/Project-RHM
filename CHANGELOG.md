@@ -343,6 +343,18 @@ is announced one version before the removal.
   recomputes its answers from the printed question. All six declare
   mistakes, one hundred and fourteen in all. The library now has
   121 files.
+- **Three more question types (a nineteenth batch).**
+  `stacks_queues.rhm` (the top of a stack and the front of a queue
+  after some operations, postfix expressions, a queue kept in a ring, a
+  queue with one clerk), `hashing.rhm` (the slot of a key, the load
+  factor, linear probing, chaining, the cost of a search that finds its
+  key and of one that does not) and `lenses.rhm` (the image of a thin
+  converging lens and of a concave mirror, focal length and power, the
+  height of an image, lenses in contact, two lenses one behind the
+  other). Each has fixed forms at prices 1 to 3 and a default budget of
+  2, uses the existing builtins only, and has a test that recomputes its
+  answers from the printed question. All three declare mistakes,
+  forty-one in all. The library now has 124 files.
 - **Changed.** `--count` with a negative number is an error of the command
   line (status 2); it was `rhema: error: List.init`. The "not run through
   WeBWorK" line of the summary is said only where PG was written. In the

@@ -140,6 +140,9 @@ attribute, or by the budget.
 | `circuits.rhm` | 1 a voltage, a current or a resistance by Ohm's law, two resistors in series or in parallel, the power of a resistor; 2 a voltage shared by two resistors, a current shared by two, a resistor in series with two in parallel, a battery with an internal resistance, two capacitors, the cost of energy; 3 two batteries that feed one resistor, the power in a load, a balanced bridge, the power in one branch | 2 | Numeric |
 | `oscillations.rhm` | 1 an angular speed from turns in a time, the acceleration towards the centre from a speed or an angular speed, the time of one turn; 2 the period of a block on a spring, the time of some swings of a pendulum, the greatest speed or acceleration of a simple harmonic motion, the greatest speed on a flat bend, a period after a change, the energy of a stretched spring; 3 the tension in a string at the lowest or the highest point of a vertical circle, the speed at a displacement, the time from one place to another in a simple harmonic motion | 2 | Numeric (multiples of pi are plain answers) |
 | `dynamic_programming.rhm` | 1 the shortest routes across a grid, the ways to climb a staircase, the routes through a crossing; 2 the routes that keep away from a crossing, the greatest sum of a run, the fewest coins, the best path down a triangle; 3 the longest increasing subsequence, the most valuable load of a bag, the cheapest path across a square of costs | 2 | Numeric |
+| `stacks_queues.rhm` | 1 the number on top of a stack or at the front of a queue after some operations, the value of a postfix expression with three numbers; 2 the value of a postfix expression with four numbers, the slot of the front item or of the next item of a queue kept in a ring; 3 an unknown number in a postfix expression, the minutes a customer waits in a queue or the minute a customer leaves | 2 | Numeric |
+| `hashing.rhm` | 1 the slot of a key, the load factor, the number of slots that five keys use; 2 the slot in which the last key ends up with linear probing, the slots looked at to place it, the longest chain with chaining; 3 the slots looked at to find each of the five keys once, the slots looked at in a search for a key that is not there | 2 | Numeric |
+| `lenses.rhm` | 1 the distance of an image from a lens, a focal length from an object and its image, the power of a lens or its focal length from the power; 2 the height of an image, two thin lenses in contact, the image in a concave mirror; 3 the place of an object for an image of a given size, the nearer of the two places of a lens between an object and a screen, the image made by two lenses one behind the other | 2 | Numeric |
 <!-- --8<-- [end:tables] -->
 
 ## The five general types added on this branch
@@ -1500,9 +1503,55 @@ Each grammar has a test written apart from it, which reads the numbers back from
 
 The tests found no wrong answer. They found these in the first version of the grammars, all put right: a mistake of the circuits whose value did not do what its description says, changed for one that does; a square root of 1 asked modulo a prime, where a composite number is promised (4 of the 80 numbers); a polynomial printed with a term twice, `1 + x + x^2 + ... + x^2` (a fifth of the cubes); answers that could be read off the question: the power in a load equal to its printed resistance (one question in three), a sum of coins that is the largest coin itself, and a bag that holds no two items together, so that the first value of the table is the answer (9 per cent of the bags); and a unit in the plural after 1 in two places. A sweep of every question before the tests had already found one mistaken answer within one per cent of the right one, the time of one turn against an angular speed of 4 pi / 5, which is not asked. The grading in the renderer found nothing.
 
+## The nineteenth batch: stacks and queues, hash tables, lenses and mirrors
+
+Three more fixed-form grammars with a default budget of 2, built answer
+first wherever there is something to find. None needed a change to the
+engine, and all three declare mistakes.
+
+- **Stacks, queues and postfix expressions** (`stacks_queues.rhm`) goes
+  on from `binary_trees.rhm` and `algorithm_analysis.rhm`: the number on
+  top of a stack or at the front of a queue after some operations, the
+  value of an expression in postfix notation with three or four
+  numbers, the slots of a queue that is kept in a ring, an unknown
+  number in a postfix expression, and the time that a customer waits in
+  a queue with one clerk or leaves it. A stack gives back the number put
+  on last and a queue the one put in first, and the same operations are
+  asked of both, so that taking one for the other is a mistake the
+  grammar can name.
+- **Hash tables** (`hashing.rhm`) goes on from `modular_arithmetic.rhm`
+  and `binary_trees.rhm`: a table of m slots in which a key k belongs to
+  slot k mod m. The slot of a key, the load factor, the slots that five
+  keys use, the slot in which a key ends up when a full slot sends it on
+  to the next free one (linear probing) and the slots looked at on the
+  way, the longest chain when the keys of a slot are chained together,
+  the cost of finding every key again, and the cost of looking for a key
+  that is not there. Some keys are chosen so that they belong to a slot
+  that is taken.
+- **Lenses and mirrors** (`lenses.rhm`) goes on from `proportion.rhm`
+  and `circuits.rhm`, whose resistors in parallel follow the same rule:
+  real images made by a thin converging lens or a concave mirror. Where
+  the image is formed, the focal length from an object and its image,
+  the power of a lens, the height of an image, two thin lenses in
+  contact, a concave mirror given by its radius, where an object must
+  stand for an image of a given size, the two places of a lens between
+  an object and a screen, and two lenses one behind the other. The
+  object is always beyond the focus, so every distance is positive;
+  answers are whole numbers or fractions.
+
+```
+cost 3   arrivals 0, 2, 5, 10 and services 5, 7, 2, 5 at one clerk: the wait of customer 3   7
+cost 3   43, 42, 57, 19, 84 in 11 slots, then a search for 30: the slots looked at           4
+cost 3   an object 36 cm from f = 12, a second lens f = 11 at 40 cm: the final image         22
+```
+
+Each grammar has a test written apart from it, which reads the numbers back from the printed question and finds the answer again in its own way: the top of a stack and the front of a queue by running the printed operations on a real stack and a real queue, a postfix expression by evaluating it token by token with a stack, an unknown by trying every whole number, a ring by moving the items slot by slot, and a queue at a clerk by running it minute by minute; a hash table by really filling an array key by key, looking at one slot after another, and really searching it, with the slots looked at counted as they are looked at; and an image by tracing rays through the lens or to the mirror as straight lines in exact fractions and seeing where they meet, never by the lens formula. The mistaken answers are found again from what each mistake says, by running the wrong procedure, and each has to be far enough from the right answer for WeBWorK to tell them apart, which is checked on every combination of numbers where a form has few enough.
+
+The tests found no wrong answer, and none of the three suites had to change its grammar. After them, three things were put right in lenses.rhm: an object at twice the focal length, whose image distance is the object distance printed in the question (16 of 460 questions of the image and of the mirror), is not asked; the power form keeps to focal lengths and powers that a lens can have, and its answer is never the printed number; and the description of one mistake no longer names the wrong unit. A sweep of every question before the tests had already found mistaken answers within one per cent of the right one, where the object is about 1.618 focal lengths beyond the focus (4 of 464 questions of the image and of the mirror), and a search for a missing key that was one of the keys of the table; neither is asked. The grading in the renderer found nothing.
+
 ## Mistakes the library looks for
 
-Seventy-two grammars say what common mistakes lead to. `rhema run` lists them
+Seventy-five grammars say what common mistakes lead to. `rhema run` lists them
 under each answer, and none of these grammars asks a question in which a
 mistake changes the working and still gives the right answer (section 9 of
 `RHEMA_LANGUAGE_EXTENSIONS.md`).
@@ -2050,6 +2099,47 @@ mistake changes the working and still gives the right answer (section 9 of
 | | `greedy_by_value` | takes the most valuable item that still fits, again and again |
 | | `bag_filled` | fills the bag as full as it can, whatever the values |
 | | `start_not_counted` | leaves out the cost of the square where the path starts |
+| `stacks_queues.rhm` | `other_container` | takes the items out in the order of the other container: the newest first from a queue, or the oldest first from a stack |
+| | `last_put` | gives the number that was put in last |
+| | `operands_reversed` | turns each subtraction round, taking the number on top of the stack as the one to take from |
+| | `left_to_right` | applies the operators one after another to the numbers from the left, whatever their places |
+| | `no_wrap` | counts on past the last slot, without going round to slot 0 |
+| | `front_moved_back` | moves the front backwards |
+| | `removals_subtracted` | takes the items that left off the place of the next item |
+| | `infix_order` | reads the expression as if the operators stood between the numbers, the multiplication first |
+| | `idle_time_ignored` | takes the clerk to be busy from the first arrival on without a break |
+| | `own_service_added` | adds the customer's own time of service to the wait |
+| | `no_waiting` | lets the customer be served on arrival |
+| | `services_added` | adds up the times of service, as if the clerk were never idle |
+| `hashing.rhm` | `quotient_given` | gives the quotient of the division, not the remainder |
+| | `last_digit` | takes the last digit of the key |
+| | `ratio_inverted` | divides the slots by the keys |
+| | `empty_share` | gives the share of the slots that are empty |
+| | `keys_counted` | counts the keys, as if each had a slot of its own |
+| | `collisions_given` | counts the keys that come to a slot which already has one |
+| | `no_probing` | leaves every key in the slot it belongs to, full or not |
+| | `one_step_only` | looks one slot further and stops there, free or not |
+| | `steps_only` | counts the steps past the first slot, and not the first slot itself |
+| | `empty_not_counted` | does not count the empty slot that ends the search |
+| | `home_only` | looks at the slot where the key belongs and nowhere else |
+| | `whole_table` | looks through the whole table |
+| `lenses.rhm` | `distances_subtracted` | takes the focal length from the distance of the object |
+| | `reciprocals_added` | adds the reciprocals of the distance of the object and of the focal length, where one is to be taken from the other |
+| | `not_inverted` | adds or subtracts the reciprocals and does not turn the result over |
+| | `distances_added` | adds the two distances |
+| | `mean_taken` | takes the mean of the two distances |
+| | `centimetres_kept` | leaves out the factor 100 between centimetres and metres |
+| | `ratio_inverted` | turns the ratio over |
+| | `focal_ratio` | divides the focal length by the distance of the object, not by the distance of the object beyond the focus |
+| | `focal_lengths_added` | adds the two focal lengths |
+| | `sign_ignored` | treats the diverging lens as a converging one |
+| | `radius_as_focal` | takes the radius of the mirror for its focal length |
+| | `image_distance_given` | gives the distance of the image |
+| | `same_side_assumed` | takes the image to be on the same side as the object, as for a magnifying glass |
+| | `focal_given` | gives the focal length |
+| | `half_distance` | puts the lens half way between the object and the screen |
+| | `separation_ignored` | takes the first image at its distance from the first lens, and forgets the distance between the lenses |
+| | `lenses_combined` | puts the two lenses together as if they touched |
 
 An integral question of `calculus.rhm`, a modulus question of `complex.rhm`
 and a factoring question list none: their answers are not computed from the

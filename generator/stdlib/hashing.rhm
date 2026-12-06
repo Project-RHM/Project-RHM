@@ -1,0 +1,247 @@
+# ==========================================================================
+#  Hash tables
+#
+#  A table of m slots in which a key k belongs to slot k mod m: the slot
+#  of a key, the load factor, the slots that five keys use, the slot in
+#  which a key ends up when a full slot sends it on to the next free one
+#  (linear probing) and the slots looked at on the way, the longest chain
+#  when keys of one slot are chained together, the cost of finding every
+#  key again, and the cost of looking for a key that is not there. It
+#  goes on from modular_arithmetic.rhm and binary_trees.rhm.
+#
+#  The slots are numbered from 0. The tables with five keys have 7, 11
+#  or 13 slots, and the keys are different numbers from 10 to 99, some of
+#  them chosen so that they belong to a slot that is taken.
+#
+#  Twelve mistakes are looked for: giving the quotient for the
+#  remainder, taking the last digit, turning the load factor over, giving
+#  the share of empty slots, counting the keys for the slots, giving the
+#  collisions, not probing at all, probing one step only, counting the
+#  steps and not the slot itself, not counting the empty slot that ends a
+#  search, looking at the home slot only, and looking through the whole
+#  table.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the slot of a key, the load factor, the number of slots that
+#       five keys use
+#    2  the slot in which the last key ends up with linear probing, the
+#       slots looked at to place it, the longest chain with chaining
+#    3  the slots looked at to find each of the five keys once, the
+#       slots looked at in a search for a key that is not there
+# ==========================================================================
+
+attribute cost = 2 split
+
+let probing = "A key [`k`] is put in slot [`k \bmod m`] if that slot is free, and otherwise in the next free slot after it, going on from the last slot to slot [`0`]. "
+
+mistake quotient_given "gives the quotient of the division, not the remainder"
+mistake last_digit "takes the last digit of the key"
+mistake ratio_inverted "divides the slots by the keys"
+mistake empty_share "gives the share of the slots that are empty"
+mistake keys_counted "counts the keys, as if each had a slot of its own"
+mistake collisions_given "counts the keys that come to a slot which already has one"
+mistake no_probing "leaves every key in the slot it belongs to, full or not"
+mistake one_step_only "looks one slot further and stops there, free or not"
+mistake steps_only "counts the steps past the first slot, and not the first slot itself"
+mistake empty_not_counted "does not count the empty slot that ends the search"
+mistake home_only "looks at the slot where the key belongs and nowhere else"
+mistake whole_table "looks through the whole table"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A table of 7, 11 or 13 slots and five different keys in the order they
+# are put in. In two cases out of three the last key is the first or the
+# third key and once or twice the number of slots, so that it belongs to
+# a slot that is taken. For the keys: the slot each belongs to, the slot each ends up in with
+# linear probing, how many different slots they belong to, the most keys
+# that belong to one slot, and how many steps the keys were moved on in
+# all.
+synth size on T
+synth key_a on T
+synth key_b on T
+synth key_c on T
+synth key_d on T
+synth key_e on T
+synth listing on T
+synth home_e on T
+synth place_a on T
+synth place_b on T
+synth place_c on T
+synth place_d on T
+synth place_e on T
+synth spread on T
+synth longest on T
+synth moved on T
+
+start Q
+
+T -> integer_between(1, 3) integer_between(10, 70) integer_between(10, 70) integer_between(10, 70) integer_between(10, 70) integer_between(10, 99) integer_between(0, 2) integer_between(1, 2) {
+  let m = cond($1.value = 1, 7, cond($1.value = 2, 11, 13))
+  let a = $2.value
+  let b = $3.value
+  let c = $4.value
+  let d = $5.value
+  let e = cond($7.value = 0, $6.value, cond($7.value = 1, a + m * $8.value, c + m * $8.value))
+  require a != b and a != c and a != d and a != e and b != c and b != d and b != e and c != d and c != e and d != e
+  let ha = a % m
+  let hb = b % m
+  let hc = c % m
+  let hd = d % m
+  let he = e % m
+  let pa = ha
+  let pb = cond(hb = pa, (hb + 1) % m, hb)
+  let c1 = (hc + 1) % m
+  let pc = cond(hc != pa and hc != pb, hc, cond(c1 != pa and c1 != pb, c1, (hc + 2) % m))
+  let d1 = (hd + 1) % m
+  let d2 = (hd + 2) % m
+  let pd = cond(hd != pa and hd != pb and hd != pc, hd, cond(d1 != pa and d1 != pb and d1 != pc, d1, cond(d2 != pa and d2 != pb and d2 != pc, d2, (hd + 3) % m)))
+  let e1 = (he + 1) % m
+  let e2 = (he + 2) % m
+  let e3 = (he + 3) % m
+  let pe = cond(he != pa and he != pb and he != pc and he != pd, he, cond(e1 != pa and e1 != pb and e1 != pc and e1 != pd, e1,
+           cond(e2 != pa and e2 != pb and e2 != pc and e2 != pd, e2, cond(e3 != pa and e3 != pb and e3 != pc and e3 != pd, e3, (he + 4) % m))))
+  size = m
+  key_a = a
+  key_b = b
+  key_c = c
+  key_d = d
+  key_e = e
+  listing = "[`" ++ str(a) ++ ", " ++ str(b) ++ ", " ++ str(c) ++ ", " ++ str(d) ++ ", " ++ str(e) ++ "`]"
+  home_e = he
+  place_a = pa
+  place_b = pb
+  place_c = pc
+  place_d = pd
+  place_e = pe
+  spread = 1 + cond(hb != ha, 1, 0) + cond(hc != ha and hc != hb, 1, 0) + cond(hd != ha and hd != hb and hd != hc, 1, 0)
+           + cond(he != ha and he != hb and he != hc and he != hd, 1, 0)
+  longest = max(max(1 + cond(hb = ha, 1, 0) + cond(hc = ha, 1, 0) + cond(hd = ha, 1, 0) + cond(he = ha, 1, 0),
+                    1 + cond(hc = hb, 1, 0) + cond(hd = hb, 1, 0) + cond(he = hb, 1, 0)),
+                max(1 + cond(hd = hc, 1, 0) + cond(he = hc, 1, 0), 1 + cond(he = hd, 1, 0)))
+  moved = (pb - hb + m) % m + (pc - hc + m) % m + (pd - hd + m) % m + (pe - he + m) % m
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# The slot is the remainder of the key on division by the number of
+# slots.
+Q -> "slot" integer_between(1, 3) integer_between(20, 199) when cost = 1 {
+  cost = -1
+  kind = "hash_slot"
+  let m = cond($2.value = 1, 7, cond($2.value = 2, 11, 13))
+  let k = $3.value
+  text = "A hash table has [`" ++ str(m) ++ "`] slots, numbered from [`0`], and a key [`k`] belongs to slot [`k \bmod " ++ str(m) ++ "`], the remainder of [`k`] on division by [`"
+         ++ str(m) ++ "`]. To which slot does the key [`" ++ str(k) ++ "`] belong?"
+  answer_value = k % m
+  mistake quotient_given answer_value = (k - k % m) / m
+  mistake last_digit answer_value = k % 10
+}
+
+# The load factor is the number of keys over the number of slots.
+Q -> "load" integer_between(10, 50) integer_between(3, 49) when cost = 1 {
+  cost = -1
+  kind = "load_factor"
+  let m = $2.value
+  let n = $3.value
+  require n < m
+  text = "A hash table of [`" ++ str(m) ++ "`] slots holds [`" ++ str(n) ++ "`] keys. Find its load factor: the number of keys for each slot."
+  answer_value = n / m
+  mistake ratio_inverted answer_value = m / n
+  mistake empty_share answer_value = (m - n) / m
+}
+
+Q -> "used" T when cost = 1 {
+  cost = -1
+  kind = "slots_used"
+  text = "A hash table has [`" ++ str($2.size) ++ "`] slots, numbered from [`0`], and a key [`k`] belongs to slot [`k \bmod " ++ str($2.size) ++ "`]. To how many different slots do the keys "
+         ++ $2.listing ++ " belong?"
+  answer_value = $2.spread
+  mistake keys_counted answer_value = 5
+  mistake collisions_given answer_value = 5 - $2.spread
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# The last key looks at the slot where it belongs and then at the slots
+# after it, one by one, until it finds a free one.
+Q -> "probe" T integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($3.value = 0, "probe_slot", "probes_needed")
+  let m = $2.size
+  let steps = ($2.place_e - $2.home_e + m) % m
+  text = "A hash table has [`m = " ++ str(m) ++ "`] slots, numbered from [`0`]. " ++ probing ++ "The keys " ++ $2.listing ++ " are put into the empty table in this order. "
+         ++ cond($3.value = 0, "In which slot does the key [`" ++ str($2.key_e) ++ "`] end up?",
+                 "How many slots are looked at to place the key [`" ++ str($2.key_e) ++ "`], counting the slot it ends up in?")
+  answer_value = cond($3.value = 0, $2.place_e, steps + 1)
+  mistake no_probing answer_value = cond($3.value = 0, $2.home_e, 1)
+  mistake one_step_only answer_value = cond($3.value = 0, cond(steps >= 2, ($2.home_e + 1) % m, answer_value), cond(steps >= 2, 2, answer_value))
+  mistake steps_only answer_value = cond($3.value = 0, answer_value, steps)
+}
+
+# With chaining, the keys that belong to one slot are kept in a list at
+# that slot.
+Q -> "chain" T when cost = 2 {
+  cost = -2
+  kind = "longest_chain"
+  text = "A hash table has [`" ++ str($2.size) ++ "`] slots, numbered from [`0`], and a key [`k`] belongs to slot [`k \bmod " ++ str($2.size)
+         ++ "`]. The keys that belong to one slot are kept in a list at that slot. The keys " ++ $2.listing ++ " are put in. How many keys are in the longest list?"
+  answer_value = $2.longest
+  mistake collisions_given answer_value = 5 - $2.spread
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# A search for a key starts at the slot where it belongs and goes on
+# slot by slot to the one it was put in: one slot more than the steps it
+# was moved on.
+Q -> "found" T when cost = 3 {
+  cost = -3
+  kind = "total_probes"
+  text = "A hash table has [`m = " ++ str($2.size) ++ "`] slots, numbered from [`0`]. " ++ probing ++ "The keys " ++ $2.listing
+         ++ " are put into the empty table in this order. Then each of the five keys is searched for once, in the same way as it was placed. How many slots do the five searches look at in all, each counting the slot where it finds its key?"
+  answer_value = $2.moved + 5
+  mistake no_probing answer_value = 5
+  mistake steps_only answer_value = $2.moved
+}
+
+# A search for a key that is not in the table starts at the slot where
+# the key would belong and goes on until it comes to an empty slot,
+# which shows that the key is not there. At most five slots are full. In
+# two cases out of three the key is the second or the fourth key of the
+# table and once or twice the number of slots, so that the search starts
+# at a slot that was wanted before. Not counting the empty slot is listed
+# as a mistake only where a full slot was looked at.
+Q -> "missing" T integer_between(10, 99) integer_between(0, 2) integer_between(1, 2) when cost = 3 {
+  cost = -3
+  kind = "miss_probes"
+  let m = $2.size
+  let x = cond($4.value = 0, $3.value, cond($4.value = 1, $2.key_b + m * $5.value, $2.key_d + m * $5.value))
+  require x != $2.key_a and x != $2.key_b and x != $2.key_c and x != $2.key_d and x != $2.key_e
+  let pa = $2.place_a
+  let pb = $2.place_b
+  let pc = $2.place_c
+  let pd = $2.place_d
+  let pe = $2.place_e
+  let s0 = x % m
+  let s1 = (s0 + 1) % m
+  let s2 = (s0 + 2) % m
+  let s3 = (s0 + 3) % m
+  let s4 = (s0 + 4) % m
+  let looked = cond(s0 != pa and s0 != pb and s0 != pc and s0 != pd and s0 != pe, 1, cond(s1 != pa and s1 != pb and s1 != pc and s1 != pd and s1 != pe, 2,
+               cond(s2 != pa and s2 != pb and s2 != pc and s2 != pd and s2 != pe, 3, cond(s3 != pa and s3 != pb and s3 != pc and s3 != pd and s3 != pe, 4,
+               cond(s4 != pa and s4 != pb and s4 != pc and s4 != pd and s4 != pe, 5, 6)))))
+  text = "A hash table has [`m = " ++ str(m) ++ "`] slots, numbered from [`0`]. " ++ probing ++ "The keys " ++ $2.listing
+         ++ " are put into the empty table in this order. Then the key [`" ++ str(x) ++ "`], which is not in the table, is searched for: the search starts at slot [`" ++ str(x)
+         ++ " \bmod " ++ str(m) ++ "`] and goes on slot by slot until it comes to an empty slot. How many slots does it look at, the empty one included?"
+  answer_value = looked
+  mistake empty_not_counted answer_value = cond(looked >= 2, looked - 1, answer_value)
+  mistake home_only answer_value = 1
+  mistake whole_table answer_value = m
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

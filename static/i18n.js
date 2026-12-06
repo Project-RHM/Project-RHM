@@ -155,6 +155,7 @@
         'Functions':'函数', 'Forces':'力', 'Work, energy and momentum':'功、能量与动量', 'Numbers in a computer':'计算机中的数', 'Partitions':'分拆', 'Ratio and percentage':'比与百分数',
         'Inverse trigonometric functions':'反三角函数', 'Discrete distributions':'离散分布', 'Transformations of the plane':'平面变换', 'Binary trees and heaps':'二叉树与堆', 'Network flows and project networks':'网络流与工程网络', 'Systems of differential equations':'微分方程组',
         'Sorting and searching':'排序与查找', 'Quadratic residues':'二次剩余', 'Generating functions':'生成函数', 'Electric circuits':'电路', 'Circular motion and oscillations':'圆周运动与振动', 'Dynamic programming':'动态规划',
+        'Stacks, queues and postfix expressions':'栈、队列与后缀表达式', 'Hash tables':'散列表', 'Lenses and mirrors':'透镜与面镜',
         'Arithmetic and algebra':'算术与代数', 'Logic and sets':'逻辑与集合',
         'Calculus and sequences':'微积分与数列', 'Vectors and linear algebra':'向量与线性代数',
         'Other topics':'其他题型', 'No matching question types':'没有匹配的题型',

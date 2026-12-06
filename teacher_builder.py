@@ -80,6 +80,7 @@ TITLES = {
     "sorting": "Sorting and searching", "quadratic_residues": "Quadratic residues",
     "generating_functions": "Generating functions", "circuits": "Electric circuits",
     "oscillations": "Circular motion and oscillations", "dynamic_programming": "Dynamic programming",
+    "stacks_queues": "Stacks, queues and postfix expressions", "hashing": "Hash tables", "lenses": "Lenses and mirrors",
 }
 
 

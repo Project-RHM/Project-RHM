@@ -1,0 +1,249 @@
+# ==========================================================================
+#  Stacks, queues and postfix expressions
+#
+#  The two simplest containers and what a stack is used for: the number
+#  on top of a stack or at the front of a queue after some operations,
+#  the value of an expression in postfix notation with three or four
+#  numbers, the slots of a queue that is kept in a ring, an unknown
+#  number in a postfix expression, and the time that a customer waits in
+#  a queue or leaves it. It goes on from binary_trees.rhm and
+#  algorithm_analysis.rhm.
+#
+#  A stack gives back the number that was put on last, a queue the one
+#  that was put in first. In postfix notation an operator stands after
+#  its two numbers: 5 8 + 3 x is (5 + 8) x 3, and a - b is written a b -.
+#
+#  Twelve mistakes are looked for: taking the other container, giving
+#  the number put in last, turning a subtraction round, applying the
+#  operators from the left as they come, leaving out the wrap of a ring,
+#  moving the front backwards, taking the removed items off the place of
+#  the next item, reading a postfix expression as if its operators stood
+#  between the numbers, taking the clerk to be busy all the time, adding
+#  a customer's own service to the wait, letting a customer be served on
+#  arrival, and adding all the times of service.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the number on top of a stack or at the front of a queue, the
+#       value of a postfix expression with three numbers
+#    2  the value of a postfix expression with four numbers, the slot of
+#       the front item or of the next item in a ring
+#    3  an unknown number in a postfix expression, the minutes a customer
+#       waits or the minute a customer leaves
+# ==========================================================================
+
+attribute cost = 2 split
+
+let postfix = "In postfix notation an operator stands after the two numbers it works on. "
+
+mistake other_container "takes the items out in the order of the other container: the newest first from a queue, or the oldest first from a stack"
+mistake last_put "gives the number that was put in last"
+mistake operands_reversed "turns each subtraction round, taking the number on top of the stack as the one to take from"
+mistake left_to_right "applies the operators one after another to the numbers from the left, whatever their places"
+mistake no_wrap "counts on past the last slot, without going round to slot 0"
+mistake front_moved_back "moves the front backwards"
+mistake removals_subtracted "takes the items that left off the place of the next item"
+mistake infix_order "reads the expression as if the operators stood between the numbers, the multiplication first"
+mistake idle_time_ignored "takes the clerk to be busy from the first arrival on without a break"
+mistake own_service_added "adds the customer's own time of service to the wait"
+mistake no_waiting "lets the customer be served on arrival"
+mistake services_added "adds up the times of service, as if the clerk were never idle"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+start Q
+
+# ---- Price 1 --------------------------------------------------------------
+
+# Four different numbers a, b, c, d are put in, in this order, with
+# removals between them, in one of five ways. With "in" for a number put
+# in and "out" for a removal: in in in out out in out; in out in in in
+# out out; in in out in out in; in in in in out out; in in out out in in.
+# A stack ends with a, b, d, b, d on top; a queue with d, d, c, c, c at
+# the front.
+Q -> "container" integer_between(10, 99) integer_between(10, 99) integer_between(10, 99) integer_between(10, 99) integer_between(1, 5) integer_between(0, 1) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($7.value = 0, "stack_top", "queue_front")
+  let a = $2.value
+  let b = $3.value
+  let c = $4.value
+  let d = $5.value
+  let way = $6.value
+  require a != b and a != c and a != d and b != c and b != d and c != d
+  let put = cond($7.value = 0, "push [`", "enqueue [`")
+  let take = cond($7.value = 0, ", pop", ", dequeue")
+  let stacked = cond(way = 1, a, cond(way = 2, b, cond(way = 3, d, cond(way = 4, b, d))))
+  let queued = cond(way <= 2, d, c)
+  text = cond($7.value = 0, "A stack", "A queue") ++ " is empty at first. Then these operations are carried out in order: "
+         ++ cond(way = 1, put ++ str(a) ++ "`], " ++ put ++ str(b) ++ "`], " ++ put ++ str(c) ++ "`]" ++ take ++ take ++ ", " ++ put ++ str(d) ++ "`]" ++ take,
+            cond(way = 2, put ++ str(a) ++ "`]" ++ take ++ ", " ++ put ++ str(b) ++ "`], " ++ put ++ str(c) ++ "`], " ++ put ++ str(d) ++ "`]" ++ take ++ take,
+            cond(way = 3, put ++ str(a) ++ "`], " ++ put ++ str(b) ++ "`]" ++ take ++ ", " ++ put ++ str(c) ++ "`]" ++ take ++ ", " ++ put ++ str(d) ++ "`]",
+            cond(way = 4, put ++ str(a) ++ "`], " ++ put ++ str(b) ++ "`], " ++ put ++ str(c) ++ "`], " ++ put ++ str(d) ++ "`]" ++ take ++ take,
+                 put ++ str(a) ++ "`], " ++ put ++ str(b) ++ "`]" ++ take ++ take ++ ", " ++ put ++ str(c) ++ "`], " ++ put ++ str(d) ++ "`]"))))
+         ++ ". Which number is " ++ cond($7.value = 0, "on top of the stack", "at the front of the queue") ++ " at the end?"
+  answer_value = cond($7.value = 0, stacked, queued)
+  mistake other_container answer_value = cond($7.value = 0, queued, stacked)
+  mistake last_put answer_value = d
+}
+
+# Three numbers and two operators, + or - or x, in one of two orders:
+# a b o c p is (a o b) p c, and a b c o p is a p (b o c).
+Q -> "three" integer_between(2, 9) integer_between(2, 9) integer_between(2, 9) integer_between(1, 3) integer_between(1, 3) integer_between(0, 1) when cost = 1 weight 2 {
+  cost = -1
+  kind = "postfix_three"
+  let a = $2.value
+  let b = $3.value
+  let c = $4.value
+  let o = $5.value
+  let p = $6.value
+  let late = $7.value = 1
+  let first = cond(o = 1, "+", cond(o = 2, "-", "\times"))
+  let second = cond(p = 1, "+", cond(p = 2, "-", "\times"))
+  let ab = cond(o = 1, a + b, cond(o = 2, a - b, a * b))
+  let bc = cond(o = 1, b + c, cond(o = 2, b - c, b * c))
+  let early_value = cond(p = 1, ab + c, cond(p = 2, ab - c, ab * c))
+  let late_value = cond(p = 1, a + bc, cond(p = 2, a - bc, a * bc))
+  let ba = cond(o = 1, a + b, cond(o = 2, b - a, a * b))
+  let cb = cond(o = 1, b + c, cond(o = 2, c - b, b * c))
+  let early_turned = cond(p = 1, ba + c, cond(p = 2, c - ba, ba * c))
+  let late_turned = cond(p = 1, a + cb, cond(p = 2, cb - a, a * cb))
+  text = postfix ++ "Find the value of the postfix expression [`" ++ str(a) ++ " \; " ++ str(b) ++ " \; " ++ cond(late, str(c) ++ " \; " ++ first, first ++ " \; " ++ str(c)) ++ " \; "
+         ++ second ++ "`]."
+  answer_value = cond(late, late_value, early_value)
+  mistake operands_reversed answer_value = cond(late, late_turned, early_turned)
+  mistake left_to_right answer_value = cond(late, early_value, answer_value)
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# Four numbers and three operators in one of three orders:
+# a b o c d p q is (a o b) q (c p d); a b c d o p q is a q (b p (c o d));
+# a b c o p d q is (a p (b o c)) q d.
+Q -> "four" integer_between(2, 9) integer_between(2, 9) integer_between(2, 9) integer_between(2, 9) integer_between(1, 3) integer_between(1, 3) integer_between(1, 3) integer_between(1, 3) when cost = 2 {
+  cost = -2
+  kind = "postfix_four"
+  let a = $2.value
+  let b = $3.value
+  let c = $4.value
+  let d = $5.value
+  let o = $6.value
+  let p = $7.value
+  let q = $8.value
+  let way = $9.value
+  let first = cond(o = 1, "+", cond(o = 2, "-", "\times"))
+  let second = cond(p = 1, "+", cond(p = 2, "-", "\times"))
+  let third = cond(q = 1, "+", cond(q = 2, "-", "\times"))
+  let ab = cond(o = 1, a + b, cond(o = 2, a - b, a * b))
+  let cd = cond(p = 1, c + d, cond(p = 2, c - d, c * d))
+  let pairs = cond(q = 1, ab + cd, cond(q = 2, ab - cd, ab * cd))
+  let cd_first = cond(o = 1, c + d, cond(o = 2, c - d, c * d))
+  let b_cd = cond(p = 1, b + cd_first, cond(p = 2, b - cd_first, b * cd_first))
+  let nested = cond(q = 1, a + b_cd, cond(q = 2, a - b_cd, a * b_cd))
+  let bc = cond(o = 1, b + c, cond(o = 2, b - c, b * c))
+  let a_bc = cond(p = 1, a + bc, cond(p = 2, a - bc, a * bc))
+  let mixed = cond(q = 1, a_bc + d, cond(q = 2, a_bc - d, a_bc * d))
+  let ab_c = cond(p = 1, ab + c, cond(p = 2, ab - c, ab * c))
+  let chain = cond(q = 1, ab_c + d, cond(q = 2, ab_c - d, ab_c * d))
+  let t_ab = cond(o = 1, a + b, cond(o = 2, b - a, a * b))
+  let t_cd = cond(p = 1, c + d, cond(p = 2, d - c, c * d))
+  let t_pairs = cond(q = 1, t_ab + t_cd, cond(q = 2, t_cd - t_ab, t_ab * t_cd))
+  let t_cd_first = cond(o = 1, c + d, cond(o = 2, d - c, c * d))
+  let t_b_cd = cond(p = 1, b + t_cd_first, cond(p = 2, t_cd_first - b, b * t_cd_first))
+  let t_nested = cond(q = 1, a + t_b_cd, cond(q = 2, t_b_cd - a, a * t_b_cd))
+  let t_bc = cond(o = 1, b + c, cond(o = 2, c - b, b * c))
+  let t_a_bc = cond(p = 1, a + t_bc, cond(p = 2, t_bc - a, a * t_bc))
+  let t_mixed = cond(q = 1, t_a_bc + d, cond(q = 2, d - t_a_bc, t_a_bc * d))
+  text = postfix ++ "Find the value of the postfix expression [`" ++ str(a) ++ " \; " ++ str(b) ++ " \; "
+         ++ cond(way = 1, first ++ " \; " ++ str(c) ++ " \; " ++ str(d) ++ " \; " ++ second,
+                 cond(way = 2, str(c) ++ " \; " ++ str(d) ++ " \; " ++ first ++ " \; " ++ second, str(c) ++ " \; " ++ first ++ " \; " ++ second ++ " \; " ++ str(d)))
+         ++ " \; " ++ third ++ "`]."
+  answer_value = cond(way = 1, pairs, cond(way = 2, nested, mixed))
+  mistake operands_reversed answer_value = cond(way = 1, t_pairs, cond(way = 2, t_nested, t_mixed))
+  mistake left_to_right answer_value = chain
+}
+
+# The queue holds k items from slot f on, round the ring of n slots.
+# After r removals and e additions the front is at f + r and the next
+# item goes to f + k + e, both taken round the ring. The queue is never
+# over-full, and its items are not all removed.
+Q -> "ring" integer_between(6, 12) integer_between(0, 11) integer_between(2, 9) integer_between(1, 5) integer_between(1, 5) integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($7.value = 0, "front_slot", "free_slot")
+  let n = $2.value
+  let f = $3.value % n
+  let k = $4.value
+  let out = $5.value
+  let added = $6.value
+  require k < n and out < k and k - out + added < n
+  text = "A queue is kept in an array of [`" ++ str(n) ++ "`] slots, numbered from [`0`] to [`" ++ str(n - 1) ++ "`], that is used as a ring: after the last slot comes slot [`0`] again. The item at the front is in slot [`"
+         ++ str(f) ++ "`], and the queue holds [`" ++ str(k) ++ "`] items. Then [`" ++ str(out) ++ "`] item" ++ cond(out = 1, " leaves", "s leave") ++ " the queue and [`" ++ str(added)
+         ++ "`] new item" ++ cond(added = 1, " joins", "s join") ++ " it. " ++ cond($7.value = 0, "In which slot is the item at the front now?", "In which slot will the next new item be put?")
+  answer_value = cond($7.value = 0, (f + out) % n, (f + k + added) % n)
+  mistake no_wrap answer_value = cond($7.value = 0, f + out, f + k + added)
+  mistake front_moved_back answer_value = cond($7.value = 0, (f + n - out) % n, answer_value)
+  mistake removals_subtracted answer_value = cond($7.value = 0, answer_value, (f + k + added - out) % n)
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# The expression is a x + c x, a x - c x or x a - c x, which is
+# (a + x) c, (a - x) c or (x - a) c, and its value is given. Read as if
+# the operators stood between the numbers it would be a + x c, a - x c or
+# x - a c.
+Q -> "unknown" integer_between(2, 9) integer_between(2, 9) integer_between(2, 9) integer_between(1, 3) when cost = 3 {
+  cost = -3
+  kind = "postfix_unknown"
+  let a = $2.value
+  let x = $3.value
+  let c = $4.value
+  let way = $5.value
+  require a != x
+  let total = cond(way = 1, (a + x) * c, cond(way = 2, (a - x) * c, (x - a) * c))
+  text = postfix ++ "The postfix expression [`" ++ cond(way = 3, "x \; " ++ str(a), str(a) ++ " \; x") ++ " \; " ++ cond(way = 1, "+", "-") ++ " \; " ++ str(c)
+         ++ " \; \times`] has the value [`" ++ str(total) ++ "`]. Find [`x`]."
+  answer_value = x
+  mistake operands_reversed answer_value = cond(way = 1, answer_value, cond(way = 2, a + total / c, a - total / c))
+  mistake infix_order answer_value = cond(way = 1, (total - a) / c, cond(way = 2, (a - total) / c, total + a * c))
+}
+
+# One clerk serves four customers in the order they arrive. A customer
+# is served from the later of the arrival and the moment the one before
+# leaves, and waits from the arrival until then. The customer asked
+# about is the third or the fourth and has to wait. Taking the clerk to
+# be busy all the time is listed as a mistake of the wait only where it
+# still leaves a wait.
+Q -> "clerk" integer_between(1, 6) integer_between(1, 6) integer_between(1, 6) integer_between(2, 9) integer_between(2, 9) integer_between(2, 9) integer_between(2, 9) integer_between(3, 4) integer_between(0, 1) when cost = 3 weight 2 {
+  cost = -3
+  kind = cond($10.value = 0, "waiting_time", "leaving_time")
+  let t2 = $2.value
+  let t3 = t2 + $3.value
+  let t4 = t3 + $4.value
+  let s1 = $5.value
+  let s2 = $6.value
+  let s3 = $7.value
+  let s4 = $8.value
+  let k = $9.value
+  let from2 = max(t2, s1)
+  let from3 = max(t3, from2 + s2)
+  let from4 = max(t4, from3 + s3)
+  let arrives = cond(k = 3, t3, t4)
+  let begins = cond(k = 3, from3, from4)
+  let own = cond(k = 3, s3, s4)
+  let before = cond(k = 3, s1 + s2, s1 + s2 + s3)
+  require begins > arrives
+  text = "One clerk serves four customers in the order in which they arrive, each as soon as the one before has left: [`\begin{array}{c|cccc} \text{customer} & 1 & 2 & 3 & 4 \\\\ \hline \text{arrives at minute} & 0 & "
+         ++ str(t2) ++ " & " ++ str(t3) ++ " & " ++ str(t4) ++ " \\\\ \text{minutes of service} & " ++ str(s1) ++ " & " ++ str(s2) ++ " & " ++ str(s3) ++ " & " ++ str(s4)
+         ++ " \end{array}`]. " ++ cond($10.value = 0, "How many minutes does customer [`" ++ str(k) ++ "`] wait before the clerk begins to serve them?",
+                                          "At which minute does customer [`" ++ str(k) ++ "`] leave, the service done?")
+  answer_value = cond($10.value = 0, begins - arrives, begins + own)
+  mistake idle_time_ignored answer_value = cond($10.value = 0, cond(before > arrives, before - arrives, answer_value), answer_value)
+  mistake own_service_added answer_value = cond($10.value = 0, begins - arrives + own, answer_value)
+  mistake no_waiting answer_value = cond($10.value = 0, answer_value, arrives + own)
+  mistake services_added answer_value = cond($10.value = 0, answer_value, before + own)
+}
+
+prompt "{Q.text}"
+answer Q.answer_value
