@@ -20,7 +20,7 @@ make `x + 2x \cdot \sin x` cost at least 4.
 
 ## Mistakes
 
-Seventy-two grammars say what common mistakes lead to (chapter 9 of the tutorial).
+Seventy-five grammars say what common mistakes lead to (chapter 9 of the tutorial).
 `rhema run` lists them under each answer, and none of these grammars asks a
 question in which a mistake changes the working and still gives the right
 answer.
@@ -568,6 +568,47 @@ answer.
 | | `greedy_by_value` | takes the most valuable item that still fits, again and again |
 | | `bag_filled` | fills the bag as full as it can, whatever the values |
 | | `start_not_counted` | leaves out the cost of the square where the path starts |
+| `stacks_queues.rhm` | `other_container` | takes the items out in the order of the other container: the newest first from a queue, or the oldest first from a stack |
+| | `last_put` | gives the number that was put in last |
+| | `operands_reversed` | turns each subtraction round, taking the number on top of the stack as the one to take from |
+| | `left_to_right` | applies the operators one after another to the numbers from the left, whatever their places |
+| | `no_wrap` | counts on past the last slot, without going round to slot 0 |
+| | `front_moved_back` | moves the front backwards |
+| | `removals_subtracted` | takes the items that left off the place of the next item |
+| | `infix_order` | reads the expression as if the operators stood between the numbers, the multiplication first |
+| | `idle_time_ignored` | takes the clerk to be busy from the first arrival on without a break |
+| | `own_service_added` | adds the customer's own time of service to the wait |
+| | `no_waiting` | lets the customer be served on arrival |
+| | `services_added` | adds up the times of service, as if the clerk were never idle |
+| `hashing.rhm` | `quotient_given` | gives the quotient of the division, not the remainder |
+| | `last_digit` | takes the last digit of the key |
+| | `ratio_inverted` | divides the slots by the keys |
+| | `empty_share` | gives the share of the slots that are empty |
+| | `keys_counted` | counts the keys, as if each had a slot of its own |
+| | `collisions_given` | counts the keys that come to a slot which already has one |
+| | `no_probing` | leaves every key in the slot it belongs to, full or not |
+| | `one_step_only` | looks one slot further and stops there, free or not |
+| | `steps_only` | counts the steps past the first slot, and not the first slot itself |
+| | `empty_not_counted` | does not count the empty slot that ends the search |
+| | `home_only` | looks at the slot where the key belongs and nowhere else |
+| | `whole_table` | looks through the whole table |
+| `lenses.rhm` | `distances_subtracted` | takes the focal length from the distance of the object |
+| | `reciprocals_added` | adds the reciprocals of the distance of the object and of the focal length, where one is to be taken from the other |
+| | `not_inverted` | adds or subtracts the reciprocals and does not turn the result over |
+| | `distances_added` | adds the two distances |
+| | `mean_taken` | takes the mean of the two distances |
+| | `centimetres_kept` | leaves out the factor 100 between centimetres and metres |
+| | `ratio_inverted` | turns the ratio over |
+| | `focal_ratio` | divides the focal length by the distance of the object, not by the distance of the object beyond the focus |
+| | `focal_lengths_added` | adds the two focal lengths |
+| | `sign_ignored` | treats the diverging lens as a converging one |
+| | `radius_as_focal` | takes the radius of the mirror for its focal length |
+| | `image_distance_given` | gives the distance of the image |
+| | `same_side_assumed` | takes the image to be on the same side as the object, as for a magnifying glass |
+| | `focal_given` | gives the focal length |
+| | `half_distance` | puts the lens half way between the object and the screen |
+| | `separation_ignored` | takes the first image at its distance from the first lens, and forgets the distance between the lenses |
+| | `lenses_combined` | puts the two lenses together as if they touched |
 
 The mistakes of `calculus.rhm` concern its derivative questions; an
 integral question lists none. `power_term_by_term` is declared in

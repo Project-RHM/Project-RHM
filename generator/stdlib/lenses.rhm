@@ -1,0 +1,236 @@
+# ==========================================================================
+#  Lenses and mirrors
+#
+#  Real images made by a thin converging lens or a concave mirror: where
+#  the image is formed, the focal length from an object and its image,
+#  the power of a lens, the height of an image, two thin lenses in
+#  contact, a concave mirror given by its radius, where an object must
+#  stand for an image of a given size, the two places of a lens between
+#  an object and a screen, and two lenses one behind the other. It goes
+#  on from proportion.rhm and circuits.rhm, whose resistors in parallel
+#  follow the same rule.
+#
+#  Distances are in centimetres. The object is always further from the
+#  lens or the mirror than its focus, so the image is real, and
+#  1 / u + 1 / v = 1 / f holds with all three distances positive.
+#  Answers are whole numbers or fractions.
+#
+#  Seventeen mistakes are looked for: taking one distance from the
+#  other, adding the reciprocals of the object distance and the focal
+#  length, adding reciprocals and not turning the sum over, adding two
+#  distances, taking their mean, leaving out the factor between
+#  centimetres and metres, turning a ratio over, dividing by the object
+#  distance, adding focal lengths,
+#  ignoring that a lens diverges, taking the radius of a mirror for its
+#  focal length, giving the distance of the image for that of the object,
+#  taking an image to be on the side of the object, giving the focal
+#  length, giving half a distance, ignoring the distance between two
+#  lenses, and putting two lenses together as if they touched.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the distance of an image, a focal length from an object and its
+#       image, the power of a lens or its focal length from the power
+#    2  the height of an image, two thin lenses in contact, the image in
+#       a concave mirror
+#    3  the place of an object for an image of a given size, the nearer
+#       of the two places of a lens between an object and a screen, the
+#       image made by two lenses one behind the other
+# ==========================================================================
+
+attribute cost = 2 split
+
+let lens = " centimetres from a thin converging lens of focal length [`"
+
+mistake distances_subtracted "takes the focal length from the distance of the object"
+mistake reciprocals_added "adds the reciprocals of the distance of the object and of the focal length, where one is to be taken from the other"
+mistake not_inverted "adds or subtracts the reciprocals and does not turn the result over"
+mistake distances_added "adds the two distances"
+mistake mean_taken "takes the mean of the two distances"
+mistake centimetres_kept "leaves out the factor 100 between centimetres and metres"
+mistake ratio_inverted "turns the ratio over"
+mistake focal_ratio "divides the focal length by the distance of the object, not by the distance of the object beyond the focus"
+mistake focal_lengths_added "adds the two focal lengths"
+mistake sign_ignored "treats the diverging lens as a converging one"
+mistake radius_as_focal "takes the radius of the mirror for its focal length"
+mistake image_distance_given "gives the distance of the image"
+mistake same_side_assumed "takes the image to be on the same side as the object, as for a magnifying glass"
+mistake focal_given "gives the focal length"
+mistake half_distance "puts the lens half way between the object and the screen"
+mistake separation_ignored "takes the first image at its distance from the first lens, and forgets the distance between the lenses"
+mistake lenses_combined "puts the two lenses together as if they touched"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+start Q
+
+# ---- Price 1 --------------------------------------------------------------
+
+# 1 / v = 1 / f - 1 / u, so v = u f / (u - f). The object is a beyond the
+# focus. Where a is close to 1.618 f the image is nearly a from the lens
+# too, within one per cent, so that taking the focal length from the
+# distance of the object would pass for right; those are not asked. Nor
+# is an object at twice the focal length, whose image is as far from the
+# lens as the object itself.
+Q -> "image" integer_between(5, 20) integer_between(2, 30) when cost = 1 weight 2 {
+  cost = -1
+  kind = "image_distance"
+  let f = $2.value
+  let u = f + $3.value
+  require f != $3.value
+  require abs(u * f / (u - f) - (u - f)) * 100 > u * f / (u - f)
+  text = "An object stands [`" ++ str(u) ++ "`]" ++ lens ++ str(f) ++ "`] centimetres. How far from the lens is its image formed, in centimetres?"
+  answer_value = u * f / (u - f)
+  mistake distances_subtracted answer_value = u - f
+  mistake reciprocals_added answer_value = u * f / (u + f)
+  mistake not_inverted answer_value = (u - f) / (u * f)
+}
+
+# 1 / f = 1 / u + 1 / v, so f = u v / (u + v).
+Q -> "focal" integer_between(10, 60) integer_between(10, 60) when cost = 1 weight 2 {
+  cost = -1
+  kind = "focal_length"
+  let u = $2.value
+  let v = $3.value
+  require u != v
+  text = "An object stands [`" ++ str(u) ++ "`] centimetres from a thin converging lens, and its image is sharp on a screen [`" ++ str(v)
+         ++ "`] centimetres from the lens on the other side. Find the focal length of the lens, in centimetres."
+  answer_value = u * v / (u + v)
+  mistake not_inverted answer_value = (u + v) / (u * v)
+  mistake distances_added answer_value = u + v
+  mistake mean_taken answer_value = (u + v) / 2
+}
+
+# The power in dioptres is 1 over the focal length in metres: 100 over
+# the focal length in centimetres, and the other way round. The number
+# given, a focal length in centimetres or a power in dioptres, is 4, 5,
+# 8, 16, 20, 25, 40 or 50, so the other is 25 down to 2.
+Q -> "power" integer_between(1, 8) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = cond($3.value = 0, "lens_power", "focal_from_power")
+  let n = cond($2.value = 1, 4, cond($2.value = 2, 5, cond($2.value = 3, 8, cond($2.value = 4, 16, cond($2.value = 5, 20, cond($2.value = 6, 25, cond($2.value = 7, 40, 50)))))))
+  text = "The power of a lens in dioptres is [`1`] over its focal length in metres. " ++ cond($3.value = 0, "Find the power, in dioptres, of a converging lens of focal length [`"
+         ++ str(n) ++ "`] centimetres.", "Find the focal length, in centimetres, of a converging lens of power [`" ++ str(n) ++ "`] dioptres.")
+  answer_value = 100 / n
+  mistake centimetres_kept answer_value = 1 / n
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# The image is v / u times as high as the object, and v / u is
+# f / (u - f).
+Q -> "height" integer_between(5, 20) integer_between(2, 30) integer_between(2, 9) when cost = 2 {
+  cost = -2
+  kind = "image_height"
+  let f = $2.value
+  let beyond = $3.value
+  let h = $4.value
+  require f != beyond
+  text = "An object [`" ++ str(h) ++ "`] centimetres high stands [`" ++ str(f + beyond) ++ "`]" ++ lens ++ str(f) ++ "`] centimetres. Find the height of its image, in centimetres."
+  answer_value = h * f / beyond
+  mistake ratio_inverted answer_value = h * beyond / f
+  mistake focal_ratio answer_value = h * f / (f + beyond)
+}
+
+# Two thin lenses in contact work as one whose power is the sum of the
+# two powers: 1 / f = 1 / f1 + 1 / f2, and for a diverging lens the
+# second term is taken off. The diverging lens is the weaker one.
+Q -> "contact" integer_between(5, 30) integer_between(5, 60) integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = "lenses_in_contact"
+  let a = $2.value
+  let b = $3.value
+  let diverging = $4.value = 1
+  require a != b and cond(diverging, b > a, 0 = 0)
+  text = "A thin converging lens of focal length [`" ++ str(a) ++ "`] centimetres is put in contact with a thin " ++ cond(diverging, "diverging", "converging") ++ " lens of focal length [`"
+         ++ str(b) ++ "`] centimetres. Find the focal length of the two together, in centimetres."
+  answer_value = cond(diverging, a * b / (b - a), a * b / (a + b))
+  mistake not_inverted answer_value = cond(diverging, (b - a) / (a * b), (a + b) / (a * b))
+  mistake focal_lengths_added answer_value = cond(diverging, answer_value, a + b)
+  mistake sign_ignored answer_value = cond(diverging, a * b / (a + b), answer_value)
+}
+
+# The focal length of a concave mirror is half its radius, and then
+# 1 / u + 1 / v = 1 / f as for a lens. Taking the radius for the focal
+# length is listed as a mistake only where the object is beyond the
+# centre, so that it still gives a real image. As for the lens, an
+# object whose distance beyond the focus is within one per cent of the
+# distance of the image is not asked, nor an object at the centre of
+# curvature, whose image is where the object is.
+Q -> "mirror" integer_between(5, 20) integer_between(2, 30) when cost = 2 {
+  cost = -2
+  kind = "mirror_image"
+  let f = $2.value
+  let u = f + $3.value
+  require f != $3.value
+  require abs(u * f / (u - f) - (u - f)) * 100 > u * f / (u - f)
+  text = "An object stands [`" ++ str(u) ++ "`] centimetres in front of a concave mirror whose radius of curvature is [`" ++ str(2 * f)
+         ++ "`] centimetres. How far from the mirror is its image formed, in centimetres?"
+  answer_value = u * f / (u - f)
+  mistake distances_subtracted answer_value = u - f
+  mistake radius_as_focal answer_value = cond(u > 2 * f, 2 * u * f / (u - 2 * f), answer_value)
+}
+
+# For a real image m times the size of the object v = m u, so
+# 1 / u + 1 / (m u) = 1 / f and u = f (m + 1) / m. The size is 2, 3, 4 or
+# 5 times, or 1/2 or 1/3. Taking the image to be on the side of the
+# object gives f (m - 1) / m, which is listed where the image is larger
+# than the object.
+Q -> "size" integer_between(6, 30) integer_between(1, 6) when cost = 3 {
+  cost = -3
+  kind = "object_for_size"
+  let f = $2.value
+  let m = cond($3.value = 5, 1 / 2, cond($3.value = 6, 1 / 3, $3.value + 1))
+  text = "A thin converging lens of focal length [`" ++ str(f) ++ "`] centimetres is to throw on a screen a sharp image that is [`" ++ number_latex(m)
+         ++ "`] times as high as the object. How far from the lens must the object stand, in centimetres?"
+  answer_value = f * (m + 1) / m
+  mistake image_distance_given answer_value = f * (m + 1)
+  mistake same_side_assumed answer_value = cond(m > 1, f * (m - 1) / m, answer_value)
+}
+
+# With the object and the screen a fixed distance apart, the lens gives
+# a sharp image at two places: u from the object, and v from it, where
+# u + v is the distance and u v / (u + v) the focal length. The twelve
+# pairs have a whole focal length.
+Q -> "places" integer_between(1, 12) when cost = 3 {
+  cost = -3
+  kind = "nearer_place"
+  let u = cond($2.value = 1, 10, cond($2.value = 2, 12, cond($2.value = 3, 15, cond($2.value = 4, 20, cond($2.value = 5, 20, cond($2.value = 6, 30, cond($2.value = 7, 10,
+          cond($2.value = 8, 12, cond($2.value = 9, 24, cond($2.value = 10, 18, cond($2.value = 11, 21, 15)))))))))))
+  let v = cond($2.value = 1, 15, cond($2.value = 2, 24, cond($2.value = 3, 30, cond($2.value = 4, 30, cond($2.value = 5, 60, cond($2.value = 6, 60, cond($2.value = 7, 40,
+          cond($2.value = 8, 36, cond($2.value = 9, 40, cond($2.value = 10, 36, cond($2.value = 11, 28, 60)))))))))))
+  let f = u * v / (u + v)
+  text = "An object and a screen are [`" ++ str(u + v) ++ "`] centimetres apart. A thin converging lens of focal length [`" ++ str(f)
+         ++ "`] centimetres between them throws a sharp image of the object on the screen in two places. How far from the object is the lens in the place nearer to the object, in centimetres?"
+  answer_value = u
+  mistake focal_given answer_value = f
+  mistake half_distance answer_value = (u + v) / 2
+}
+
+# The first lens, of focal length p, makes an image 3 p, 2 p or 3 p / 2
+# beyond itself of an object 3 p / 2, 2 p or 3 p in front of it. That
+# image is the object of the second lens, c beyond its focus, so the
+# second image is q (q + c) / c beyond the second lens. Forgetting the
+# distance between the lenses is listed as a mistake only where it still
+# gives a real image.
+Q -> "pair" integer_between(1, 5) integer_between(1, 3) integer_between(4, 12) integer_between(2, 12) when cost = 3 weight 2 {
+  cost = -3
+  kind = "two_lenses"
+  let p = cond($2.value = 1, 6, cond($2.value = 2, 8, cond($2.value = 3, 10, cond($2.value = 4, 12, 20))))
+  let u = cond($3.value = 1, 3 * p / 2, cond($3.value = 2, 2 * p, 3 * p))
+  let v = u * p / (u - p)
+  let q = $4.value
+  let c = $5.value
+  let joint = p * q / (p + q)
+  text = "An object stands [`" ++ str(u) ++ "`]" ++ lens ++ str(p) ++ "`] centimetres. A second thin converging lens, of focal length [`" ++ str(q) ++ "`] centimetres, stands [`"
+         ++ str(v + q + c) ++ "`] centimetres beyond the first, on the same axis. How far beyond the second lens is the final image formed, in centimetres?"
+  answer_value = q * (q + c) / c
+  mistake separation_ignored answer_value = cond(v > q, v * q / (v - q), answer_value)
+  mistake lenses_combined answer_value = u * joint / (u - joint)
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

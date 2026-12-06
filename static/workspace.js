@@ -50,7 +50,8 @@ document.addEventListener('DOMContentLoaded', () => {
         inverse_trig:'Calculus and sequences', discrete_distributions:'Other topics', transformations:'Other topics',
         binary_trees:'Other topics', network_flows:'Other topics', ode_systems:'Calculus and sequences',
         sorting:'Other topics', quadratic_residues:'Other topics', generating_functions:'Calculus and sequences',
-        circuits:'Calculus and sequences', oscillations:'Calculus and sequences', dynamic_programming:'Other topics'
+        circuits:'Calculus and sequences', oscillations:'Calculus and sequences', dynamic_programming:'Other topics',
+        stacks_queues:'Other topics', hashing:'Other topics', lenses:'Calculus and sequences'
     };
     const translated = value => window.RhemaI18n?.t(value) || value;
     function updateSelection() {
