@@ -1,0 +1,208 @@
+# ==========================================================================
+#  Gas laws
+#
+#  A fixed amount of gas whose pressure, volume and temperature change:
+#  Boyle's law at a steady temperature, the volume or the pressure at
+#  another temperature, the share of a pressure that one gas of a mixture
+#  has, the temperature at which a volume has grown so many times, the
+#  three quantities changing together, two vessels that are joined, the
+#  gas that leaves an open flask when it is warmed, and a bubble that
+#  rises through water. It goes on from proportion.rhm and
+#  work_energy.rhm.
+#
+#  Pressures are in kilopascals and volumes in litres. Temperatures are
+#  given in degrees Celsius and have to be counted from absolute zero:
+#  the kelvin temperature is the Celsius one and 273. They are -73, -23,
+#  27, 77, 127, 177, 227 or 327 degrees, which are 200 to 600 kelvin.
+#  Answers are whole numbers or fractions. In every form, using the
+#  Celsius temperatures as they stand is listed as a mistake only where
+#  all the temperatures of the question are above zero.
+#
+#  Eleven mistakes are looked for: taking a volume to grow with the
+#  pressure, using Celsius temperatures as they stand, taking a volume to
+#  shrink as the gas is warmed, dividing one amount by the other, giving
+#  equal shares, giving a temperature in kelvin, ignoring the
+#  temperature, taking the mean of two pressures, adding two pressures,
+#  giving the gas that stays, and forgetting the pressure of the air.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  a volume or a pressure by Boyle's law, a volume or a pressure at
+#       another temperature
+#    2  the pressure of one gas in a mixture, the temperature at which a
+#       volume has grown, a volume when pressure and temperature both
+#       change
+#    3  the pressure in two vessels that are joined, the share of a gas
+#       that leaves a warmed flask, the volume of a bubble at the surface
+# ==========================================================================
+
+attribute cost = 2 split
+
+let steady = " The temperature does not change."
+
+mistake direct_proportion "takes the volume to grow with the pressure, or the pressure with the volume"
+mistake celsius_used "uses the temperatures in degrees Celsius as they stand"
+mistake inverse_proportion "takes the gas to shrink, or its pressure to fall, as it is warmed"
+mistake ratio_of_two "divides the amount of one gas by the amount of the other"
+mistake equal_shares "gives each gas an equal share of the pressure"
+mistake kelvin_given "gives the temperature in kelvin"
+mistake temperature_ignored "leaves the change of temperature out"
+mistake pressures_averaged "takes the mean of the two pressures, whatever the volumes"
+mistake pressures_added "adds the two pressures"
+mistake remaining_given "gives the share of the gas that stays"
+mistake atmosphere_forgotten "leaves out the pressure of the air on the water"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A temperature: 200, 250, 300, 350, 400, 450, 500 or 600 kelvin.
+synth kelvin on K
+synth celsius on K
+
+start Q
+
+K -> integer_between(1, 8) {
+  kelvin = cond($1.value = 8, 600, 150 + 50 * $1.value)
+  celsius = cond($1.value = 8, 327, 50 * $1.value - 123)
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# At a steady temperature the pressure times the volume stays the same.
+Q -> "boyle" integer_between(2, 12) integer_between(2, 12) integer_between(2, 12) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = cond($5.value = 0, "boyle_volume", "boyle_pressure")
+  let first = 50 * $2.value
+  let room = $3.value
+  let other = cond($5.value = 0, 50 * $4.value, $4.value)
+  require cond($5.value = 0, other != first, other != room)
+  text = "A gas at a pressure of [`" ++ str(first) ++ "`] kilopascals fills [`" ++ str(room) ++ "`] litres. "
+         ++ cond($5.value = 0, "Its pressure is changed to [`" ++ str(other) ++ "`] kilopascals." ++ steady ++ " Find its new volume, in litres.",
+                 "Its volume is changed to [`" ++ str(other) ++ "`] litres." ++ steady ++ " Find its new pressure, in kilopascals.")
+  answer_value = first * room / other
+  mistake direct_proportion answer_value = cond($5.value = 0, room * other / first, first * other / room)
+}
+
+# At a steady pressure the volume goes as the kelvin temperature, and at
+# a steady volume the pressure does. Using the Celsius temperatures is
+# listed as a mistake only where both are above zero.
+Q -> "warmed" K K integer_between(2, 12) integer_between(0, 1) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($5.value = 0, "volume_at_temperature", "pressure_at_temperature")
+  let size = cond($5.value = 0, $4.value, 50 * $4.value)
+  require $2.kelvin != $3.kelvin
+  text = "A gas at [`" ++ str($2.celsius) ++ "`] degrees Celsius " ++ cond($5.value = 0, "fills [`" ++ str(size) ++ "`] litres", "has a pressure of [`" ++ str(size) ++ "`] kilopascals")
+         ++ ". Its temperature is changed to [`" ++ str($3.celsius) ++ "`] degrees Celsius, and its " ++ cond($5.value = 0, "pressure", "volume") ++ " is kept the same. Find its new "
+         ++ cond($5.value = 0, "volume, in litres.", "pressure, in kilopascals.")
+  answer_value = size * $3.kelvin / $2.kelvin
+  mistake celsius_used answer_value = cond($2.celsius > 0 and $3.celsius > 0, size * $3.celsius / $2.celsius, answer_value)
+  mistake inverse_proportion answer_value = size * $2.kelvin / $3.kelvin
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# Each gas of a mixture has the share of the pressure that its amount is
+# of the whole amount. Dividing one amount by the other is listed as a
+# mistake only where it gives less than the whole pressure.
+Q -> "mixture" integer_between(1, 9) integer_between(1, 9) integer_between(2, 12) when cost = 2 weight 2 {
+  cost = -2
+  kind = "partial_pressure"
+  let own = $2.value
+  let rest = $3.value
+  let whole = 50 * $4.value
+  require own != rest
+  text = "A vessel holds [`" ++ str(own) ++ "`] mole" ++ cond(own = 1, "", "s") ++ " of oxygen and [`" ++ str(rest) ++ "`] mole" ++ cond(rest = 1, "", "s")
+         ++ " of nitrogen at a pressure of [`" ++ str(whole) ++ "`] kilopascals. Find the pressure that the oxygen alone would have in the vessel, in kilopascals."
+  answer_value = whole * own / (own + rest)
+  mistake ratio_of_two answer_value = cond(own < rest, whole * own / rest, answer_value)
+  mistake equal_shares answer_value = whole / 2
+}
+
+# At a steady pressure the volume is k times as large when the kelvin
+# temperature is; the answer is asked in degrees Celsius.
+Q -> "grown" integer_between(1, 6) integer_between(2, 3) when cost = 2 {
+  cost = -2
+  kind = "temperature_for_volume"
+  let cold = 150 + 50 * $2.value
+  let k = $3.value
+  text = "A gas at [`" ++ str(cold - 273) ++ "`] degrees Celsius is warmed at a steady pressure until its volume is [`" ++ str(k)
+         ++ "`] times as large. Find its temperature then, in degrees Celsius."
+  answer_value = k * cold - 273
+  mistake celsius_used answer_value = cond(cold > 273, k * (cold - 273), answer_value)
+  mistake kelvin_given answer_value = k * cold
+}
+
+# p V / T stays the same, with T in kelvin. A change that leaves the gas
+# in the volume it had is not asked.
+Q -> "combined" K K integer_between(2, 8) integer_between(2, 8) integer_between(2, 12) when cost = 2 weight 2 {
+  cost = -2
+  kind = "combined_law"
+  let first = 50 * $4.value
+  let second = 50 * $5.value
+  let room = $6.value
+  require $2.kelvin != $3.kelvin and first != second
+  require first * $3.kelvin != second * $2.kelvin
+  text = "A gas at [`" ++ str($2.celsius) ++ "`] degrees Celsius and a pressure of [`" ++ str(first) ++ "`] kilopascals fills [`" ++ str(room)
+         ++ "`] litres. It is brought to [`" ++ str($3.celsius) ++ "`] degrees Celsius and a pressure of [`" ++ str(second) ++ "`] kilopascals. Find its new volume, in litres."
+  answer_value = room * first * $3.kelvin / (second * $2.kelvin)
+  mistake celsius_used answer_value = cond($2.celsius > 0 and $3.celsius > 0, room * first * $3.celsius / (second * $2.celsius), answer_value)
+  mistake temperature_ignored answer_value = room * first / second
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# When two vessels at the same temperature are joined, the gas of each
+# spreads over both volumes: the pressure is (p1 V1 + p2 V2) / (V1 + V2).
+# Where the two volumes are nearly the same the mean of the two pressures
+# is within one per cent of that, and would pass for right; those are
+# not asked.
+Q -> "joined" integer_between(2, 12) integer_between(2, 9) integer_between(2, 12) integer_between(2, 9) when cost = 3 weight 2 {
+  cost = -3
+  kind = "joined_vessels"
+  let first = 50 * $2.value
+  let room = $3.value
+  let second = 50 * $4.value
+  let space = $5.value
+  require first != second and room != space
+  require abs((first + second) / 2 - (first * room + second * space) / (room + space)) * 100 > (first * room + second * space) / (room + space)
+  text = "A vessel of [`" ++ str(room) ++ "`] litres holds a gas at [`" ++ str(first) ++ "`] kilopascals, and a vessel of [`" ++ str(space) ++ "`] litres holds the same gas at [`"
+         ++ str(second) ++ "`] kilopascals, at the same temperature. A tap between them is opened." ++ steady ++ " Find the pressure in the two vessels then, in kilopascals."
+  answer_value = (first * room + second * space) / (room + space)
+  mistake pressures_averaged answer_value = (first + second) / 2
+  mistake pressures_added answer_value = first + second
+}
+
+# An open flask keeps the pressure of the air, so the gas in it takes
+# T2 / T1 times the room when it is warmed and the share 1 - T1 / T2 of
+# it leaves.
+Q -> "escaped" K K when cost = 3 {
+  cost = -3
+  kind = "escaped_share"
+  require $3.kelvin > $2.kelvin
+  text = "An open flask of air at [`" ++ str($2.celsius) ++ "`] degrees Celsius is warmed to [`" ++ str($3.celsius)
+         ++ "`] degrees Celsius. The pressure in it stays that of the air outside. What fraction of the air that was in the flask has left it?"
+  answer_value = 1 - $2.kelvin / $3.kelvin
+  mistake celsius_used answer_value = cond($2.celsius > 0, 1 - $2.celsius / $3.celsius, answer_value)
+  mistake remaining_given answer_value = $2.kelvin / $3.kelvin
+}
+
+# Under h metres of water the pressure is that of the air, 100
+# kilopascals, and 10 kilopascals for every metre. At the surface the
+# bubble has the volume V (100 + 10 h) / 100.
+Q -> "bubble" integer_between(1, 12) integer_between(1, 12) when cost = 3 {
+  cost = -3
+  kind = "rising_bubble"
+  let size = $2.value
+  let depth = 5 * $3.value
+  text = "The pressure of the air on a lake is [`100`] kilopascals, and the pressure in the water grows by [`10`] kilopascals for every metre of depth. A bubble of [`"
+         ++ str(size) ++ "`] cubic centimetre" ++ cond(size = 1, "", "s") ++ " forms [`" ++ str(depth) ++ "`] metres down and rises to the surface." ++ steady
+         ++ " Find its volume at the surface, in cubic centimetres."
+  answer_value = size * (100 + 10 * depth) / 100
+  mistake direct_proportion answer_value = size * 100 / (100 + 10 * depth)
+  mistake atmosphere_forgotten answer_value = size * 10 * depth / 100
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

@@ -20,7 +20,7 @@ make `x + 2x \cdot \sin x` cost at least 4.
 
 ## Mistakes
 
-Seventy-five grammars say what common mistakes lead to (chapter 9 of the tutorial).
+Seventy-eight grammars say what common mistakes lead to (chapter 9 of the tutorial).
 `rhema run` lists them under each answer, and none of these grammars asks a
 question in which a mistake changes the working and still gives the right
 answer.
@@ -609,6 +609,49 @@ answer.
 | | `half_distance` | puts the lens half way between the object and the screen |
 | | `separation_ignored` | takes the first image at its distance from the first lens, and forgets the distance between the lenses |
 | | `lenses_combined` | puts the two lenses together as if they touched |
+| `units.rhm` | `factor_inverted` | multiplies by the factor where it is to be divided by, or the other way round |
+| | `hour_as_sixty` | takes an hour to have 60 seconds |
+| | `factor_not_squared` | uses the factor for lengths, without squaring it |
+| | `factor_not_cubed` | uses the factor for lengths, without cubing it |
+| | `mass_only` | changes the unit of mass and leaves the unit of volume |
+| | `volume_only` | changes the unit of volume and leaves the other unit |
+| | `time_only` | changes the unit of time and leaves the unit of volume |
+| | `hundred_forgotten` | leaves out the hundred kilometres |
+| | `not_inverted` | divides by 100 and does not turn the ratio over |
+| | `scale_not_squared` | multiplies by the scale once, as for a length |
+| | `length_factor_only` | takes a square metre to have 100 square centimetres |
+| | `millilitres_kept` | leaves the millilitres as they are |
+| | `speed_not_converted` | leaves the speed in kilometres per hour |
+| `waves.rhm` | `divided_for_multiplied` | divides the frequency by the wavelength, where the two are to be multiplied |
+| | `multiplied_for_divided` | multiplies the two quantities, where one is to be divided by the other |
+| | `ratio_inverted` | turns the ratio over |
+| | `return_trip_forgotten` | forgets that the sound goes there and back |
+| | `two_forgotten` | takes the string to hold a whole wave, where it holds half a wave |
+| | `fundamental_given` | gives the lowest note, whatever harmonic is asked |
+| | `centimetres_kept` | leaves the length in centimetres |
+| | `other_pipe_rule` | uses the rule of the other kind of pipe |
+| | `length_as_wavelength` | takes the length of the pipe for the wavelength |
+| | `wrong_side` | goes to the wrong side of the note of the fork |
+| | `beats_doubled` | takes the number of beats for half the difference of the two notes |
+| | `index_multiplied` | multiplies by the refractive index, where it is to be divided by |
+| | `inverse_linear` | lets the loudness change with the distance, not with its square |
+| | `grows_with_distance` | lets the sound grow louder further away |
+| | `direction_reversed` | moves the siren the other way |
+| | `observer_formula` | uses the rule for a listener who moves and a siren that stands still |
+| | `difference_as_wavelength` | takes the distance between the two lengths for a whole wavelength |
+| | `first_length_only` | takes the first length for a quarter of a wavelength exactly |
+| | `neighbours_rule_confused` | uses the rule of the other resonator: half the difference for a string, or the whole difference for a pipe closed at one end |
+| `gas_laws.rhm` | `direct_proportion` | takes the volume to grow with the pressure, or the pressure with the volume |
+| | `celsius_used` | uses the temperatures in degrees Celsius as they stand |
+| | `inverse_proportion` | takes the gas to shrink, or its pressure to fall, as it is warmed |
+| | `ratio_of_two` | divides the amount of one gas by the amount of the other |
+| | `equal_shares` | gives each gas an equal share of the pressure |
+| | `kelvin_given` | gives the temperature in kelvin |
+| | `temperature_ignored` | leaves the change of temperature out |
+| | `pressures_averaged` | takes the mean of the two pressures, whatever the volumes |
+| | `pressures_added` | adds the two pressures |
+| | `remaining_given` | gives the share of the gas that stays |
+| | `atmosphere_forgotten` | leaves out the pressure of the air on the water |
 
 The mistakes of `calculus.rhm` concern its derivative questions; an
 integral question lists none. `power_term_by_term` is declared in

@@ -1,0 +1,262 @@
+# ==========================================================================
+#  Waves and sound
+#
+#  The speed, the frequency and the wavelength of a wave, a speed from a
+#  period, the distance of an echo, the notes of a string and of a pipe,
+#  the beats of two notes, a wavelength in glass, the loudness at another
+#  distance, the note of a moving siren, the speed of sound from a tube
+#  that resonates, and a lowest note from two neighbouring ones. It goes
+#  on from oscillations.rhm and proportion.rhm.
+#
+#  The speed of sound in air is taken to be 340 metres per second.
+#  Answers are whole numbers or fractions.
+#
+#  Nineteen mistakes are looked for: dividing where to multiply and the
+#  other way round, turning a ratio over, forgetting the way back of an
+#  echo, forgetting the 2 of a string, giving the lowest note, leaving
+#  centimetres as they are, using the rule of the other pipe, taking the
+#  length for the wavelength, going to the wrong side of a note, taking
+#  the beats for half the difference, multiplying by a refractive index,
+#  letting a loudness fall with the distance and not its square, letting
+#  it grow with the distance, moving a siren the other way, using the
+#  rule for a moving listener, taking the distance between two lengths
+#  for a wavelength, using the first length alone, and using the rule of
+#  the other resonator for two neighbouring notes.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the speed, the frequency or the wavelength of a wave, a speed
+#       from a period, the distance of an echo
+#    2  a note of a string, the lowest note of a pipe, a note from its
+#       beats with a tuning fork, a wavelength in glass, the loudness at
+#       another distance
+#    3  the note heard from a moving siren, the speed of sound from two
+#       lengths of a tube, the lowest note from two neighbouring notes
+# ==========================================================================
+
+attribute cost = 2 split
+
+let sound = "Take the speed of sound in air to be [`340`] metres per second. "
+
+mistake divided_for_multiplied "divides the frequency by the wavelength, where the two are to be multiplied"
+mistake multiplied_for_divided "multiplies the two quantities, where one is to be divided by the other"
+mistake ratio_inverted "turns the ratio over"
+mistake return_trip_forgotten "forgets that the sound goes there and back"
+mistake two_forgotten "takes the string to hold a whole wave, where it holds half a wave"
+mistake fundamental_given "gives the lowest note, whatever harmonic is asked"
+mistake centimetres_kept "leaves the length in centimetres"
+mistake other_pipe_rule "uses the rule of the other kind of pipe"
+mistake length_as_wavelength "takes the length of the pipe for the wavelength"
+mistake wrong_side "goes to the wrong side of the note of the fork"
+mistake beats_doubled "takes the number of beats for half the difference of the two notes"
+mistake index_multiplied "multiplies by the refractive index, where it is to be divided by"
+mistake inverse_linear "lets the loudness change with the distance, not with its square"
+mistake grows_with_distance "lets the sound grow louder further away"
+mistake direction_reversed "moves the siren the other way"
+mistake observer_formula "uses the rule for a listener who moves and a siren that stands still"
+mistake difference_as_wavelength "takes the distance between the two lengths for a whole wavelength"
+mistake first_length_only "takes the first length for a quarter of a wavelength exactly"
+mistake neighbours_rule_confused "uses the rule of the other resonator: half the difference for a string, or the whole difference for a pipe closed at one end"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+start Q
+
+# ---- Price 1 --------------------------------------------------------------
+
+# The speed is the frequency times the wavelength. The wavelength is
+# 1/2, 3/2, 2, 5/2, 3, 4 or 5 metres: with 1 metre the speed would be the
+# number of the frequency, and that is turned away, as is a frequency
+# that is the number of the wavelength.
+Q -> "wave" integer_between(2, 50) integer_between(1, 8) integer_between(1, 3) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($4.value = 1, "wave_speed", cond($4.value = 2, "wave_frequency", "wave_length"))
+  let f = $2.value
+  let long = cond($3.value <= 6, $3.value / 2, $3.value - 3)
+  let v = f * long
+  let way = $4.value
+  require f != long and v != f and v != long
+  text = cond(way = 1, "A wave on a rope has a frequency of [`" ++ str(f) ++ "`] hertz and a wavelength of [`" ++ number_latex(long) ++ "`] metres. Find its speed, in metres per second.",
+         cond(way = 2, "A wave travels along a rope at [`" ++ number_latex(v) ++ "`] metre" ++ cond(v = 1, "", "s") ++ " per second with a wavelength of [`" ++ number_latex(long) ++ "`] metres. Find its frequency, in hertz.",
+                       "A wave travels along a rope at [`" ++ number_latex(v) ++ "`] metre" ++ cond(v = 1, "", "s") ++ " per second with a frequency of [`" ++ str(f) ++ "`] hertz. Find its wavelength, in metres."))
+  answer_value = cond(way = 1, v, cond(way = 2, f, long))
+  mistake divided_for_multiplied answer_value = cond(way = 1, f / long, answer_value)
+  mistake multiplied_for_divided answer_value = cond(way = 1, answer_value, cond(way = 2, v * long, v * f))
+  mistake ratio_inverted answer_value = cond(way = 1, answer_value, cond(way = 2, long / v, f / v))
+}
+
+# A wave moves on by one wavelength in one period. The period is 1/10,
+# 1/5, 1/4, 1/2, 2 or 4 seconds.
+Q -> "period" integer_between(1, 6) integer_between(2, 12) when cost = 1 {
+  cost = -1
+  kind = "speed_from_period"
+  let period = cond($2.value = 1, 1 / 10, cond($2.value = 2, 1 / 5, cond($2.value = 3, 1 / 4, cond($2.value = 4, 1 / 2, cond($2.value = 5, 2, 4)))))
+  let long = $3.value
+  require long != period
+  text = "Every point of a water wave moves up and down once in [`" ++ number_latex(period) ++ "`] seconds, and its crests are [`" ++ str(long)
+         ++ "`] metres apart. Find the speed of the wave, in metres per second."
+  answer_value = long / period
+  mistake multiplied_for_divided answer_value = long * period
+  mistake ratio_inverted answer_value = period / long
+}
+
+# The sound goes to the cliff and back, 340 t metres in all; under water
+# it goes at 1500 metres per second. The time is a number of half
+# seconds.
+Q -> "echo" integer_between(1, 12) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = "echo_distance"
+  let t = $2.value / 2
+  let v = cond($3.value = 0, 340, 1500)
+  text = cond($3.value = 0, sound ++ "A walker claps and hears the echo from a cliff [`" ++ number_latex(t) ++ "`] second" ++ cond(t = 1, "", "s") ++ " later. How far away is the cliff, in metres?",
+              "Sound travels at [`1500`] metres per second in sea water. A ship sends a sound straight down and hears the echo from the sea bed [`" ++ number_latex(t)
+              ++ "`] second" ++ cond(t = 1, "", "s") ++ " later. How deep is the sea there, in metres?")
+  answer_value = v * t / 2
+  mistake return_trip_forgotten answer_value = v * t
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# A string fixed at both ends holds n half waves in its n-th harmonic:
+# the frequency is n v / (2 L). The string is 50, 80, 100 or 125
+# centimetres long and the speed a multiple of 20 metres per second.
+Q -> "string" integer_between(1, 4) integer_between(5, 20) integer_between(1, 4) when cost = 2 {
+  cost = -2
+  kind = "string_harmonic"
+  let length = cond($2.value = 1, 50, cond($2.value = 2, 80, cond($2.value = 3, 100, 125)))
+  let v = 20 * $3.value
+  let n = $4.value
+  text = "A string [`" ++ str(length) ++ "`] centimetres long is fixed at both ends, and waves run along it at [`" ++ str(v) ++ "`] metres per second. Find the frequency of its "
+         ++ cond(n = 1, "lowest note", cond(n = 2, "second harmonic", cond(n = 3, "third harmonic", "fourth harmonic"))) ++ ", in hertz."
+  answer_value = n * v * 100 / (2 * length)
+  mistake two_forgotten answer_value = n * v * 100 / length
+  mistake fundamental_given answer_value = v * 100 / (2 * length)
+  mistake centimetres_kept answer_value = n * v / (2 * length)
+}
+
+# The lowest note of a pipe open at both ends has half a wave in the
+# pipe, and that of a pipe closed at one end a quarter: 340 / (2 L) and
+# 340 / (4 L). The pipe is 10, 17, 20, 25, 34, 50, 85 or 170 centimetres
+# long, so both are whole.
+Q -> "pipe" integer_between(1, 8) integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = cond($3.value = 0, "open_pipe", "closed_pipe")
+  let length = cond($2.value = 1, 10, cond($2.value = 2, 17, cond($2.value = 3, 20, cond($2.value = 4, 25, cond($2.value = 5, 34, cond($2.value = 6, 50, cond($2.value = 7, 85, 170)))))))
+  text = sound ++ "An organ pipe [`" ++ str(length) ++ "`] centimetres long is " ++ cond($3.value = 0, "open at both ends", "closed at one end and open at the other")
+         ++ ". Find the frequency of its lowest note, in hertz."
+  answer_value = cond($3.value = 0, 17000 / length, 8500 / length)
+  mistake other_pipe_rule answer_value = cond($3.value = 0, 8500 / length, 17000 / length)
+  mistake length_as_wavelength answer_value = 34000 / length
+}
+
+# Two notes that are close together beat as often in a second as their
+# frequencies differ. The fork is 256, 288, 320, 384, 440 or 512 hertz.
+Q -> "beats" integer_between(1, 6) integer_between(2, 8) integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = "beating_note"
+  let fork = cond($2.value = 1, 256, cond($2.value = 2, 288, cond($2.value = 3, 320, cond($2.value = 4, 384, cond($2.value = 5, 440, 512)))))
+  let b = $3.value
+  let lower = $4.value = 0
+  text = "A tuning fork of [`" ++ str(fork) ++ "`] hertz is sounded together with a string, and [`" ++ str(b) ++ "`] beats are heard every second. The string sounds the "
+         ++ cond(lower, "lower", "higher") ++ " of the two notes. Find the frequency of the string, in hertz."
+  answer_value = cond(lower, fork - b, fork + b)
+  mistake wrong_side answer_value = cond(lower, fork + b, fork - b)
+  mistake beats_doubled answer_value = cond(lower, fork - 2 * b, fork + 2 * b)
+}
+
+# In glass of refractive index n light goes n times as slowly and its
+# wavelength is n times as short; the frequency stays. The index is 4/3,
+# 3/2, 5/3 or 2 and the wavelength in air a multiple of 20 nanometres.
+Q -> "glass" integer_between(1, 4) integer_between(20, 35) when cost = 2 {
+  cost = -2
+  kind = "wavelength_in_medium"
+  let index = cond($2.value = 1, 4 / 3, cond($2.value = 2, 3 / 2, cond($2.value = 3, 5 / 3, 2)))
+  let long = 20 * $3.value
+  text = "Light with a wavelength of [`" ++ str(long) ++ "`] nanometres in air enters a block of glass of refractive index [`" ++ number_latex(index)
+         ++ "`]. Find its wavelength in the glass, in nanometres."
+  answer_value = long / index
+  mistake index_multiplied answer_value = long * index
+}
+
+# The sound of a small source spreads over a sphere, so its intensity
+# goes as 1 over the square of the distance. One distance is k times the
+# other.
+Q -> "loudness" integer_between(2, 5) integer_between(1, 6) integer_between(1, 9) integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = "inverse_square"
+  let k = $2.value
+  let near = $3.value
+  let weak = $4.value
+  let further = $5.value = 0
+  text = "At [`" ++ str(cond(further, near, k * near)) ++ "`] metre" ++ cond(further and near = 1, "", "s") ++ " from a small loudspeaker the sound has an intensity of [`"
+         ++ str(cond(further, weak * k ^ 2, weak)) ++ "`] microwatt" ++ cond(further or weak != 1, "s", "") ++ " per square metre. Find its intensity at [`"
+         ++ str(cond(further, k * near, near)) ++ "`] metre" ++ cond(further or near != 1, "s", "") ++ " from the loudspeaker, in the same unit."
+  answer_value = cond(further, weak, weak * k ^ 2)
+  mistake inverse_linear answer_value = weak * k
+  mistake grows_with_distance answer_value = cond(further, weak * k ^ 4, weak / k ^ 2)
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# A siren that comes nearer at the speed u crowds its waves together:
+# the listener hears f 340 / (340 - u), and f 340 / (340 + u) when it
+# goes away. For a listener who moves it would be f (340 + u) / 340 and
+# f (340 - u) / 340. The siren is 200, 300, 400, 500, 600 or 800 hertz
+# and moves at 40, 60, 80, 100 or 170 metres per second, so the two
+# rules give answers more than one per cent apart.
+Q -> "doppler" integer_between(1, 6) integer_between(1, 5) integer_between(0, 1) when cost = 3 {
+  cost = -3
+  kind = "moving_siren"
+  let f = cond($2.value = 6, 800, 100 + 100 * $2.value)
+  let u = cond($3.value = 5, 170, 20 + 20 * $3.value)
+  let nearer = $4.value = 0
+  text = sound ++ "A siren of [`" ++ str(f) ++ "`] hertz moves straight " ++ cond(nearer, "towards", "away from") ++ " a listener at [`" ++ str(u)
+         ++ "`] metres per second. Find the frequency that the listener hears, in hertz."
+  answer_value = cond(nearer, f * 340 / (340 - u), f * 340 / (340 + u))
+  mistake direction_reversed answer_value = cond(nearer, f * 340 / (340 + u), f * 340 / (340 - u))
+  mistake observer_formula answer_value = cond(nearer, f * (340 + u) / 340, f * (340 - u) / 340)
+}
+
+# The air in the tube sounds loudest at lengths a quarter of a wave and
+# three quarters of a wave, each less the same small correction for the
+# open end. So the two lengths are half a wave apart, and the speed is
+# 2 f (L2 - L1). The speed is 320 to 360 metres per second and a quarter
+# of a wave 10, 25 or 50 centimetres.
+Q -> "tube" integer_between(1, 3) integer_between(0, 4) integer_between(1, 2) when cost = 3 {
+  cost = -3
+  kind = "resonance_speed"
+  let quarter = cond($2.value = 1, 10, cond($2.value = 2, 25, 50))
+  let v = 320 + 10 * $3.value
+  let f = v * 25 / quarter
+  let short = quarter - $4.value
+  let long = 3 * quarter - $4.value
+  text = "A tuning fork of [`" ++ str(f) ++ "`] hertz is held over a tube of air whose length can be changed. The air sounds loudest when the tube is [`" ++ str(short)
+         ++ "`] centimetres long, and next when it is [`" ++ str(long) ++ "`] centimetres long. Find the speed of sound in the air, in metres per second."
+  answer_value = 2 * f * (long - short) / 100
+  mistake difference_as_wavelength answer_value = f * (long - short) / 100
+  mistake first_length_only answer_value = 4 * f * short / 100
+}
+
+# The notes of a string fixed at both ends are all the multiples of its
+# lowest note, so two neighbouring ones differ by the lowest note. A pipe
+# closed at one end has the odd multiples only, and two neighbouring
+# ones differ by twice the lowest note.
+Q -> "neighbours" integer_between(2, 12) integer_between(2, 5) integer_between(0, 1) when cost = 3 {
+  cost = -3
+  kind = "lowest_from_neighbours"
+  let lowest = 10 * $2.value
+  let n = $3.value
+  let pipe = $4.value = 1
+  let under = cond(pipe, (2 * n - 1) * lowest, n * lowest)
+  let over = cond(pipe, (2 * n + 1) * lowest, (n + 1) * lowest)
+  text = cond(pipe, "A pipe closed at one end and open at the other", "A string fixed at both ends") ++ " sounds at [`" ++ str(under) ++ "`] hertz and at [`" ++ str(over)
+         ++ "`] hertz, and at no frequency between the two. Find the frequency of its lowest note, in hertz."
+  answer_value = lowest
+  mistake neighbours_rule_confused answer_value = cond(pipe, 2 * lowest, lowest / 2)
+}
+
+prompt "{Q.text}"
+answer Q.answer_value
