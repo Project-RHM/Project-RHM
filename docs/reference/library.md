@@ -20,7 +20,7 @@ make `x + 2x \cdot \sin x` cost at least 4.
 
 ## Mistakes
 
-Seventy-eight grammars say what common mistakes lead to (chapter 9 of the tutorial).
+Seventy-nine grammars say what common mistakes lead to (chapter 9 of the tutorial).
 `rhema run` lists them under each answer, and none of these grammars asks a
 question in which a mistake changes the working and still gives the right
 answer.
@@ -652,6 +652,22 @@ answer.
 | | `pressures_added` | adds the two pressures |
 | | `remaining_given` | gives the share of the gas that stays |
 | | `atmosphere_forgotten` | leaves out the pressure of the air on the water |
+| `heat.rhm` | `offset_forgotten` | leaves the 32 of the Fahrenheit scale out |
+| | `offset_misplaced` | adds the 32 before multiplying, or takes it away after dividing |
+| | `scale_upside_down` | multiplies by 5/9 where 9/5 is wanted, or the other way round |
+| | `final_temperature_used` | uses the temperature reached where the rise in temperature is wanted |
+| | `unit_not_changed` | leaves the answer in the unit of the working: joules, seconds or metres |
+| | `rise_given` | gives the rise in temperature, not the temperature reached |
+| | `mass_forgotten` | leaves the mass out |
+| | `grams_not_converted` | uses a mass in grams as if it were in kilograms |
+| | `temperatures_averaged` | takes the mean of the two temperatures |
+| | `masses_swapped` | weighs each temperature by the mass of the other body |
+| | `melting_forgotten` | leaves out the heat that melts the ice |
+| | `warming_forgotten` | leaves out the heat that warms the water |
+| | `units_mixed` | adds a heat in joules to a heat in kilojoules |
+| | `capacities_ignored` | weighs the temperatures by the masses alone, as if both bodies had the same heat capacity |
+| | `meltwater_forgotten` | does not warm the melted ice |
+| | `loss_given` | gives the share of the energy that is lost |
 
 The mistakes of `calculus.rhm` concern its derivative questions; an
 integral question lists none. `power_term_by_term` is declared in

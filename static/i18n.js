@@ -157,6 +157,7 @@
         'Sorting and searching':'排序与查找', 'Quadratic residues':'二次剩余', 'Generating functions':'生成函数', 'Electric circuits':'电路', 'Circular motion and oscillations':'圆周运动与振动', 'Dynamic programming':'动态规划',
         'Stacks, queues and postfix expressions':'栈、队列与后缀表达式', 'Hash tables':'散列表', 'Lenses and mirrors':'透镜与面镜',
         'Units and conversions':'单位与换算', 'Waves and sound':'波与声', 'Gas laws':'气体定律',
+        'Heat and temperature':'热与温度',
         'Arithmetic and algebra':'算术与代数', 'Logic and sets':'逻辑与集合',
         'Calculus and sequences':'微积分与数列', 'Vectors and linear algebra':'向量与线性代数',
         'Other topics':'其他题型', 'No matching question types':'没有匹配的题型',

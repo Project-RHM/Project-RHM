@@ -82,6 +82,7 @@ TITLES = {
     "oscillations": "Circular motion and oscillations", "dynamic_programming": "Dynamic programming",
     "stacks_queues": "Stacks, queues and postfix expressions", "hashing": "Hash tables", "lenses": "Lenses and mirrors",
     "units": "Units and conversions", "waves": "Waves and sound", "gas_laws": "Gas laws",
+    "heat": "Heat and temperature",
 }
 
 

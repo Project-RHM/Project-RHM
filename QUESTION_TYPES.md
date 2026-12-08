@@ -146,6 +146,7 @@ attribute, or by the budget.
 | `units.rhm` | 1 a speed in the other unit, an area in a smaller unit, a volume in a smaller unit; 2 a density in the other unit, a flow in cubic metres an hour, the use of fuel the other way round; 3 the true area of a field on a map, the flow of a tap in litres an hour, an acceleration from a speed in kilometres per hour | 2 | Numeric |
 | `waves.rhm` | 1 the speed, the frequency or the wavelength of a wave, a speed from a period, the distance of an echo; 2 a note of a string, the lowest note of a pipe, a note from its beats with a tuning fork, a wavelength in glass, the loudness at another distance; 3 the note heard from a moving siren, the speed of sound from two lengths of a tube, the lowest note from two neighbouring notes | 2 | Numeric |
 | `gas_laws.rhm` | 1 a volume or a pressure by Boyle's law, a volume or a pressure at another temperature; 2 the pressure of one gas in a mixture, the temperature at which a volume has grown, a volume when pressure and temperature both change; 3 the pressure in two vessels that are joined, the share of a gas that leaves a warmed flask, the volume of a bubble at the surface | 2 | Numeric |
+| `heat.rhm` | 1 a temperature on the other scale, the heat that warms a mass or the temperature it reaches, the heat that melts or boils a mass, a latent heat from a measurement; 2 the temperature of mixed water, the time a heater takes, the heat that melts ice and warms the water, the growth of a warmed rail; 3 the temperature a hot block and water reach, the temperature of a drink after its ice has melted, the share of a kettle's energy that goes into the water | 2 | Numeric |
 <!-- --8<-- [end:tables] -->
 
 ## The five general types added on this branch
@@ -1597,9 +1598,38 @@ Each grammar has a test written apart from it, which reads the numbers back from
 
 The tests found no wrong answer. They found these in the first version of the grammars, all put right: a unit in the plural after 1 in several places ("1 grams", "1 metres", "1 seconds", "1 microwatts"); a gas brought to another pressure and temperature that left it in the volume printed in the question (682 of 25,872 questions), which is not asked; and a comment that promised a wavelength of 1 metre, which never comes up. A sweep of every question before the tests had already found the mean of two pressures within one per cent of the right pressure of two joined vessels of nearly the same size (350 of 7744 questions), and a use of fuel of 10, where the answer is the printed number and two mistakes agree; neither is asked. The grading in the renderer found nothing.
 
+## The twenty-first batch: heat and temperature
+
+One more fixed-form grammar with a default budget of 2, built answer
+first wherever there is something to find. It needed no change to the
+engine, and it declares mistakes.
+
+- **Heat and temperature** (`heat.rhm`) goes on from `proportion.rhm`,
+  `work_energy.rhm` and `gas_laws.rhm`: temperatures on two scales and
+  the heat that warms, melts or boils a substance. A temperature in
+  degrees Fahrenheit or Celsius, the heat that warms a mass and the
+  temperature it reaches, the heat that melts or boils a mass, a latent
+  heat from a measurement, water at two temperatures that is mixed, the
+  time a heater takes, ice that is melted and then warmed, a rail that
+  grows as it is warmed, a hot block put into water, ice put into a
+  drink, and the share of a kettle's energy that reaches the water.
+  Every question prints the constants it needs. The mistakes are a rise
+  in temperature taken for the temperature reached, a unit that is not
+  changed, and a heat that is left out of the account.
+
+```
+cost 1   a thermometer that reads 104 degrees Fahrenheit: the reading in degrees Celsius            40
+cost 2   7 kg of water at 30 degrees mixed with 8 kg at 90 degrees: the temperature of the mixture  62
+cost 3   50 g of ice put into 400 g of water at 25 degrees: the temperature at the end              40/3
+```
+
+The grammar has a test written apart from it, which reads the numbers back from the printed question and finds the answer again in its own way: a reading on the other scale by placing it the same share of the way between the freezing and the boiling point that the question prints; a heat by counting the joules out one kilogram and one degree at a time and changing one unit at a time; a temperature that is reached, by a body that is warmed, by mixed water, by a block in water or by a drink with ice, as the one at which the heat given up is the heat taken in; and the kettle by the energy that goes into the water over the energy it uses. Every constant is read from the question. The mistaken answers are found again from what each mistake says, by really doing the faulty step, and each has to be far enough from the right answer for WeBWorK to tell them apart, which is checked on every combination of numbers of every form (14,968 of them); no two mistakes listed on one question give the same value.
+
+The test found no wrong answer and no mistake too near the right answer. It found these in the first version of the grammar, all put right: the freezing and the boiling point were asked on the two scales, where the answer is printed in the question or known by heart (2 of the 25 readings each way); for a kettle, using the temperature reached gave a share of 1 or more in 915 of 1296 questions, and is now listed only where it is below 1; two listed mistakes gave one value where a block and the water had the same mass (250 of 1751 questions) and where melted ice was warmed to 80 degrees (9 of 135), neither of which is asked now; and one condition of the mixed water never turned a question away, and is gone. A sweep of 20,000 questions at each price before the test, and the grading in the renderer, found nothing.
+
 ## Mistakes the library looks for
 
-Seventy-eight grammars say what common mistakes lead to. `rhema run` lists them
+Seventy-nine grammars say what common mistakes lead to. `rhema run` lists them
 under each answer, and none of these grammars asks a question in which a
 mistake changes the working and still gives the right answer (section 9 of
 `RHEMA_LANGUAGE_EXTENSIONS.md`).
@@ -2231,6 +2261,22 @@ mistake changes the working and still gives the right answer (section 9 of
 | | `pressures_added` | adds the two pressures |
 | | `remaining_given` | gives the share of the gas that stays |
 | | `atmosphere_forgotten` | leaves out the pressure of the air on the water |
+| `heat.rhm` | `offset_forgotten` | leaves the 32 of the Fahrenheit scale out |
+| | `offset_misplaced` | adds the 32 before multiplying, or takes it away after dividing |
+| | `scale_upside_down` | multiplies by 5/9 where 9/5 is wanted, or the other way round |
+| | `final_temperature_used` | uses the temperature reached where the rise in temperature is wanted |
+| | `unit_not_changed` | leaves the answer in the unit of the working: joules, seconds or metres |
+| | `rise_given` | gives the rise in temperature, not the temperature reached |
+| | `mass_forgotten` | leaves the mass out |
+| | `grams_not_converted` | uses a mass in grams as if it were in kilograms |
+| | `temperatures_averaged` | takes the mean of the two temperatures |
+| | `masses_swapped` | weighs each temperature by the mass of the other body |
+| | `melting_forgotten` | leaves out the heat that melts the ice |
+| | `warming_forgotten` | leaves out the heat that warms the water |
+| | `units_mixed` | adds a heat in joules to a heat in kilojoules |
+| | `capacities_ignored` | weighs the temperatures by the masses alone, as if both bodies had the same heat capacity |
+| | `meltwater_forgotten` | does not warm the melted ice |
+| | `loss_given` | gives the share of the energy that is lost |
 
 An integral question of `calculus.rhm`, a modulus question of `complex.rhm`
 and a factoring question list none: their answers are not computed from the

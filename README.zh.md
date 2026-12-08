@@ -161,7 +161,7 @@ stderr。`--plain` 关闭交互样式；`--no-color` 或 `NO_COLOR=1` 关闭颜�
 
 ## 文法库
 
-软件包安装 127 个文法文件，即 `generator/stdlib/` 中的全部文件。每个文法的题目、
+软件包安装 128 个文法文件，即 `generator/stdlib/` 中的全部文件。每个文法的题目、
 价格和 WeBWorK 上下文见 [`QUESTION_TYPES.zh.md`](QUESTION_TYPES.zh.md)。
 
 | 领域 | 文法 |
@@ -169,7 +169,7 @@ stderr。`--plain` 关闭交互样式；`--no-color` 或 `NO_COLOR=1` 关闭颜�
 | 四则运算 | `arithmetic`、`proportion`、`units` |
 | 代数 | `polynomial_expand`、`factoring`、`polynomial_forms`、`linear_equation`、`inequality`、`functions`、`exponential_log`、`surds`、`partial_fractions`、`binomial_theorem`、`linear_programming`、`game_theory`、`library_linear`、`library_quadratic`、`library_polynomial`、`polynomial_roots`、`group_theory`、`rings_fields`、`financial_maths` |
 | 数列与级数 | `sequence`、`sequence_parts`、`series`、`recurrence`、`sequence_limits` |
-| 微积分 | `calculus`、`limits`、`definite_integral`、`derivative_applications`、`differential_equation`、`taylor`、`partial_derivatives`、`numerical_methods`、`double_integral`、`implicit_differentiation`、`improper_integral`、`vector_calculus`、`power_series`、`laplace_transform`、`optimization`、`fourier_series`、`integral_applications`、`parametric_polar`、`integral_coordinates`、`integration_techniques`、`nonhomogeneous_ode`、`ode_systems`、`indeterminate_limits`、`related_rates`、`hyperbolic`、`kinematics`、`forces`、`work_energy`、`circuits`、`oscillations`、`lenses`、`waves`、`gas_laws`、`library_formula` |
+| 微积分 | `calculus`、`limits`、`definite_integral`、`derivative_applications`、`differential_equation`、`taylor`、`partial_derivatives`、`numerical_methods`、`double_integral`、`implicit_differentiation`、`improper_integral`、`vector_calculus`、`power_series`、`laplace_transform`、`optimization`、`fourier_series`、`integral_applications`、`parametric_polar`、`integral_coordinates`、`integration_techniques`、`nonhomogeneous_ode`、`ode_systems`、`indeterminate_limits`、`related_rates`、`hyperbolic`、`kinematics`、`forces`、`work_energy`、`circuits`、`oscillations`、`lenses`、`waves`、`gas_laws`、`heat`、`library_formula` |
 | 逻辑 | `boolean`、`boolean_equiv`、`logic_forms` |
 | 集合与关系 | `set`、`relations` |
 | 向量与空间几何 | `vector`、`vector_expr`、`lines_planes`、`orthogonality` |

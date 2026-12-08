@@ -1,0 +1,314 @@
+# ==========================================================================
+#  Heat and temperature
+#
+#  Temperatures on two scales and the heat that warms, melts or boils a
+#  substance: a temperature in degrees Fahrenheit or Celsius, the heat
+#  that warms a mass or the temperature it reaches, the heat that melts
+#  or boils a mass, a latent heat from a measurement, water at two
+#  temperatures that is mixed, the time a heater takes, ice that is
+#  melted and then warmed, a rail that grows as it is warmed, a hot block
+#  put into water, ice put into a drink, and the share of a kettle's
+#  energy that reaches the water. It goes on from proportion.rhm,
+#  work_energy.rhm and gas_laws.rhm.
+#
+#  Every question prints the constants it needs. The specific heat
+#  capacity of water is 4200 joules per kilogram per degree and the
+#  specific latent heat of fusion of ice is 336 kilojoules per kilogram,
+#  which is the heat that warms the same water by 80 degrees. Answers
+#  are whole numbers or fractions.
+#
+#  Sixteen mistakes are looked for: leaving the 32 out, adding or taking
+#  it away at the wrong step, turning the 9/5 over, using the temperature
+#  reached where the rise is wanted, leaving an answer in the unit of the
+#  working, giving the rise for the temperature reached, leaving the mass
+#  out, using grams as kilograms, taking the mean of two temperatures,
+#  weighing each temperature by the other mass, leaving the melting out,
+#  leaving the warming out, adding joules to kilojoules, weighing by the
+#  masses alone, not warming the melted ice, and giving the share that is
+#  lost.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  a temperature on the other scale, the heat that warms a mass or
+#       the temperature it reaches, the heat that melts or boils a mass,
+#       a latent heat from a measurement
+#    2  the temperature of mixed water, the time a heater takes, the heat
+#       that melts ice and warms the water, the growth of a warmed rail
+#    3  the temperature a hot block and water reach, the temperature of
+#       a drink after its ice has melted, the share of a kettle's energy
+#       that goes into the water
+# ==========================================================================
+
+attribute cost = 2 split
+
+let no_loss = " No heat is lost."
+let water_capacity = "the specific heat capacity of water is [`4200`] joules per kilogram per degree"
+
+mistake offset_forgotten "leaves the 32 of the Fahrenheit scale out"
+mistake offset_misplaced "adds the 32 before multiplying, or takes it away after dividing"
+mistake scale_upside_down "multiplies by 5/9 where 9/5 is wanted, or the other way round"
+mistake final_temperature_used "uses the temperature reached where the rise in temperature is wanted"
+mistake unit_not_changed "leaves the answer in the unit of the working: joules, seconds or metres"
+mistake rise_given "gives the rise in temperature, not the temperature reached"
+mistake mass_forgotten "leaves the mass out"
+mistake grams_not_converted "uses a mass in grams as if it were in kilograms"
+mistake temperatures_averaged "takes the mean of the two temperatures"
+mistake masses_swapped "weighs each temperature by the mass of the other body"
+mistake melting_forgotten "leaves out the heat that melts the ice"
+mistake warming_forgotten "leaves out the heat that warms the water"
+mistake units_mixed "adds a heat in joules to a heat in kilojoules"
+mistake capacities_ignored "weighs the temperatures by the masses alone, as if both bodies had the same heat capacity"
+mistake meltwater_forgotten "does not warm the melted ice"
+mistake loss_given "gives the share of the energy that is lost"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A substance and its specific heat capacity, in joules per kilogram per
+# degree.
+synth stuff on S
+synth heat_capacity on S
+
+# A change of state: what is done, to what, and its specific latent heat
+# in kilojoules per kilogram.
+synth change on C
+synth subject on C
+synth latent_name on C
+synth latent on C
+
+# A metal and the millionths of its length that it grows by for every
+# degree.
+synth metal on M
+synth millionths on M
+
+start Q
+
+S -> integer_between(1, 6) {
+  stuff = cond($1.value = 1, "water", cond($1.value = 2, "cooking oil", cond($1.value = 3, "aluminium",
+          cond($1.value = 4, "iron", cond($1.value = 5, "copper", "glass")))))
+  heat_capacity = cond($1.value = 1, 4200, cond($1.value = 2, 2000, cond($1.value = 3, 900,
+                  cond($1.value = 4, 450, cond($1.value = 5, 390, 840)))))
+}
+
+C -> integer_between(1, 3) {
+  change = cond($1.value = 2, "boil away", "melt")
+  subject = cond($1.value = 1, "ice at [`0`] degrees Celsius", cond($1.value = 2, "water at [`100`] degrees Celsius", "lead at its melting point"))
+  latent_name = cond($1.value = 1, "fusion of ice", cond($1.value = 2, "vaporisation of water", "fusion of lead"))
+  latent = cond($1.value = 1, 336, cond($1.value = 2, 2260, 25))
+}
+
+M -> integer_between(1, 4) {
+  metal = cond($1.value = 1, "steel", cond($1.value = 2, "copper", cond($1.value = 3, "brass", "aluminium")))
+  millionths = cond($1.value = 1, 12, cond($1.value = 2, 17, cond($1.value = 3, 19, 24)))
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# F = 9 C / 5 + 32. The Celsius temperature is a multiple of 5 from -20
+# to 95, so both readings are whole. The freezing point is not asked: the
+# question prints it.
+Q -> "scales" integer_between(-4, 19) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  require $2.value != 0
+  kind = cond($3.value = 0, "celsius_to_fahrenheit", "fahrenheit_to_celsius")
+  let celsius = 5 * $2.value
+  let fahrenheit = 9 * $2.value + 32
+  text = "On the Fahrenheit scale water freezes at [`32`] degrees and boils at [`212`] degrees. A thermometer reads [`"
+         ++ cond($3.value = 0, str(celsius) ++ "`] degrees Celsius. Find this temperature in degrees Fahrenheit.",
+                 str(fahrenheit) ++ "`] degrees Fahrenheit. Find this temperature in degrees Celsius.")
+  answer_value = cond($3.value = 0, fahrenheit, celsius)
+  mistake offset_forgotten answer_value = cond($3.value = 0, 9 * celsius / 5, 5 * fahrenheit / 9)
+  mistake offset_misplaced answer_value = cond($3.value = 0, (celsius + 32) * 9 / 5, 5 * fahrenheit / 9 - 32)
+  mistake scale_upside_down answer_value = cond($3.value = 0, 5 * celsius / 9 + 32, (fahrenheit - 32) * 9 / 5)
+}
+
+# The heat that warms a mass is its mass times its specific heat capacity
+# times the rise in temperature. It is asked in kilojoules, or it is
+# given in joules and the temperature reached is asked.
+Q -> "warming" S integer_between(2, 10) integer_between(2, 6) integer_between(1, 12) integer_between(0, 1) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($6.value = 0, "heat_to_warm", "temperature_reached")
+  let mass = $3.value
+  let initial = 5 * $4.value
+  let rise = 5 * $5.value
+  let finish = initial + rise
+  let given = mass * $2.heat_capacity * rise
+  text = cond($6.value = 0, "Find the heat needed to warm [`" ++ str(mass) ++ "`] kilograms of " ++ $2.stuff ++ " from [`" ++ str(initial) ++ "`] to [`" ++ str(finish)
+                            ++ "`] degrees Celsius, in kilojoules.",
+                            "[`" ++ str(given) ++ "`] joules of heat are given to [`" ++ str(mass) ++ "`] kilograms of " ++ $2.stuff ++ " at [`" ++ str(initial)
+                            ++ "`] degrees Celsius. Find the temperature that it reaches, in degrees Celsius.")
+         ++ " The specific heat capacity of " ++ $2.stuff ++ " is [`" ++ str($2.heat_capacity) ++ "`] joules per kilogram per degree."
+  answer_value = cond($6.value = 0, given / 1000, finish)
+  mistake final_temperature_used answer_value = cond($6.value = 0, mass * $2.heat_capacity * finish / 1000, answer_value)
+  mistake unit_not_changed answer_value = cond($6.value = 0, given, answer_value)
+  mistake rise_given answer_value = cond($6.value = 0, answer_value, rise)
+  mistake mass_forgotten answer_value = cond($6.value = 0, answer_value, initial + given / $2.heat_capacity)
+}
+
+# The heat that melts or boils a mass is the mass times the specific
+# latent heat. The mass is given in grams.
+Q -> "melting" C integer_between(1, 19) when cost = 1 {
+  cost = -1
+  kind = "heat_for_change"
+  let grams = 50 * $3.value
+  text = "Find the heat needed to " ++ $2.change ++ " [`" ++ str(grams) ++ "`] grams of " ++ $2.subject ++ ", in kilojoules. The specific latent heat of "
+         ++ $2.latent_name ++ " is [`" ++ str($2.latent) ++ "`] kilojoules per kilogram."
+  answer_value = grams * $2.latent / 1000
+  mistake grams_not_converted answer_value = grams * $2.latent
+}
+
+# A specific latent heat from the heat that melted a mass. It is a
+# multiple of 20 kilojoules per kilogram from 60 to 400.
+Q -> "latent" integer_between(1, 19) integer_between(3, 20) when cost = 1 {
+  cost = -1
+  kind = "latent_heat_found"
+  let grams = 50 * $2.value
+  let hidden = 20 * $3.value
+  let given = grams * hidden / 1000
+  text = "It takes [`" ++ str(given) ++ "`] kilojoules of heat to melt [`" ++ str(grams)
+         ++ "`] grams of a solid that is at its melting point. Find the specific latent heat of fusion of the solid, in kilojoules per kilogram."
+  answer_value = hidden
+  mistake grams_not_converted answer_value = given / grams
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# Water mixed with water comes to the mean of the two temperatures
+# weighed by the masses. Equal masses are not asked: the plain mean is
+# right there.
+Q -> "mixing" integer_between(2, 9) integer_between(2, 9) integer_between(2, 6) integer_between(5, 9) when cost = 2 weight 2 {
+  cost = -2
+  kind = "water_mixed"
+  let cool = $2.value
+  let warm = $3.value
+  let low = 5 * $4.value
+  let high = 10 * $5.value
+  require cool != warm
+  text = "[`" ++ str(cool) ++ "`] kilograms of water at [`" ++ str(low) ++ "`] degrees Celsius are mixed with [`" ++ str(warm) ++ "`] kilograms of water at [`"
+         ++ str(high) ++ "`] degrees Celsius." ++ no_loss ++ " Find the temperature of the mixture, in degrees Celsius."
+  answer_value = (cool * low + warm * high) / (cool + warm)
+  mistake temperatures_averaged answer_value = (low + high) / 2
+  mistake masses_swapped answer_value = (warm * low + cool * high) / (cool + warm)
+}
+
+# A heater of P watts gives P joules every second, so it needs
+# 4200 m (rise) / P seconds. The powers make the minutes come out simply.
+Q -> "heater" integer_between(1, 4) integer_between(2, 10) integer_between(2, 5) integer_between(2, 12) when cost = 2 weight 2 {
+  cost = -2
+  kind = "heater_time"
+  let power = cond($2.value = 1, 700, cond($2.value = 2, 1400, cond($2.value = 3, 2100, 3500)))
+  let mass = $3.value
+  let initial = 5 * $4.value
+  let rise = 5 * $5.value
+  let finish = initial + rise
+  text = "A heater of [`" ++ str(power) ++ "`] watts warms [`" ++ str(mass) ++ "`] kilograms of water from [`" ++ str(initial) ++ "`] to [`" ++ str(finish)
+         ++ "`] degrees Celsius." ++ no_loss ++ " Find the time that this takes, in minutes, where " ++ water_capacity ++ "."
+  answer_value = 4200 * mass * rise / (power * 60)
+  mistake unit_not_changed answer_value = 4200 * mass * rise / power
+  mistake final_temperature_used answer_value = 4200 * mass * finish / (power * 60)
+}
+
+# Ice at 0 degrees is melted and the water is then warmed: m L and then
+# m c t, with c = 4.2 kilojoules per kilogram per degree. The water ends
+# at 75 degrees at most: at 80 the two heats are the same.
+Q -> "thaw" integer_between(2, 10) integer_between(2, 15) when cost = 2 {
+  cost = -2
+  kind = "melt_and_warm"
+  let mass = $2.value
+  let finish = 5 * $3.value
+  text = "Find the heat needed to turn [`" ++ str(mass) ++ "`] kilograms of ice at [`0`] degrees Celsius into water at [`" ++ str(finish)
+         ++ "`] degrees Celsius, in kilojoules. The specific latent heat of fusion of ice is [`336`] kilojoules per kilogram, and " ++ water_capacity ++ "."
+  answer_value = mass * 336 + mass * 4200 * finish / 1000
+  mistake melting_forgotten answer_value = mass * 4200 * finish / 1000
+  mistake warming_forgotten answer_value = mass * 336
+  mistake units_mixed answer_value = mass * 336 + mass * 4200 * finish
+}
+
+# A rail grows by its length times the millionths for its metal times
+# the rise in temperature. With the length in metres that is in
+# millionths of a metre, and a thousand of those make a millimetre.
+Q -> "rail" M integer_between(1, 10) integer_between(1, 4) integer_between(2, 8) when cost = 2 weight 2 {
+  cost = -2
+  kind = "rail_growth"
+  let length = 10 * $3.value
+  let initial = 5 * $4.value
+  let rise = 5 * $5.value
+  let finish = initial + rise
+  text = "A rail of " ++ $2.metal ++ " is [`" ++ str(length) ++ "`] metres long at [`" ++ str(initial) ++ "`] degrees Celsius. For every degree that it is warmed, "
+         ++ $2.metal ++ " grows by [`" ++ str($2.millionths) ++ "`] millionths of its length. Find how much longer the rail is at [`" ++ str(finish)
+         ++ "`] degrees Celsius, in millimetres."
+  answer_value = $2.millionths * length * rise / 1000
+  mistake final_temperature_used answer_value = $2.millionths * length * finish / 1000
+  mistake unit_not_changed answer_value = $2.millionths * length * rise / 1000000
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# The heat the block gives up is the heat the water takes in, so the
+# temperature they reach is the mean of the two weighed by mass times
+# specific heat capacity. The block's capacity is 420 or 840, a tenth or
+# a fifth of that of water. Only questions that leave the water at 80
+# degrees or less are asked, and the block and the water never have the
+# same mass, where weighing by the masses alone gives the plain mean.
+Q -> "block" integer_between(1, 2) integer_between(2, 9) integer_between(2, 6) integer_between(2, 6) integer_between(2, 6) when cost = 3 weight 2 {
+  cost = -3
+  kind = "block_in_water"
+  let share = $2.value
+  let heavy = $3.value
+  let hot = 50 * $4.value
+  let wet = $5.value
+  let cold = 5 * $6.value
+  require heavy != wet
+  require share * heavy * hot + 10 * wet * cold <= 80 * (share * heavy + 10 * wet)
+  text = "A block of [`" ++ str(heavy) ++ "`] kilograms at [`" ++ str(hot) ++ "`] degrees Celsius is put into [`" ++ str(wet) ++ "`] kilograms of water at [`"
+         ++ str(cold) ++ "`] degrees Celsius. The specific heat capacity of the block is [`" ++ str(420 * share) ++ "`] joules per kilogram per degree, and "
+         ++ water_capacity ++ "." ++ no_loss ++ " Find the temperature that the block and the water reach, in degrees Celsius."
+  answer_value = (share * heavy * hot + 10 * wet * cold) / (share * heavy + 10 * wet)
+  mistake capacities_ignored answer_value = (heavy * hot + wet * cold) / (heavy + wet)
+  mistake temperatures_averaged answer_value = (hot + cold) / 2
+}
+
+# Melting a gram of ice takes 336 joules, the heat that cools 80 grams
+# of water by a degree; the melted ice is then warmed with the rest. So
+# the temperature at the end is (M t - 80 m) / (M + m). Only questions
+# where all the ice melts and the water ends above 0 are asked.
+Q -> "drink" integer_between(4, 10) integer_between(1, 5) integer_between(4, 12) when cost = 3 {
+  cost = -3
+  kind = "ice_in_water"
+  let wet = 50 * $2.value
+  let ice = 10 * $3.value
+  let warm = 5 * $4.value
+  require wet * warm > 80 * ice
+  text = "[`" ++ str(ice) ++ "`] grams of ice at [`0`] degrees Celsius are put into [`" ++ str(wet) ++ "`] grams of water at [`" ++ str(warm)
+         ++ "`] degrees Celsius, and all the ice melts. It takes [`336`] joules to melt a gram of ice and [`4.2`] joules to warm a gram of water by a degree."
+         ++ no_loss ++ " Find the temperature of the water at the end, in degrees Celsius."
+  answer_value = (wet * warm - 80 * ice) / (wet + ice)
+  mistake melting_forgotten answer_value = wet * warm / (wet + ice)
+  mistake meltwater_forgotten answer_value = (wet * warm - 80 * ice) / wet
+}
+
+# The water takes in 4200 m (rise) joules while the kettle uses its
+# power times the time. The time is 10 to 120 seconds longer than a
+# kettle that lost nothing would need. Using the temperature reached is
+# listed as a mistake only where it gives a share below 1.
+Q -> "kettle" integer_between(1, 3) integer_between(1, 3) integer_between(2, 5) integer_between(0, 2) integer_between(1, 12) when cost = 3 {
+  cost = -3
+  kind = "kettle_efficiency"
+  let power = cond($2.value = 1, 1050, cond($2.value = 2, 1400, 2100))
+  let mass = $3.value
+  let initial = 5 * $4.value
+  let finish = 80 + 10 * $5.value
+  let ideal = 4200 * mass * (finish - initial) / power
+  let taken = ideal + 10 * $6.value
+  text = "A kettle of [`" ++ str(power) ++ "`] watts takes [`" ++ str(taken) ++ "`] seconds to warm [`" ++ str(mass) ++ "`] kilogram" ++ cond(mass = 1, "", "s")
+         ++ " of water from [`" ++ str(initial) ++ "`] to [`" ++ str(finish) ++ "`] degrees Celsius, where " ++ water_capacity
+         ++ ". What fraction of the energy that the kettle uses goes into the water?"
+  answer_value = ideal / taken
+  mistake loss_given answer_value = 1 - ideal / taken
+  mistake final_temperature_used answer_value = cond(4200 * mass * finish < power * taken, 4200 * mass * finish / (power * taken), answer_value)
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

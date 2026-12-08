@@ -368,6 +368,15 @@ is announced one version before the removal.
   existing builtins only, and has a test that recomputes its answers
   from the printed question. All three declare mistakes, forty-three
   in all. The library now has 127 files.
+- **One more question type (a twenty-first batch).** `heat.rhm` (a
+  temperature in degrees Fahrenheit or Celsius, the heat that warms,
+  melts or boils a mass, water that is mixed, the time a heater takes,
+  a rail that grows as it is warmed, a hot block in water, ice in a
+  drink, the share of a kettle's energy that reaches the water). It has
+  fixed forms at prices 1 to 3 and a default budget of 2, uses the
+  existing builtins only, and has a test that recomputes its answers
+  from the printed question. It declares sixteen mistakes. The
+  library now has 128 files.
 - **Changed.** `--count` with a negative number is an error of the command
   line (status 2); it was `rhema: error: List.init`. The "not run through
   WeBWorK" line of the summary is said only where PG was written. In the
