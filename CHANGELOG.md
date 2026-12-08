@@ -355,6 +355,28 @@ is announced one version before the removal.
   2, uses the existing builtins only, and has a test that recomputes its
   answers from the printed question. All three declare mistakes,
   forty-one in all. The library now has 124 files.
+- **Three more question types (a twentieth batch).** `units.rhm` (a
+  speed, an area, a volume, a density and a flow in other units, the
+  use of fuel, an area on a map, an acceleration from a speed in
+  kilometres per hour), `waves.rhm` (the speed, frequency and wavelength
+  of a wave, an echo, the notes of strings and pipes, beats, a
+  wavelength in glass, the inverse square law, a moving siren, the speed
+  of sound from a tube that resonates) and `gas_laws.rhm` (Boyle's law,
+  a gas at another temperature, a mixture, the three quantities changing
+  together, joined vessels, a warmed flask, a rising bubble). Each has
+  fixed forms at prices 1 to 3 and a default budget of 2, uses the
+  existing builtins only, and has a test that recomputes its answers
+  from the printed question. All three declare mistakes, forty-three
+  in all. The library now has 127 files.
+- **One more question type (a twenty-first batch).** `heat.rhm` (a
+  temperature in degrees Fahrenheit or Celsius, the heat that warms,
+  melts or boils a mass, water that is mixed, the time a heater takes,
+  a rail that grows as it is warmed, a hot block in water, ice in a
+  drink, the share of a kettle's energy that reaches the water). It has
+  fixed forms at prices 1 to 3 and a default budget of 2, uses the
+  existing builtins only, and has a test that recomputes its answers
+  from the printed question. It declares sixteen mistakes. The
+  library now has 128 files.
 - **Changed.** `--count` with a negative number is an error of the command
   line (status 2); it was `rhema: error: List.init`. The "not run through
   WeBWorK" line of the summary is said only where PG was written. In the

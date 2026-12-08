@@ -143,6 +143,10 @@ attribute, or by the budget.
 | `stacks_queues.rhm` | 1 the number on top of a stack or at the front of a queue after some operations, the value of a postfix expression with three numbers; 2 the value of a postfix expression with four numbers, the slot of the front item or of the next item of a queue kept in a ring; 3 an unknown number in a postfix expression, the minutes a customer waits in a queue or the minute a customer leaves | 2 | Numeric |
 | `hashing.rhm` | 1 the slot of a key, the load factor, the number of slots that five keys use; 2 the slot in which the last key ends up with linear probing, the slots looked at to place it, the longest chain with chaining; 3 the slots looked at to find each of the five keys once, the slots looked at in a search for a key that is not there | 2 | Numeric |
 | `lenses.rhm` | 1 the distance of an image from a lens, a focal length from an object and its image, the power of a lens or its focal length from the power; 2 the height of an image, two thin lenses in contact, the image in a concave mirror; 3 the place of an object for an image of a given size, the nearer of the two places of a lens between an object and a screen, the image made by two lenses one behind the other | 2 | Numeric |
+| `units.rhm` | 1 a speed in the other unit, an area in a smaller unit, a volume in a smaller unit; 2 a density in the other unit, a flow in cubic metres an hour, the use of fuel the other way round; 3 the true area of a field on a map, the flow of a tap in litres an hour, an acceleration from a speed in kilometres per hour | 2 | Numeric |
+| `waves.rhm` | 1 the speed, the frequency or the wavelength of a wave, a speed from a period, the distance of an echo; 2 a note of a string, the lowest note of a pipe, a note from its beats with a tuning fork, a wavelength in glass, the loudness at another distance; 3 the note heard from a moving siren, the speed of sound from two lengths of a tube, the lowest note from two neighbouring notes | 2 | Numeric |
+| `gas_laws.rhm` | 1 a volume or a pressure by Boyle's law, a volume or a pressure at another temperature; 2 the pressure of one gas in a mixture, the temperature at which a volume has grown, a volume when pressure and temperature both change; 3 the pressure in two vessels that are joined, the share of a gas that leaves a warmed flask, the volume of a bubble at the surface | 2 | Numeric |
+| `heat.rhm` | 1 a temperature on the other scale, the heat that warms a mass or the temperature it reaches, the heat that melts or boils a mass, a latent heat from a measurement; 2 the temperature of mixed water, the time a heater takes, the heat that melts ice and warms the water, the growth of a warmed rail; 3 the temperature a hot block and water reach, the temperature of a drink after its ice has melted, the share of a kettle's energy that goes into the water | 2 | Numeric |
 <!-- --8<-- [end:tables] -->
 
 ## The five general types added on this branch
@@ -1549,9 +1553,83 @@ Each grammar has a test written apart from it, which reads the numbers back from
 
 The tests found no wrong answer, and none of the three suites had to change its grammar. After them, three things were put right in lenses.rhm: an object at twice the focal length, whose image distance is the object distance printed in the question (16 of 460 questions of the image and of the mirror), is not asked; the power form keeps to focal lengths and powers that a lens can have, and its answer is never the printed number; and the description of one mistake no longer names the wrong unit. A sweep of every question before the tests had already found mistaken answers within one per cent of the right one, where the object is about 1.618 focal lengths beyond the focus (4 of 464 questions of the image and of the mirror), and a search for a missing key that was one of the keys of the table; neither is asked. The grading in the renderer found nothing.
 
+## The twentieth batch: units, waves and sound, gas laws
+
+Three more fixed-form grammars with a default budget of 2, built answer
+first wherever there is something to find. None needed a change to the
+engine, and all three declare mistakes.
+
+- **Units and conversions** (`units.rhm`) goes on from `proportion.rhm`
+  and `kinematics.rhm`: the same quantity in other units. A speed in
+  kilometres per hour and in metres per second, an area and a volume in
+  smaller units, a density in grams per cubic centimetre and in
+  kilograms per cubic metre, a flow in litres a minute and in cubic
+  metres an hour, the fuel a car uses for a distance and the distance it
+  goes on a litre, an area on a map, the flow of a tap, and an
+  acceleration from a speed in kilometres per hour. The mistakes are
+  the usual ones: a factor used once where its square or its cube
+  belongs, one unit of two changed, an hour of sixty seconds.
+- **Waves and sound** (`waves.rhm`) goes on from `oscillations.rhm` and
+  `proportion.rhm`: the speed, the frequency and the wavelength of a
+  wave, a speed from a period, the distance of an echo, the notes of a
+  string and of a pipe open or closed at one end, the beats of two
+  notes, a wavelength in glass, the loudness at another distance, the
+  note of a moving siren, the speed of sound from a tube that resonates
+  at two lengths, and a lowest note from two neighbouring ones. The
+  speed of sound in air is taken to be 340 metres per second.
+- **Gas laws** (`gas_laws.rhm`) goes on from `proportion.rhm` and
+  `work_energy.rhm`: a fixed amount of gas whose pressure, volume and
+  temperature change. Boyle's law, the volume or the pressure at another
+  temperature, the share of a pressure that one gas of a mixture has,
+  the temperature at which a volume has grown so many times, the three
+  quantities changing together, two vessels that are joined, the gas
+  that leaves an open flask when it is warmed, and a bubble that rises
+  through water. Temperatures are given in degrees Celsius and have to
+  be counted from absolute zero, which is where the commonest mistake
+  lies.
+
+```
+cost 3   12 square centimetres on a map of scale 1 : 5000: the true area in square metres   30000
+cost 3   a siren of 600 Hz coming nearer at 40 m/s: the note that is heard                  680
+cost 3   a bubble of 5 cubic centimetres from 40 metres down: its volume at the surface     25
+```
+
+Each grammar has a test written apart from it, which reads the numbers back from the printed question and finds the answer again in its own way: a quantity in other units by changing one unit at a time from a table of the plain facts alone (a thousand metres in a kilometre, sixty minutes in an hour), an area by changing each of its two lengths and a volume each of its three, and the area on a map by scaling the two sides of a drawn rectangle; a wave by following its crests as they move and counting them as they pass, a note of a string or a pipe by listing the standing waves that fit its ends, beats by adding the two notes and counting the swells, and the note of a moving siren by sending pulses from the moving source and timing their arrival; and a gas by the amount of it, p V / T counted from absolute zero, which is kept, added or shared as the question says. The mistaken answers are found again from what each mistake says, by really doing the faulty step, and each has to be far enough from the right answer for WeBWorK to tell them apart, which is checked on every combination of numbers of every form.
+
+The tests found no wrong answer. They found these in the first version of the grammars, all put right: a unit in the plural after 1 in several places ("1 grams", "1 metres", "1 seconds", "1 microwatts"); a gas brought to another pressure and temperature that left it in the volume printed in the question (682 of 25,872 questions), which is not asked; and a comment that promised a wavelength of 1 metre, which never comes up. A sweep of every question before the tests had already found the mean of two pressures within one per cent of the right pressure of two joined vessels of nearly the same size (350 of 7744 questions), and a use of fuel of 10, where the answer is the printed number and two mistakes agree; neither is asked. The grading in the renderer found nothing.
+
+## The twenty-first batch: heat and temperature
+
+One more fixed-form grammar with a default budget of 2, built answer
+first wherever there is something to find. It needed no change to the
+engine, and it declares mistakes.
+
+- **Heat and temperature** (`heat.rhm`) goes on from `proportion.rhm`,
+  `work_energy.rhm` and `gas_laws.rhm`: temperatures on two scales and
+  the heat that warms, melts or boils a substance. A temperature in
+  degrees Fahrenheit or Celsius, the heat that warms a mass and the
+  temperature it reaches, the heat that melts or boils a mass, a latent
+  heat from a measurement, water at two temperatures that is mixed, the
+  time a heater takes, ice that is melted and then warmed, a rail that
+  grows as it is warmed, a hot block put into water, ice put into a
+  drink, and the share of a kettle's energy that reaches the water.
+  Every question prints the constants it needs. The mistakes are a rise
+  in temperature taken for the temperature reached, a unit that is not
+  changed, and a heat that is left out of the account.
+
+```
+cost 1   a thermometer that reads 104 degrees Fahrenheit: the reading in degrees Celsius            40
+cost 2   7 kg of water at 30 degrees mixed with 8 kg at 90 degrees: the temperature of the mixture  62
+cost 3   50 g of ice put into 400 g of water at 25 degrees: the temperature at the end              40/3
+```
+
+The grammar has a test written apart from it, which reads the numbers back from the printed question and finds the answer again in its own way: a reading on the other scale by placing it the same share of the way between the freezing and the boiling point that the question prints; a heat by counting the joules out one kilogram and one degree at a time and changing one unit at a time; a temperature that is reached, by a body that is warmed, by mixed water, by a block in water or by a drink with ice, as the one at which the heat given up is the heat taken in; and the kettle by the energy that goes into the water over the energy it uses. Every constant is read from the question. The mistaken answers are found again from what each mistake says, by really doing the faulty step, and each has to be far enough from the right answer for WeBWorK to tell them apart, which is checked on every combination of numbers of every form (14,968 of them); no two mistakes listed on one question give the same value.
+
+The test found no wrong answer and no mistake too near the right answer. It found these in the first version of the grammar, all put right: the freezing and the boiling point were asked on the two scales, where the answer is printed in the question or known by heart (2 of the 25 readings each way); for a kettle, using the temperature reached gave a share of 1 or more in 915 of 1296 questions, and is now listed only where it is below 1; two listed mistakes gave one value where a block and the water had the same mass (250 of 1751 questions) and where melted ice was warmed to 80 degrees (9 of 135), neither of which is asked now; and one condition of the mixed water never turned a question away, and is gone. A sweep of 20,000 questions at each price before the test, and the grading in the renderer, found nothing.
+
 ## Mistakes the library looks for
 
-Seventy-five grammars say what common mistakes lead to. `rhema run` lists them
+Seventy-nine grammars say what common mistakes lead to. `rhema run` lists them
 under each answer, and none of these grammars asks a question in which a
 mistake changes the working and still gives the right answer (section 9 of
 `RHEMA_LANGUAGE_EXTENSIONS.md`).
@@ -2140,6 +2218,65 @@ mistake changes the working and still gives the right answer (section 9 of
 | | `half_distance` | puts the lens half way between the object and the screen |
 | | `separation_ignored` | takes the first image at its distance from the first lens, and forgets the distance between the lenses |
 | | `lenses_combined` | puts the two lenses together as if they touched |
+| `units.rhm` | `factor_inverted` | multiplies by the factor where it is to be divided by, or the other way round |
+| | `hour_as_sixty` | takes an hour to have 60 seconds |
+| | `factor_not_squared` | uses the factor for lengths, without squaring it |
+| | `factor_not_cubed` | uses the factor for lengths, without cubing it |
+| | `mass_only` | changes the unit of mass and leaves the unit of volume |
+| | `volume_only` | changes the unit of volume and leaves the other unit |
+| | `time_only` | changes the unit of time and leaves the unit of volume |
+| | `hundred_forgotten` | leaves out the hundred kilometres |
+| | `not_inverted` | divides by 100 and does not turn the ratio over |
+| | `scale_not_squared` | multiplies by the scale once, as for a length |
+| | `length_factor_only` | takes a square metre to have 100 square centimetres |
+| | `millilitres_kept` | leaves the millilitres as they are |
+| | `speed_not_converted` | leaves the speed in kilometres per hour |
+| `waves.rhm` | `divided_for_multiplied` | divides the frequency by the wavelength, where the two are to be multiplied |
+| | `multiplied_for_divided` | multiplies the two quantities, where one is to be divided by the other |
+| | `ratio_inverted` | turns the ratio over |
+| | `return_trip_forgotten` | forgets that the sound goes there and back |
+| | `two_forgotten` | takes the string to hold a whole wave, where it holds half a wave |
+| | `fundamental_given` | gives the lowest note, whatever harmonic is asked |
+| | `centimetres_kept` | leaves the length in centimetres |
+| | `other_pipe_rule` | uses the rule of the other kind of pipe |
+| | `length_as_wavelength` | takes the length of the pipe for the wavelength |
+| | `wrong_side` | goes to the wrong side of the note of the fork |
+| | `beats_doubled` | takes the number of beats for half the difference of the two notes |
+| | `index_multiplied` | multiplies by the refractive index, where it is to be divided by |
+| | `inverse_linear` | lets the loudness change with the distance, not with its square |
+| | `grows_with_distance` | lets the sound grow louder further away |
+| | `direction_reversed` | moves the siren the other way |
+| | `observer_formula` | uses the rule for a listener who moves and a siren that stands still |
+| | `difference_as_wavelength` | takes the distance between the two lengths for a whole wavelength |
+| | `first_length_only` | takes the first length for a quarter of a wavelength exactly |
+| | `neighbours_rule_confused` | uses the rule of the other resonator: half the difference for a string, or the whole difference for a pipe closed at one end |
+| `gas_laws.rhm` | `direct_proportion` | takes the volume to grow with the pressure, or the pressure with the volume |
+| | `celsius_used` | uses the temperatures in degrees Celsius as they stand |
+| | `inverse_proportion` | takes the gas to shrink, or its pressure to fall, as it is warmed |
+| | `ratio_of_two` | divides the amount of one gas by the amount of the other |
+| | `equal_shares` | gives each gas an equal share of the pressure |
+| | `kelvin_given` | gives the temperature in kelvin |
+| | `temperature_ignored` | leaves the change of temperature out |
+| | `pressures_averaged` | takes the mean of the two pressures, whatever the volumes |
+| | `pressures_added` | adds the two pressures |
+| | `remaining_given` | gives the share of the gas that stays |
+| | `atmosphere_forgotten` | leaves out the pressure of the air on the water |
+| `heat.rhm` | `offset_forgotten` | leaves the 32 of the Fahrenheit scale out |
+| | `offset_misplaced` | adds the 32 before multiplying, or takes it away after dividing |
+| | `scale_upside_down` | multiplies by 5/9 where 9/5 is wanted, or the other way round |
+| | `final_temperature_used` | uses the temperature reached where the rise in temperature is wanted |
+| | `unit_not_changed` | leaves the answer in the unit of the working: joules, seconds or metres |
+| | `rise_given` | gives the rise in temperature, not the temperature reached |
+| | `mass_forgotten` | leaves the mass out |
+| | `grams_not_converted` | uses a mass in grams as if it were in kilograms |
+| | `temperatures_averaged` | takes the mean of the two temperatures |
+| | `masses_swapped` | weighs each temperature by the mass of the other body |
+| | `melting_forgotten` | leaves out the heat that melts the ice |
+| | `warming_forgotten` | leaves out the heat that warms the water |
+| | `units_mixed` | adds a heat in joules to a heat in kilojoules |
+| | `capacities_ignored` | weighs the temperatures by the masses alone, as if both bodies had the same heat capacity |
+| | `meltwater_forgotten` | does not warm the melted ice |
+| | `loss_given` | gives the share of the energy that is lost |
 
 An integral question of `calculus.rhm`, a modulus question of `complex.rhm`
 and a factoring question list none: their answers are not computed from the

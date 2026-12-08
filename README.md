@@ -173,16 +173,16 @@ has the details.
 
 ## The question library
 
-The package installs 124 grammar files, the ones in `generator/stdlib/`.
+The package installs 128 grammar files, the ones in `generator/stdlib/`.
 [`QUESTION_TYPES.md`](QUESTION_TYPES.md) gives each grammar's questions,
 prices and WeBWorK context.
 
 | Area | Grammars |
 | --- | --- |
-| Arithmetic | `arithmetic`, `proportion` |
+| Arithmetic | `arithmetic`, `proportion`, `units` |
 | Algebra | `polynomial_expand`, `factoring`, `polynomial_forms`, `linear_equation`, `inequality`, `functions`, `exponential_log`, `surds`, `partial_fractions`, `binomial_theorem`, `linear_programming`, `game_theory`, `library_linear`, `library_quadratic`, `library_polynomial`, `polynomial_roots`, `group_theory`, `rings_fields`, `financial_maths` |
 | Sequences and series | `sequence`, `sequence_parts`, `series`, `recurrence`, `sequence_limits` |
-| Calculus | `calculus`, `limits`, `definite_integral`, `derivative_applications`, `differential_equation`, `taylor`, `partial_derivatives`, `numerical_methods`, `double_integral`, `implicit_differentiation`, `improper_integral`, `vector_calculus`, `power_series`, `laplace_transform`, `optimization`, `fourier_series`, `integral_applications`, `parametric_polar`, `integral_coordinates`, `integration_techniques`, `nonhomogeneous_ode`, `ode_systems`, `indeterminate_limits`, `related_rates`, `hyperbolic`, `kinematics`, `forces`, `work_energy`, `circuits`, `oscillations`, `lenses`, `library_formula` |
+| Calculus | `calculus`, `limits`, `definite_integral`, `derivative_applications`, `differential_equation`, `taylor`, `partial_derivatives`, `numerical_methods`, `double_integral`, `implicit_differentiation`, `improper_integral`, `vector_calculus`, `power_series`, `laplace_transform`, `optimization`, `fourier_series`, `integral_applications`, `parametric_polar`, `integral_coordinates`, `integration_techniques`, `nonhomogeneous_ode`, `ode_systems`, `indeterminate_limits`, `related_rates`, `hyperbolic`, `kinematics`, `forces`, `work_energy`, `circuits`, `oscillations`, `lenses`, `waves`, `gas_laws`, `heat`, `library_formula` |
 | Logic | `boolean`, `boolean_equiv`, `logic_forms` |
 | Sets and relations | `set`, `relations` |
 | Vectors and space | `vector`, `vector_expr`, `lines_planes`, `orthogonality` |
