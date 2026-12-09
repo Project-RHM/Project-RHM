@@ -342,5 +342,5 @@ inside RHM and names what a grammar does: it says a question.
 
 ## Authors and licence
 
-[Jingming Zhang](https://buzyjm.github.io/), [Jiaming Lei](https://raylei996.github.io), Xiaobo Huang, Jiesen Long and [Zhiyuan Li](https://www.bnbu.edu.cn/en/faculty.htm#/goliathli/en), at [Beijing Normal-Hong Kong Baptist University](https://bnbu.edu.cn/en/).
+[Jingming Zhang](https://buzyjm.github.io/), [Jiaming Lei](https://raylei996.github.io), [Xiaobo Huang](https://albert-x-alt.github.io/), Jiesen Long and [Zhiyuan Li](https://www.bnbu.edu.cn/en/faculty.htm#/goliathli/en), at [Beijing Normal-Hong Kong Baptist University](https://bnbu.edu.cn/en/).
 Released under the [MIT licence](LICENSE).
