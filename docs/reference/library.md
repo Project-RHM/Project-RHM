@@ -20,7 +20,7 @@ make `x + 2x \cdot \sin x` cost at least 4.
 
 ## Mistakes
 
-Seventy-nine grammars say what common mistakes lead to (chapter 9 of the tutorial).
+Eighty-two grammars say what common mistakes lead to (chapter 9 of the tutorial).
 `rhema run` lists them under each answer, and none of these grammars asks a
 question in which a mistake changes the working and still gives the right
 answer.
@@ -668,6 +668,60 @@ answer.
 | | `capacities_ignored` | weighs the temperatures by the masses alone, as if both bodies had the same heat capacity |
 | | `meltwater_forgotten` | does not warm the melted ice |
 | | `loss_given` | gives the share of the energy that is lost |
+| `fluids.rhm` | `ratio_inverted` | turns the ratio over |
+| | `divided_for_multiplied` | divides one quantity by the other, where they are to be multiplied |
+| | `multiplied_for_divided` | multiplies the two quantities, where one is to be divided by the other |
+| | `gravity_forgotten` | uses a mass in kilograms as if it were a force in newtons |
+| | `pascals_kept` | leaves the pressure in pascals |
+| | `atmosphere_forgotten` | leaves out the pressure of the air |
+| | `units_mixed` | adds a pressure in pascals to one in kilopascals |
+| | `upthrust_forgotten` | leaves out the upthrust of the water |
+| | `upthrust_given` | gives the upthrust, not the pull in the string |
+| | `above_given` | gives the share that is above the surface |
+| | `direct_proportion` | lets the denser liquid stand higher |
+| | `not_squared` | uses the ratio of the diameters, where the ratio of the areas is wanted |
+| | `weights_divided` | divides the weight in air by the weight in water |
+| | `loss_over_weight` | divides the loss of weight by the weight in air |
+| | `own_weight_forgotten` | leaves out the weight of the raft itself |
+| | `raft_mass_given` | gives the mass of the raft |
+| `logarithmic_scales.rhm` | `ten_forgotten` | gives the number of factors of 10, where each of them is 10 decibels |
+| | `twenty_used` | counts 20 decibels for every factor of 10 in the power |
+| | `exponent_given` | gives the number of factors of 10, not the number that they make |
+| | `factors_added` | adds the factor once for every step of the scale, where the factors are to be multiplied |
+| | `zeros_counted` | counts the zeros after the decimal point |
+| | `ratio_given` | gives the ratio of the two frequencies |
+| | `ratio_halved` | halves the ratio of the two frequencies |
+| | `octaves_doubled` | multiplies the frequency by twice the number of octaves |
+| | `levels_added` | adds the levels of the machines |
+| | `inverse_linear` | lets the power fall with the distance, not with its square |
+| | `direction_reversed` | takes the sound to be louder further away |
+| | `level_divided` | divides the level by the number of times the distance has grown |
+| | `scale_reversed` | reads the scale the wrong way round |
+| | `ph_divided` | divides the pH by the number of times the volume has grown |
+| | `linear_axis` | reads the axis as one with even steps |
+| | `volume_forgotten` | leaves the volume out |
+| | `moles_given` | gives the amount in moles |
+| | `rules_exchanged` | uses the rule for the movement of the ground where the energy is asked, or the other way round |
+| | `picowatts_kept` | leaves the power in picowatts |
+| `radioactivity.rhm` | `halvings_added` | multiplies or divides by twice the number of half-lives, where the amount is doubled or halved that many times |
+| | `decayed_given` | gives the part that has decayed, not the part that is left |
+| | `factor_as_count` | takes the factor of the fall for the number of half-lives |
+| | `alpha_miscounted` | takes 4 from the protons or from the neutrons for an alpha particle, or 2 from the two together |
+| | `beta_reversed` | takes a proton to turn into a neutron |
+| | `nucleon_lost` | takes the nucleus to lose a nucleon with the beta particle |
+| | `time_run_forward` | lets the source decay further, where an earlier time is asked |
+| | `background_halved` | halves the background with the rest of the reading |
+| | `background_left_out` | leaves the background out of the reading |
+| | `nucleons_halved` | takes an alpha particle to carry 2 nucleons |
+| | `protons_alone` | finds the alpha particles from the proton numbers alone |
+| | `proton_change_given` | gives the fall of the proton number |
+| | `alphas_given` | gives the number of alpha particles |
+| | `half_lives_ratio` | gives the ratio of the two half-lives |
+| | `ratio_inverted` | turns the ratio over |
+| | `left_given` | gives what is left at the end of the interval |
+| | `interval_from_start` | takes the whole sample to be there when the interval starts |
+| | `proportional_time` | lets the factor of the fall grow in proportion to the time |
+| | `first_factor_again` | divides by the first factor again, whatever the time |
 
 The mistakes of `calculus.rhm` concern its derivative questions; an
 integral question lists none. `power_term_by_term` is declared in

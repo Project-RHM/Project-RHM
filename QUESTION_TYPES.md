@@ -147,6 +147,9 @@ attribute, or by the budget.
 | `waves.rhm` | 1 the speed, the frequency or the wavelength of a wave, a speed from a period, the distance of an echo; 2 a note of a string, the lowest note of a pipe, a note from its beats with a tuning fork, a wavelength in glass, the loudness at another distance; 3 the note heard from a moving siren, the speed of sound from two lengths of a tube, the lowest note from two neighbouring notes | 2 | Numeric |
 | `gas_laws.rhm` | 1 a volume or a pressure by Boyle's law, a volume or a pressure at another temperature; 2 the pressure of one gas in a mixture, the temperature at which a volume has grown, a volume when pressure and temperature both change; 3 the pressure in two vessels that are joined, the share of a gas that leaves a warmed flask, the volume of a bubble at the surface | 2 | Numeric |
 | `heat.rhm` | 1 a temperature on the other scale, the heat that warms a mass or the temperature it reaches, the heat that melts or boils a mass, a latent heat from a measurement; 2 the temperature of mixed water, the time a heater takes, the heat that melts ice and warms the water, the growth of a warmed rail; 3 the temperature a hot block and water reach, the temperature of a drink after its ice has melted, the share of a kettle's energy that goes into the water | 2 | Numeric |
+| `fluids.rhm` | 1 a density or the mass of a liquid, the pressure under a crate or the force of a pressure, the pressure that a depth of liquid gives; 2 the pressure under the surface or the depth for a pressure, the force or the rise of the large piston of a press, the pull in a string that holds a stone under water, the share of a floating block that is under the surface, the height of a liquid that balances a column of water; 3 the force of a press from the diameters of its pistons, the density of a stone from its weight in air and in water, the greatest load of a raft | 2 | Numeric |
+| `logarithmic_scales.rhm` | 1 the decibels between two sounds or the factor between their powers, the pH of a solution, the octaves between two notes or the note so many octaves up; 2 the level of several machines, the level at another distance, the pH of a diluted solution, the hydrogen ions of two solutions, the distance between two marks of a logarithmic axis, the number halfway between two marks, the brightness of two stars; 3 the number of machines for a level, the hydrogen ions in a volume of a solution, the energy or the movement of two earthquakes, the power that a sound brings | 2 | Numeric |
+| `radioactivity.rhm` | 1 the fraction of a sample that is left, the mass that is left, a half-life from two count rates, the protons or the neutrons of a nucleus after an alpha or a beta particle; 2 the time until a part has decayed, an activity at an earlier time, the reading of a counter with a background, the alpha particles of a chain of decays; 3 the beta particles of a chain of decays, the ratio of two substances in one sample, the mass that decays between two times, a count rate at a later time | 2 | Numeric |
 <!-- --8<-- [end:tables] -->
 
 ## The five general types added on this branch
@@ -1627,9 +1630,61 @@ The grammar has a test written apart from it, which reads the numbers back from 
 
 The test found no wrong answer and no mistake too near the right answer. It found these in the first version of the grammar, all put right: the freezing and the boiling point were asked on the two scales, where the answer is printed in the question or known by heart (2 of the 25 readings each way); for a kettle, using the temperature reached gave a share of 1 or more in 915 of 1296 questions, and is now listed only where it is below 1; two listed mistakes gave one value where a block and the water had the same mass (250 of 1751 questions) and where melted ice was warmed to 80 degrees (9 of 135), neither of which is asked now; and one condition of the mixed water never turned a question away, and is gone. A sweep of 20,000 questions at each price before the test, and the grading in the renderer, found nothing.
 
+## The twenty-second batch: density and pressure, logarithmic scales, radioactive decay
+
+Three more fixed-form grammars with a default budget of 2, built answer
+first wherever there is something to find. None needed a change to the
+engine, and all three declare mistakes.
+
+- **Density, pressure and floating** (`fluids.rhm`) goes on from
+  `units.rhm`, `forces.rhm` and `gas_laws.rhm`: liquids at rest and the
+  bodies in them. A density from a mass and a volume, the mass of a
+  liquid in a tank, the pressure under a crate and the force of a
+  pressure on a wall, the pressure that a depth of liquid gives, the
+  pressure under the surface of an open tank and the depth for a
+  pressure, the two pistons of a hydraulic press, a stone that hangs
+  under water, the share of a floating block that is under the surface,
+  two liquids that balance in a U-tube, a press whose pistons are given
+  by their diameters, the density of a stone from its weight in air and
+  in water, and the load that a raft can carry. Every question prints
+  the constants it needs: a kilogram weighs 10 newtons, the density of
+  water is 1000 kilograms per cubic metre, and the pressure of the air
+  is 100 kilopascals.
+- **Logarithmic scales** (`logarithmic_scales.rhm`) goes on from
+  `exponential_log.rhm`, `proportion.rhm` and `waves.rhm`: scales on
+  which equal steps stand for equal factors. The decibels between two
+  sounds, the pH of a solution, the octaves between two notes, the
+  marks of a logarithmic axis, the magnitudes of stars and of
+  earthquakes, several machines that run together, a sound heard from
+  another distance, and a solution that is diluted. Every question
+  prints the rule of its scale, so no logarithm has to be taken: the
+  steps are counted. The mistakes are those of reading such a scale as
+  an even one: factors that are added where they multiply, levels that
+  are added, a scale read the wrong way round.
+- **Radioactive decay** (`radioactivity.rhm`) goes on from
+  `sequence.rhm`, `proportion.rhm` and `differential_equation.rhm`:
+  half-lives and the particles that a nucleus gives off. The fraction
+  or the mass of a sample that is left, a half-life from two count
+  rates, a nucleus after an alpha or a beta particle, the time until a
+  part has decayed, an activity at an earlier time, a counter that has
+  a background, the alpha and the beta particles of a chain of decays,
+  two substances of different half-lives in one sample, the mass that
+  decays between two times, and a count rate at a later time. Every
+  time is a whole number of half-lives, so the halvings are counted.
+
+```
+cost 3   a stone that weighs 30 newtons in air and 10 newtons under water: its density     1500
+cost 3   earthquakes of magnitude 5 and 9: how many times the energy of the first      1000000
+cost 3   a count rate that falls from 2560 to 320 in 12 minutes: after another 16      20
+```
+
+Each grammar has a test written apart from it, which reads the numbers back from the printed question and finds the answer again in its own way: a pressure by the weight of a column of liquid counted out a metre at a time over a square metre, a hydraulic press by one pressure under both pistons and by the liquid that leaves one cylinder and enters the other, with round pistons measured as polygons drawn in them, a floating block, a raft, a hanging stone and a U-tube by looking for the balance, and the density of a stone by its volume from the weight it loses; a logarithmic scale by counting its steps, dividing by 10 until 1 is reached, doubling a note until the higher one is reached, walking along the magnitudes 5 or 2 at a time, with every number of the rule read from the question; and a decay by a clock that is moved one half-life at a time while the amount is halved, a half-life by trying every one until the two count rates fit, and a chain of decays by really giving off the particles one by one until the second nucleus is reached. No closed formula of the grammars is used. The mistaken answers are found again from what each mistake says, by really doing the faulty step, and each has to be far enough from the right answer for WeBWorK to tell them apart, which is checked on every combination of numbers of every form.
+
+The tests found no wrong answer and no mistake too near the right answer. They found these in the first version of the grammars, all put right: in `fluids.rhm` a stone of 22 kilograms and 2 litres for which two listed mistakes gave one value (1 of the 189 stones), which is not asked now; and in `logarithmic_scales.rhm` three forms that asked for the very number that the printed rule states, two stars 5 magnitudes apart (18 of 31 questions), two solutions 1 apart on the pH scale (16 of 52) and the machines for 10 decibels more (7 of 21), none of which is asked now. The test of `radioactivity.rhm` found nothing to put right. A sweep of 20,000 questions at each price before the tests, and the grading in the renderer, found nothing.
+
 ## Mistakes the library looks for
 
-Seventy-nine grammars say what common mistakes lead to. `rhema run` lists them
+Eighty-two grammars say what common mistakes lead to. `rhema run` lists them
 under each answer, and none of these grammars asks a question in which a
 mistake changes the working and still gives the right answer (section 9 of
 `RHEMA_LANGUAGE_EXTENSIONS.md`).
@@ -2277,6 +2332,60 @@ mistake changes the working and still gives the right answer (section 9 of
 | | `capacities_ignored` | weighs the temperatures by the masses alone, as if both bodies had the same heat capacity |
 | | `meltwater_forgotten` | does not warm the melted ice |
 | | `loss_given` | gives the share of the energy that is lost |
+| `fluids.rhm` | `ratio_inverted` | turns the ratio over |
+| | `divided_for_multiplied` | divides one quantity by the other, where they are to be multiplied |
+| | `multiplied_for_divided` | multiplies the two quantities, where one is to be divided by the other |
+| | `gravity_forgotten` | uses a mass in kilograms as if it were a force in newtons |
+| | `pascals_kept` | leaves the pressure in pascals |
+| | `atmosphere_forgotten` | leaves out the pressure of the air |
+| | `units_mixed` | adds a pressure in pascals to one in kilopascals |
+| | `upthrust_forgotten` | leaves out the upthrust of the water |
+| | `upthrust_given` | gives the upthrust, not the pull in the string |
+| | `above_given` | gives the share that is above the surface |
+| | `direct_proportion` | lets the denser liquid stand higher |
+| | `not_squared` | uses the ratio of the diameters, where the ratio of the areas is wanted |
+| | `weights_divided` | divides the weight in air by the weight in water |
+| | `loss_over_weight` | divides the loss of weight by the weight in air |
+| | `own_weight_forgotten` | leaves out the weight of the raft itself |
+| | `raft_mass_given` | gives the mass of the raft |
+| `logarithmic_scales.rhm` | `ten_forgotten` | gives the number of factors of 10, where each of them is 10 decibels |
+| | `twenty_used` | counts 20 decibels for every factor of 10 in the power |
+| | `exponent_given` | gives the number of factors of 10, not the number that they make |
+| | `factors_added` | adds the factor once for every step of the scale, where the factors are to be multiplied |
+| | `zeros_counted` | counts the zeros after the decimal point |
+| | `ratio_given` | gives the ratio of the two frequencies |
+| | `ratio_halved` | halves the ratio of the two frequencies |
+| | `octaves_doubled` | multiplies the frequency by twice the number of octaves |
+| | `levels_added` | adds the levels of the machines |
+| | `inverse_linear` | lets the power fall with the distance, not with its square |
+| | `direction_reversed` | takes the sound to be louder further away |
+| | `level_divided` | divides the level by the number of times the distance has grown |
+| | `scale_reversed` | reads the scale the wrong way round |
+| | `ph_divided` | divides the pH by the number of times the volume has grown |
+| | `linear_axis` | reads the axis as one with even steps |
+| | `volume_forgotten` | leaves the volume out |
+| | `moles_given` | gives the amount in moles |
+| | `rules_exchanged` | uses the rule for the movement of the ground where the energy is asked, or the other way round |
+| | `picowatts_kept` | leaves the power in picowatts |
+| `radioactivity.rhm` | `halvings_added` | multiplies or divides by twice the number of half-lives, where the amount is doubled or halved that many times |
+| | `decayed_given` | gives the part that has decayed, not the part that is left |
+| | `factor_as_count` | takes the factor of the fall for the number of half-lives |
+| | `alpha_miscounted` | takes 4 from the protons or from the neutrons for an alpha particle, or 2 from the two together |
+| | `beta_reversed` | takes a proton to turn into a neutron |
+| | `nucleon_lost` | takes the nucleus to lose a nucleon with the beta particle |
+| | `time_run_forward` | lets the source decay further, where an earlier time is asked |
+| | `background_halved` | halves the background with the rest of the reading |
+| | `background_left_out` | leaves the background out of the reading |
+| | `nucleons_halved` | takes an alpha particle to carry 2 nucleons |
+| | `protons_alone` | finds the alpha particles from the proton numbers alone |
+| | `proton_change_given` | gives the fall of the proton number |
+| | `alphas_given` | gives the number of alpha particles |
+| | `half_lives_ratio` | gives the ratio of the two half-lives |
+| | `ratio_inverted` | turns the ratio over |
+| | `left_given` | gives what is left at the end of the interval |
+| | `interval_from_start` | takes the whole sample to be there when the interval starts |
+| | `proportional_time` | lets the factor of the fall grow in proportion to the time |
+| | `first_factor_again` | divides by the first factor again, whatever the time |
 
 An integral question of `calculus.rhm`, a modulus question of `complex.rhm`
 and a factoring question list none: their answers are not computed from the

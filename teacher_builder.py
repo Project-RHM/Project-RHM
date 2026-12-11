@@ -83,6 +83,7 @@ TITLES = {
     "stacks_queues": "Stacks, queues and postfix expressions", "hashing": "Hash tables", "lenses": "Lenses and mirrors",
     "units": "Units and conversions", "waves": "Waves and sound", "gas_laws": "Gas laws",
     "heat": "Heat and temperature",
+    "fluids": "Density, pressure and floating", "logarithmic_scales": "Logarithmic scales", "radioactivity": "Radioactive decay",
 }
 
 

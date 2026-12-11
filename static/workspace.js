@@ -53,7 +53,8 @@ document.addEventListener('DOMContentLoaded', () => {
         circuits:'Calculus and sequences', oscillations:'Calculus and sequences', dynamic_programming:'Other topics',
         stacks_queues:'Other topics', hashing:'Other topics', lenses:'Calculus and sequences',
         units:'Arithmetic and algebra', waves:'Calculus and sequences', gas_laws:'Calculus and sequences',
-        heat:'Calculus and sequences'
+        heat:'Calculus and sequences',
+        fluids:'Calculus and sequences', logarithmic_scales:'Arithmetic and algebra', radioactivity:'Calculus and sequences'
     };
     const translated = value => window.RhemaI18n?.t(value) || value;
     function updateSelection() {

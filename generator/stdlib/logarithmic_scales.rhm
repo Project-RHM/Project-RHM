@@ -1,0 +1,309 @@
+# ==========================================================================
+#  Logarithmic scales
+#
+#  Scales on which equal steps stand for equal factors: the decibels
+#  between two sounds and the factor between their powers, the pH of a
+#  solution, the octaves between two notes and the note so many octaves
+#  up, the level of several machines together, the level of a sound at
+#  another distance, the pH of a diluted solution, the hydrogen ions of
+#  two solutions, the marks of a logarithmic axis and the number halfway
+#  between two of them, the brightness of two stars, the number of
+#  machines that make a given level, the hydrogen ions in a volume of a
+#  solution, two earthquakes, and the power that a sound brings. It goes
+#  on from exponential_log.rhm, proportion.rhm and waves.rhm.
+#
+#  Every question prints the rule of its scale, so no logarithm has to
+#  be taken: the steps are counted. Answers are whole numbers or
+#  fractions.
+#
+#  Nineteen mistakes are looked for: giving the number of factors of 10
+#  for the decibels, counting 20 decibels for a factor of 10, giving the
+#  number of factors for the number they make, adding factors that are
+#  to be multiplied, counting the zeros of a decimal, giving the ratio
+#  of two frequencies or half of it, multiplying a frequency by twice
+#  the number of octaves, adding the levels of machines, letting a power
+#  fall with the distance and not its square, taking a sound to be
+#  louder further away, dividing a level by a distance, reading a scale
+#  the wrong way round, dividing a pH, reading a logarithmic axis as an
+#  even one, leaving a volume out, giving an amount in moles, exchanging
+#  the two rules of the scale for earthquakes, and leaving a power in
+#  picowatts.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the decibels between two sounds or the factor between their
+#       powers, the pH of a solution, the octaves between two notes or
+#       the note so many octaves up
+#    2  the level of several machines, the level at another distance,
+#       the pH of a diluted solution, the hydrogen ions of two
+#       solutions, the distance between two marks of a logarithmic axis,
+#       the number halfway between two marks, the brightness of two
+#       stars
+#    3  the number of machines for a level, the hydrogen ions in a
+#       volume of a solution, the energy or the movement of two
+#       earthquakes, the power that a sound brings
+# ==========================================================================
+
+attribute cost = 2 split
+
+let decibel_rule = "A sound that carries [`10`] times the power of another is [`10`] decibels above it."
+let ph_rule = "The pH of a solution is the number of times that [`1`] mole per litre has to be divided by [`10`] to give its concentration of hydrogen ions."
+let octave_rule = "A note that is an octave above another has twice its frequency."
+let axis_rule = "On a logarithmic axis equal steps along the axis multiply the number by equal factors."
+let star_rule = "A star whose magnitude is lower by [`5`] looks [`100`] times as bright."
+let quake_rule = "One more on the scale of magnitudes for earthquakes means [`10`] times the movement of the ground, and [`2`] more means [`1000`] times the energy."
+
+mistake ten_forgotten "gives the number of factors of 10, where each of them is 10 decibels"
+mistake twenty_used "counts 20 decibels for every factor of 10 in the power"
+mistake exponent_given "gives the number of factors of 10, not the number that they make"
+mistake factors_added "adds the factor once for every step of the scale, where the factors are to be multiplied"
+mistake zeros_counted "counts the zeros after the decimal point"
+mistake ratio_given "gives the ratio of the two frequencies"
+mistake ratio_halved "halves the ratio of the two frequencies"
+mistake octaves_doubled "multiplies the frequency by twice the number of octaves"
+mistake levels_added "adds the levels of the machines"
+mistake inverse_linear "lets the power fall with the distance, not with its square"
+mistake direction_reversed "takes the sound to be louder further away"
+mistake level_divided "divides the level by the number of times the distance has grown"
+mistake scale_reversed "reads the scale the wrong way round"
+mistake ph_divided "divides the pH by the number of times the volume has grown"
+mistake linear_axis "reads the axis as one with even steps"
+mistake volume_forgotten "leaves the volume out"
+mistake moles_given "gives the amount in moles"
+mistake rules_exchanged "uses the rule for the movement of the ground where the energy is asked, or the other way round"
+mistake picowatts_kept "leaves the power in picowatts"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+start Q
+
+# ---- Price 1 --------------------------------------------------------------
+
+# A factor of 10 in the power is 10 decibels, so k factors of 10 are
+# 10 k decibels. One factor alone is not asked: the question prints it.
+Q -> "louder" integer_between(2, 9) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = cond($3.value = 0, "level_difference", "power_ratio")
+  let steps = $2.value
+  text = cond($3.value = 0, "One sound carries [`" ++ str(10 ^ steps) ++ "`] times the power of another. " ++ decibel_rule ++ " How many decibels is it above the other?",
+                            "One sound is [`" ++ str(10 * steps) ++ "`] decibels above another. " ++ decibel_rule ++ " How many times the power of the other does it carry?")
+  answer_value = cond($3.value = 0, 10 * steps, 10 ^ steps)
+  mistake ten_forgotten answer_value = cond($3.value = 0, steps, answer_value)
+  mistake twenty_used answer_value = cond($3.value = 0, 20 * steps, answer_value)
+  mistake exponent_given answer_value = cond($3.value = 0, answer_value, steps)
+  mistake factors_added answer_value = cond($3.value = 0, answer_value, 10 * steps)
+}
+
+# A concentration of 1 / 10^k moles per litre is a pH of k.
+Q -> "acid" integer_between(1, 7) when cost = 1 {
+  cost = -1
+  kind = "ph_value"
+  let steps = $2.value
+  text = "A solution holds [`" ++ cond(steps = 1, "0.1", cond(steps = 2, "0.01", cond(steps = 3, "0.001", cond(steps = 4, "0.0001", cond(steps = 5, "0.00001",
+         cond(steps = 6, "0.000001", "0.0000001")))))) ++ "`] moles of hydrogen ions in every litre. " ++ ph_rule ++ " Find the pH of the solution."
+  answer_value = steps
+  mistake zeros_counted answer_value = steps - 1
+}
+
+# An octave doubles a frequency, so k octaves multiply it by 2^k. The
+# lower note has 30 to 250 hertz.
+Q -> "octaves" integer_between(6, 50) integer_between(2, 5) integer_between(0, 1) when cost = 1 weight 4 {
+  cost = -1
+  kind = cond($4.value = 0, "octaves_between", "octave_frequency")
+  let low = 5 * $2.value
+  let steps = $3.value
+  text = octave_rule ++ cond($4.value = 0, " How many octaves above a note of [`" ++ str(low) ++ "`] hertz is a note of [`" ++ str(low * 2 ^ steps) ++ "`] hertz?",
+                                           " Find the frequency of the note that is [`" ++ str(steps) ++ "`] octaves above a note of [`" ++ str(low) ++ "`] hertz, in hertz.")
+  answer_value = cond($4.value = 0, steps, low * 2 ^ steps)
+  mistake ratio_given answer_value = cond($4.value = 0, 2 ^ steps, answer_value)
+  mistake ratio_halved answer_value = cond($4.value = 0, 2 ^ steps / 2, answer_value)
+  mistake octaves_doubled answer_value = cond($4.value = 0, answer_value, low * 2 * steps)
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# 10, 100 or 1000 machines carry that many times the power of one, which
+# is 10, 20 or 30 decibels more.
+Q -> "machines" integer_between(10, 18) integer_between(1, 3) when cost = 2 {
+  cost = -2
+  kind = "machines_together"
+  let level = 5 * $2.value
+  let steps = $3.value
+  text = "One machine makes a noise of [`" ++ str(level) ++ "`] decibels where a worker stands. " ++ decibel_rule ++ " Find the level of the noise there when [`"
+         ++ str(10 ^ steps) ++ "`] such machines run together, in decibels."
+  answer_value = level + 10 * steps
+  mistake twenty_used answer_value = level + 20 * steps
+  mistake levels_added answer_value = level * 10 ^ steps
+}
+
+# 10 times as far away the power is 100 times less, which is 20 decibels
+# less. The listener goes 10 or 100 times as far away, or comes as many
+# times nearer.
+Q -> "distance" integer_between(2, 9) integer_between(1, 2) integer_between(10, 18) integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($5.value = 0, "level_further", "level_nearer")
+  let near = $2.value
+  let far = $2.value * 10 ^ $3.value
+  let steps = $3.value
+  let level = 5 * $4.value
+  text = "The power of a sound that reaches a listener falls as the square of the distance from its source. " ++ decibel_rule ++ " At [`"
+         ++ str(cond($5.value = 0, near, far)) ++ "`] metres from a siren the level of its sound is [`" ++ str(level) ++ "`] decibels. Find the level at [`"
+         ++ str(cond($5.value = 0, far, near)) ++ "`] metres from it, in decibels."
+  answer_value = cond($5.value = 0, level - 20 * steps, level + 20 * steps)
+  mistake inverse_linear answer_value = cond($5.value = 0, level - 10 * steps, level + 10 * steps)
+  mistake direction_reversed answer_value = cond($5.value = 0, level + 20 * steps, level - 20 * steps)
+  mistake level_divided answer_value = cond($5.value = 0, level / 10 ^ steps, answer_value)
+}
+
+# Diluting a solution to 10 times its volume divides its concentration
+# by 10, which is 1 more on the pH scale. The diluted solution has a pH
+# of 6 at most. Reading the scale the wrong way round is listed as a
+# mistake only where it leaves a pH above 0.
+Q -> "diluted" integer_between(1, 4) integer_between(1, 2) when cost = 2 {
+  cost = -2
+  kind = "ph_diluted"
+  let before = $2.value
+  let steps = $3.value
+  text = "A solution with a pH of [`" ++ str(before) ++ "`] is diluted with pure water to [`" ++ str(10 ^ steps) ++ "`] times its volume. " ++ ph_rule
+         ++ " Find the pH of the diluted solution."
+  answer_value = before + steps
+  mistake scale_reversed answer_value = cond(before > steps, before - steps, answer_value)
+  mistake ph_divided answer_value = before / 10 ^ steps
+}
+
+# Each step down the pH scale is 10 times the hydrogen ions. The two
+# solutions are 2 to 4 apart on the scale, either way round: 1 apart is
+# the rule itself. The number of factors of 10 is listed as a mistake
+# only where the first solution has the more hydrogen ions.
+Q -> "two_solutions" integer_between(1, 9) nonzero_integer_between(-4, 4) when cost = 2 {
+  cost = -2
+  kind = "ph_ratio"
+  let first = $2.value
+  let second = $2.value + $3.value
+  require abs($3.value) >= 2
+  require second >= 1 and second <= 9
+  text = "One solution has a pH of [`" ++ str(first) ++ "`] and another a pH of [`" ++ str(second) ++ "`]. " ++ ph_rule
+         ++ " How many times the concentration of hydrogen ions of the second solution does the first have?"
+  answer_value = 10 ^ second / 10 ^ first
+  mistake exponent_given answer_value = cond(second > first, second - first, answer_value)
+  mistake scale_reversed answer_value = 10 ^ first / 10 ^ second
+}
+
+# From 1 to 10 is one step of the axis, and so is every other factor of
+# 10. Two marks that are one step apart are not asked: the question
+# prints that distance.
+Q -> "axis" integer_between(2, 8) integer_between(0, 3) integer_between(2, 4) when cost = 2 {
+  cost = -2
+  kind = "axis_distance"
+  let step = $2.value
+  let low = 10 ^ $3.value
+  let high = 10 ^ ($3.value + $4.value)
+  text = axis_rule ++ " On such an axis the marks [`1`] and [`10`] are [`" ++ str(step) ++ "`] centimetres apart. How far apart are the marks [`" ++ str(low) ++ "`] and [`"
+         ++ str(high) ++ "`], in centimetres?"
+  answer_value = step * $4.value
+  mistake linear_axis answer_value = step * (high - low) / 9
+}
+
+# Halfway along the axis is half of the factors of 10: between 10^i and
+# 10^(i + 2 h) stands 10^(i + h).
+Q -> "halfway" integer_between(0, 4) integer_between(1, 3) when cost = 2 {
+  cost = -2
+  kind = "axis_midpoint"
+  let low = 10 ^ $2.value
+  let high = 10 ^ ($2.value + 2 * $3.value)
+  text = axis_rule ++ " Which number stands halfway between the marks [`" ++ str(low) ++ "`] and [`" ++ str(high) ++ "`] of such an axis?"
+  answer_value = 10 ^ ($2.value + $3.value)
+  mistake linear_axis answer_value = (low + high) / 2
+}
+
+# 5 magnitudes are a factor of 100, so 10 magnitudes are a factor of
+# 10000 and 15 a factor of 1000000; the star of the lower magnitude is
+# the brighter one. The second star is 10 or 15 magnitudes away, either
+# way (5 away is the rule itself), and no magnitude is below -4. Adding
+# the factors is listed as a mistake only where the first star is the
+# brighter one.
+Q -> "stars" integer_between(1, 12) integer_between(2, 3) integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = "star_brightness"
+  let first = $2.value
+  let steps = $3.value
+  let second = cond($4.value = 0, first + 5 * steps, first - 5 * steps)
+  require second >= -4
+  text = "One star has a magnitude of [`" ++ str(first) ++ "`] and another a magnitude of [`" ++ str(second) ++ "`]. " ++ star_rule
+         ++ " How many times as bright as the second star does the first look?"
+  answer_value = cond($4.value = 0, 100 ^ steps, 1 / 100 ^ steps)
+  mistake factors_added answer_value = cond($4.value = 0, 100 * steps, answer_value)
+  mistake scale_reversed answer_value = cond($4.value = 0, 1 / 100 ^ steps, 100 ^ steps)
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# 10 decibels more need 10 times the power, so 10 times as many
+# machines; 20 more need 100 times as many and 30 more need 1000. 10
+# more are not asked: that is the rule itself.
+Q -> "needed" integer_between(8, 16) integer_between(2, 3) when cost = 3 {
+  cost = -3
+  kind = "machines_needed"
+  let level = 5 * $2.value
+  let steps = $3.value
+  text = "One machine makes a noise of [`" ++ str(level) ++ "`] decibels where a worker stands. " ++ decibel_rule
+         ++ " How many such machines have to run together to make a noise of [`" ++ str(level + 10 * steps) ++ "`] decibels there?"
+  answer_value = 10 ^ steps
+  mistake exponent_given answer_value = steps
+  mistake factors_added answer_value = 10 * steps
+}
+
+# A pH of k is 1 / 10^k moles in a litre, which is 10^6 / 10^k
+# micromoles.
+Q -> "hydrogen" integer_between(2, 9) integer_between(2, 8) when cost = 3 weight 2 {
+  cost = -3
+  kind = "hydrogen_amount"
+  let litres = $2.value
+  let steps = $3.value
+  text = "How many micromoles of hydrogen ions are there in [`" ++ str(litres) ++ "`] litres of a solution with a pH of [`" ++ str(steps) ++ "`]? " ++ ph_rule
+         ++ " A micromole is a millionth of a mole."
+  answer_value = litres * 1000000 / 10 ^ steps
+  mistake volume_forgotten answer_value = 1000000 / 10 ^ steps
+  mistake moles_given answer_value = litres / 10 ^ steps
+}
+
+# d more on the scale are d factors of 10 in the movement of the ground,
+# and every 2 more are a factor of 1000 in the energy. The movement is
+# asked for 2 to 5 more and the energy for 4 or 6 more: 1 more and 2
+# more are printed in the question. The other rule is listed as a
+# mistake of the movement only where the magnitudes are 2 or 4 apart.
+Q -> "quakes" integer_between(1, 7) integer_between(2, 6) integer_between(0, 1) when cost = 3 weight 2 {
+  cost = -3
+  kind = cond($4.value = 0, "quake_energy", "quake_movement")
+  let weak = $2.value
+  let steps = $3.value
+  let pairs = (steps - steps % 2) / 2
+  require weak + steps <= 9
+  require cond($4.value = 0, steps = 4 or steps = 6, steps <= 5)
+  text = quake_rule ++ cond($4.value = 0, " How many times the energy of an earthquake of magnitude [`" ++ str(weak) ++ "`] does one of magnitude [`" ++ str(weak + steps) ++ "`] release?",
+                                          " How many times as far as in an earthquake of magnitude [`" ++ str(weak) ++ "`] does the ground move in one of magnitude [`" ++ str(weak + steps) ++ "`]?")
+  answer_value = cond($4.value = 0, 1000 ^ pairs, 10 ^ steps)
+  mistake factors_added answer_value = cond($4.value = 0, 1000 * pairs, 10 * steps)
+  mistake rules_exchanged answer_value = cond($4.value = 0, 10 ^ steps, cond(steps % 2 = 0, 1000 ^ pairs, answer_value))
+}
+
+# 10 j decibels are j factors of 10 above 1 picowatt, and a microwatt is
+# a million picowatts. Counting 20 decibels for a factor of 10 is listed
+# as a mistake only where the number of factors is then whole.
+Q -> "power" integer_between(3, 12) when cost = 3 {
+  cost = -3
+  kind = "sound_power"
+  let steps = $2.value
+  let halved = (steps - steps % 2) / 2
+  text = "A sound of [`0`] decibels brings [`1`] picowatt, a millionth of a microwatt, onto every square metre. " ++ decibel_rule
+         ++ " Find the power that a sound of [`" ++ str(10 * steps) ++ "`] decibels brings onto a square metre, in microwatts."
+  answer_value = 10 ^ steps / 1000000
+  mistake twenty_used answer_value = cond(steps % 2 = 0, 10 ^ halved / 1000000, answer_value)
+  mistake picowatts_kept answer_value = 10 ^ steps
+}
+
+prompt "{Q.text}"
+answer Q.answer_value
