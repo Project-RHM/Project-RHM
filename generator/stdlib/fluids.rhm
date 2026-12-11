@@ -1,0 +1,277 @@
+# ==========================================================================
+#  Density, pressure and floating
+#
+#  Liquids at rest and the bodies in them: a density from a mass and a
+#  volume, the mass of a liquid in a tank, the pressure under a crate and
+#  the force of a pressure on an area, the pressure that a depth of
+#  liquid gives, the pressure under the surface of an open tank and the
+#  depth for a pressure, the two pistons of a hydraulic press, a stone that
+#  hangs under water, the share of a floating block that is under the
+#  surface, two liquids that balance in a U-tube, a press whose pistons
+#  are given by their diameters, the density of a stone from two
+#  weighings, and the load that a raft can carry. It goes on from
+#  units.rhm, forces.rhm and gas_laws.rhm.
+#
+#  Every question prints the constants it needs. A kilogram is taken to
+#  weigh 10 newtons, the density of water is 1000 kilograms per cubic
+#  metre, and the pressure of the air is 100 kilopascals. Answers are
+#  whole numbers or fractions.
+#
+#  Sixteen mistakes are looked for: turning a ratio over, dividing where
+#  to multiply and the other way round, using a mass as a force, leaving
+#  a pressure in pascals, leaving out the pressure of the air, adding
+#  pascals to kilopascals, leaving out the upthrust, giving the upthrust
+#  for the pull in a string, giving the share above the surface, letting
+#  the denser liquid stand higher, using the diameters of two pistons
+#  where their areas are wanted, dividing a weight in air by a weight in
+#  water, turning that ratio over, leaving out the weight of a raft, and
+#  giving the mass of the raft.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  a density or the mass of a liquid, the pressure under a crate or
+#       the force of a pressure, the pressure that a depth of liquid
+#       gives
+#    2  the pressure under the surface or the depth for a pressure, the
+#       force or the rise of the large piston of a press, the pull in a
+#       string that holds a stone under water, the share of a floating
+#       block that is under the surface, the height of a liquid that
+#       balances a column of water
+#    3  the force of a press from the diameters of its pistons, the
+#       density of a stone from its weight in air and in water, the
+#       greatest load of a raft
+# ==========================================================================
+
+attribute cost = 2 split
+
+let weight_rule = " Take a kilogram to weigh [`10`] newtons."
+let water_density = "The density of water is [`1000`] kilograms per cubic metre."
+
+mistake ratio_inverted "turns the ratio over"
+mistake divided_for_multiplied "divides one quantity by the other, where they are to be multiplied"
+mistake multiplied_for_divided "multiplies the two quantities, where one is to be divided by the other"
+mistake gravity_forgotten "uses a mass in kilograms as if it were a force in newtons"
+mistake pascals_kept "leaves the pressure in pascals"
+mistake atmosphere_forgotten "leaves out the pressure of the air"
+mistake units_mixed "adds a pressure in pascals to one in kilopascals"
+mistake upthrust_forgotten "leaves out the upthrust of the water"
+mistake upthrust_given "gives the upthrust, not the pull in the string"
+mistake above_given "gives the share that is above the surface"
+mistake direct_proportion "lets the denser liquid stand higher"
+mistake not_squared "uses the ratio of the diameters, where the ratio of the areas is wanted"
+mistake weights_divided "divides the weight in air by the weight in water"
+mistake loss_over_weight "divides the loss of weight by the weight in air"
+mistake own_weight_forgotten "leaves out the weight of the raft itself"
+mistake raft_mass_given "gives the mass of the raft"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A liquid and its density, in kilograms per cubic metre.
+synth liquid on L
+synth density on L
+
+# A liquid other than water.
+synth other on N
+synth thickness on N
+
+start Q
+
+L -> integer_between(1, 4) {
+  liquid = cond($1.value = 1, "water", cond($1.value = 2, "olive oil", cond($1.value = 3, "paraffin", "brine")))
+  density = cond($1.value = 1, 1000, cond($1.value = 2, 900, cond($1.value = 3, 800, 1200)))
+}
+
+N -> integer_between(2, 4) {
+  other = cond($1.value = 2, "olive oil", cond($1.value = 3, "paraffin", "brine"))
+  thickness = cond($1.value = 2, 900, cond($1.value = 3, 800, 1200))
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# A density is a mass over a volume, here from half a gram to 20 grams
+# for every cubic centimetre; a mass and a volume of the same number are
+# not asked.
+Q -> "density" integer_between(2, 20) integer_between(2, 60) when cost = 1 {
+  cost = -1
+  kind = "density_found"
+  let room = $2.value
+  let grams = $3.value
+  require grams != room and 2 * grams >= room and grams <= 20 * room
+  text = "A block of [`" ++ str(room) ++ "`] cubic centimetres has a mass of [`" ++ str(grams) ++ "`] grams. Find its density, in grams per cubic centimetre."
+  answer_value = grams / room
+  mistake ratio_inverted answer_value = room / grams
+}
+
+# The mass of a liquid is its density times its volume.
+Q -> "tank" L integer_between(2, 15) when cost = 1 {
+  cost = -1
+  kind = "liquid_mass"
+  let room = $3.value
+  text = "A tank holds [`" ++ str(room) ++ "`] cubic metres of " ++ $2.liquid ++ ", whose density is [`" ++ str($2.density)
+         ++ "`] kilograms per cubic metre. Find the mass of the " ++ $2.liquid ++ ", in kilograms."
+  answer_value = $2.density * room
+  mistake divided_for_multiplied answer_value = $2.density / room
+}
+
+# A pressure is a force over the area it presses on, and the force is
+# the pressure times the area. The crate has a mass of 20 to 600
+# kilograms.
+Q -> "standing" integer_between(1, 30) integer_between(2, 10) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = cond($4.value = 0, "pressure_found", "force_found")
+  let mass = 20 * $2.value
+  let base = $3.value
+  let pressed = 50 * $2.value
+  text = cond($4.value = 0, "A crate of [`" ++ str(mass) ++ "`] kilograms stands on a floor on a base of [`" ++ str(base) ++ "`] square metres." ++ weight_rule
+                            ++ " Find the pressure of the crate on the floor, in pascals.",
+                            "The wind presses on a wall of [`" ++ str(base) ++ "`] square metres with a pressure of [`" ++ str(pressed)
+                            ++ "`] pascals. Find the force of the wind on the wall, in newtons.")
+  answer_value = cond($4.value = 0, 10 * mass / base, pressed * base)
+  mistake gravity_forgotten answer_value = cond($4.value = 0, mass / base, answer_value)
+  mistake multiplied_for_divided answer_value = cond($4.value = 0, 10 * mass * base, answer_value)
+  mistake divided_for_multiplied answer_value = cond($4.value = 0, answer_value, pressed / base)
+}
+
+# A depth h of a liquid of density d gives the pressure 10 d h pascals.
+Q -> "depth" L integer_between(2, 30) when cost = 1 {
+  cost = -1
+  kind = "liquid_pressure"
+  let deep = $3.value
+  text = "Find the pressure that the " ++ $2.liquid ++ " alone gives [`" ++ str(deep) ++ "`] metres below its surface, in kilopascals. The density of " ++ $2.liquid
+         ++ " is [`" ++ str($2.density) ++ "`] kilograms per cubic metre." ++ weight_rule
+  answer_value = 10 * $2.density * deep / 1000
+  mistake pascals_kept answer_value = 10 * $2.density * deep
+  mistake gravity_forgotten answer_value = $2.density * deep / 1000
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# Under the surface the pressure is that of the air and that of the
+# liquid above. Either the pressure at a depth is asked or the depth for
+# a pressure.
+Q -> "open_tank" L integer_between(2, 25) integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($4.value = 0, "pressure_under_surface", "depth_for_pressure")
+  let deep = $3.value
+  let whole = 100 + 10 * $2.density * deep / 1000
+  text = "A deep tank that is open to the air holds " ++ $2.liquid ++ " of density [`" ++ str($2.density) ++ "`] kilograms per cubic metre. The pressure of the air is [`100`] kilopascals."
+         ++ weight_rule
+         ++ cond($4.value = 0, " Find the pressure [`" ++ str(deep) ++ "`] metres below the surface, in kilopascals.",
+                               " At what depth below the surface is the pressure [`" ++ str(whole) ++ "`] kilopascals? Give it in metres.")
+  answer_value = cond($4.value = 0, whole, deep)
+  mistake atmosphere_forgotten answer_value = cond($4.value = 0, whole - 100, whole * 1000 / (10 * $2.density))
+  mistake units_mixed answer_value = cond($4.value = 0, 100 + 10 * $2.density * deep, answer_value)
+}
+
+# The pressure is the same under both pistons of a press, so the forces
+# go as the areas; and the liquid that leaves one cylinder enters the
+# other, so the large piston moves the shorter way.
+Q -> "press" integer_between(2, 10) integer_between(2, 20) integer_between(2, 12) integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($5.value = 0, "press_force", "press_rise")
+  let small = $2.value
+  let large = 10 * $3.value
+  let pushed = 10 * $4.value
+  text = "The small piston of a hydraulic press has an area of [`" ++ str(small) ++ "`] square centimetres and the large one an area of [`" ++ str(large)
+         ++ "`] square centimetres. "
+         ++ cond($5.value = 0, "A force of [`" ++ str(pushed) ++ "`] newtons pushes on the small piston. Find the force on the large piston, in newtons.",
+                               "The small piston is pushed down by [`" ++ str(pushed) ++ "`] centimetres. Find how far the large piston rises, in centimetres.")
+  answer_value = cond($5.value = 0, pushed * large / small, pushed * small / large)
+  mistake ratio_inverted answer_value = cond($5.value = 0, pushed * small / large, pushed * large / small)
+}
+
+# Under water a stone is held up by the weight of the water whose room
+# it takes: 10 newtons for every litre. The stone is at least twice as
+# dense as water. A stone of 11 kilograms for every litre is not asked:
+# its kilograms less those of the water, taken for newtons, are the
+# upthrust, and two mistakes would give one number.
+Q -> "hanging" integer_between(2, 10) integer_between(0, 20) when cost = 2 {
+  cost = -2
+  kind = "pull_under_water"
+  let litres = $2.value
+  let mass = 2 * litres + $3.value
+  require mass != 11 * litres
+  text = "A stone of [`" ++ str(mass) ++ "`] kilograms and a volume of [`" ++ str(litres) ++ "`] litres hangs from a string, wholly under water. A litre of water has a mass of [`1`] kilogram."
+         ++ weight_rule ++ " Find the pull in the string, in newtons."
+  answer_value = 10 * mass - 10 * litres
+  mistake upthrust_forgotten answer_value = 10 * mass
+  mistake upthrust_given answer_value = 10 * litres
+  mistake gravity_forgotten answer_value = mass - litres
+}
+
+# A floating block pushes aside its own weight of liquid, so the share
+# of it under the surface is its density over that of the liquid. The
+# block has a density of 300 to 650 kilograms per cubic metre.
+Q -> "floating" L integer_between(6, 13) when cost = 2 {
+  cost = -2
+  kind = "share_under_surface"
+  let wood = 50 * $3.value
+  text = "A block of wood of density [`" ++ str(wood) ++ "`] kilograms per cubic metre floats in " ++ $2.liquid ++ " of density [`" ++ str($2.density)
+         ++ "`] kilograms per cubic metre. What fraction of the volume of the block is under the surface?"
+  answer_value = wood / $2.density
+  mistake above_given answer_value = 1 - wood / $2.density
+}
+
+# Two columns that balance in a U-tube give the same pressure, so their
+# heights go the other way round from the densities.
+Q -> "balance" N integer_between(2, 15) when cost = 2 {
+  cost = -2
+  kind = "balancing_column"
+  let high = 6 * $3.value
+  text = "In a U-tube a column of water [`" ++ str(high) ++ "`] centimetres high balances a column of " ++ $2.other ++ ". " ++ water_density ++ " The density of " ++ $2.other
+         ++ " is [`" ++ str($2.thickness) ++ "`] kilograms per cubic metre. Find the height of the column of " ++ $2.other ++ ", in centimetres."
+  answer_value = high * 1000 / $2.thickness
+  mistake direct_proportion answer_value = high * $2.thickness / 1000
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# The areas of two round pistons go as the squares of their diameters.
+Q -> "pistons" integer_between(2, 6) integer_between(2, 6) integer_between(2, 12) when cost = 3 {
+  cost = -3
+  kind = "press_diameters"
+  let narrow = $2.value
+  let wide = $2.value * $3.value
+  let pushed = 10 * $4.value
+  text = "The two round pistons of a hydraulic press have diameters of [`" ++ str(narrow) ++ "`] centimetres and [`" ++ str(wide) ++ "`] centimetres. A force of [`"
+         ++ str(pushed) ++ "`] newtons pushes on the small piston. Find the force on the large piston, in newtons."
+  answer_value = pushed * wide ^ 2 / narrow ^ 2
+  mistake not_squared answer_value = pushed * wide / narrow
+  mistake ratio_inverted answer_value = pushed * narrow ^ 2 / wide ^ 2
+}
+
+# The weight a stone loses under water is the weight of the water whose
+# room it takes, so its density is that of water times its weight in air
+# over the loss. The stone is 3/2 to 8 times as dense as water.
+Q -> "weighing" integer_between(3, 16) integer_between(1, 10) when cost = 3 weight 2 {
+  cost = -3
+  kind = "density_by_weighing"
+  let in_air = $2.value * $3.value
+  let in_water = ($2.value - 2) * $3.value
+  text = "A stone weighs [`" ++ str(in_air) ++ "`] newton" ++ cond(in_air = 1, "", "s") ++ " in air and [`" ++ str(in_water) ++ "`] newton" ++ cond(in_water = 1, "", "s")
+         ++ " when it hangs wholly under water. " ++ water_density ++ " Find the density of the stone, in kilograms per cubic metre."
+  answer_value = 1000 * in_air / (in_air - in_water)
+  mistake weights_divided answer_value = 1000 * in_air / in_water
+  mistake loss_over_weight answer_value = 1000 * (in_air - in_water) / in_air
+}
+
+# A raft is wholly under water when it and its load weigh as much as
+# the water whose room it takes, so the load is the volume times the
+# difference of the two densities.
+Q -> "raft" integer_between(2, 9) integer_between(8, 16) when cost = 3 {
+  cost = -3
+  kind = "raft_load"
+  let room = $2.value
+  let wood = 50 * $3.value
+  text = "A raft of wood has a volume of [`" ++ str(room) ++ "`] cubic metres, and the density of the wood is [`" ++ str(wood) ++ "`] kilograms per cubic metre. "
+         ++ water_density ++ " Find the greatest load that the raft can carry before it is wholly under water, in kilograms."
+  answer_value = room * (1000 - wood)
+  mistake own_weight_forgotten answer_value = room * 1000
+  mistake raft_mass_given answer_value = room * wood
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

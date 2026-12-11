@@ -377,6 +377,20 @@ is announced one version before the removal.
   existing builtins only, and has a test that recomputes its answers
   from the printed question. It declares sixteen mistakes. The
   library now has 128 files.
+- **Three more question types (a twenty-second batch).** `fluids.rhm`
+  (a density, the pressure under a crate and under a depth of liquid, a
+  hydraulic press, a stone that hangs under water, a floating block, two
+  liquids in a U-tube, the density of a stone from two weighings, the
+  load of a raft), `logarithmic_scales.rhm` (decibels, the pH of a
+  solution, octaves, a logarithmic axis, the magnitudes of stars and of
+  earthquakes, with the rule of the scale printed in every question) and
+  `radioactivity.rhm` (what is left after some half-lives, a half-life
+  from two count rates, a nucleus after an alpha or a beta particle, a
+  counter with a background, a chain of decays, two substances in one
+  sample). Each has fixed forms at prices 1 to 3 and a default budget of
+  2, uses the existing builtins only, and has a test that recomputes its
+  answers from the printed question. All three declare mistakes,
+  fifty-four in all. The library now has 131 files.
 - **Changed.** `--count` with a negative number is an error of the command
   line (status 2); it was `rhema: error: List.init`. The "not run through
   WeBWorK" line of the summary is said only where PG was written. In the

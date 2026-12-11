@@ -1,0 +1,288 @@
+# ==========================================================================
+#  Radioactive decay
+#
+#  Half-lives and the particles that a nucleus gives off: the fraction
+#  or the mass of a sample that is left after some half-lives, a
+#  half-life from two count rates, the protons and the neutrons of a
+#  nucleus after an alpha or a beta particle has left it, the time until
+#  a given part has decayed, the activity of a source at an earlier
+#  time, the reading of a counter that has a background, the alpha
+#  particles of a chain of decays, its beta particles, two substances of
+#  different half-lives in one sample, the mass that decays between two
+#  times, and a count rate at a later time. It goes on from
+#  sequence.rhm, proportion.rhm and differential_equation.rhm.
+#
+#  Every time is a whole number of half-lives, so no logarithm has to be
+#  taken: the halvings are counted. Answers are whole numbers or
+#  fractions.
+#
+#  Nineteen mistakes are looked for: multiplying or dividing by twice
+#  the number of half-lives, giving the part that has decayed, taking
+#  the factor of a fall for the number of half-lives, miscounting what
+#  an alpha particle carries, turning a proton into a neutron, taking a
+#  nucleon away with a beta particle, letting a source decay further
+#  where an earlier time is asked, halving the background, leaving the
+#  background out, taking an alpha particle to carry 2 nucleons, finding
+#  the alpha particles from the proton numbers alone, giving the fall of
+#  the proton number or the number of alpha particles for the beta
+#  particles, giving the ratio of two half-lives, turning a ratio over,
+#  giving what is left at the end of an interval, taking the whole
+#  sample to be there when the interval starts, letting the factor of a
+#  fall grow in proportion to the time, and dividing by the first factor
+#  again whatever the time.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the fraction of a sample that is left, the mass that is left, a
+#       half-life from two count rates, the protons or the neutrons of a
+#       nucleus after an alpha or a beta particle
+#    2  the time until a part has decayed, an activity at an earlier
+#       time, the reading of a counter with a background, the alpha
+#       particles of a chain of decays
+#    3  the beta particles of a chain of decays, the ratio of two
+#       substances in one sample, the mass that decays between two
+#       times, a count rate at a later time
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake halvings_added "multiplies or divides by twice the number of half-lives, where the amount is doubled or halved that many times"
+mistake decayed_given "gives the part that has decayed, not the part that is left"
+mistake factor_as_count "takes the factor of the fall for the number of half-lives"
+mistake alpha_miscounted "takes 4 from the protons or from the neutrons for an alpha particle, or 2 from the two together"
+mistake beta_reversed "takes a proton to turn into a neutron"
+mistake nucleon_lost "takes the nucleus to lose a nucleon with the beta particle"
+mistake time_run_forward "lets the source decay further, where an earlier time is asked"
+mistake background_halved "halves the background with the rest of the reading"
+mistake background_left_out "leaves the background out of the reading"
+mistake nucleons_halved "takes an alpha particle to carry 2 nucleons"
+mistake protons_alone "finds the alpha particles from the proton numbers alone"
+mistake proton_change_given "gives the fall of the proton number"
+mistake alphas_given "gives the number of alpha particles"
+mistake half_lives_ratio "gives the ratio of the two half-lives"
+mistake ratio_inverted "turns the ratio over"
+mistake left_given "gives what is left at the end of the interval"
+mistake interval_from_start "takes the whole sample to be there when the interval starts"
+mistake proportional_time "lets the factor of the fall grow in proportion to the time"
+mistake first_factor_again "divides by the first factor again, whatever the time"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# The unit in which the times of a question are given.
+synth span on U
+
+# A chain of decays: a nucleus of nucleon number 220 to 238 and proton
+# number 86 to 92 gives off 2 to 7 alpha particles and 1 to 4 beta
+# particles, never more beta particles than alpha particles.
+synth chain on D
+synth alphas on D
+synth betas on D
+synth fall on D
+
+start Q
+
+U -> integer_between(1, 4) {
+  span = cond($1.value = 1, "minutes", cond($1.value = 2, "hours", cond($1.value = 3, "days", "years")))
+}
+
+D -> integer_between(220, 238) integer_between(86, 92) integer_between(2, 7) integer_between(1, 4) {
+  require $4.value <= $3.value
+  chain = "A nucleus with a nucleon number of [`" ++ str($1.value) ++ "`] and a proton number of [`" ++ str($2.value)
+          ++ "`] turns, by giving off alpha and beta particles, into a nucleus with a nucleon number of [`" ++ str($1.value - 4 * $3.value)
+          ++ "`] and a proton number of [`" ++ str($2.value - 2 * $3.value + $4.value)
+          ++ "`]. An alpha particle carries [`4`] nucleons, [`2`] of them protons; a beta particle leaves the nucleon number as it is and makes the proton number [`1`] larger."
+  alphas = $3.value
+  betas = $4.value
+  fall = 2 * $3.value - $4.value
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# After n half-lives the part 1 / 2^n of a sample is left.
+Q -> "left" U integer_between(2, 12) integer_between(2, 5) when cost = 1 {
+  cost = -1
+  kind = "fraction_left"
+  let life = $3.value
+  let halvings = $4.value
+  text = "A radioactive substance has a half-life of [`" ++ str(life) ++ "`] " ++ $2.span ++ ". What fraction of a sample of it is left after [`" ++ str(halvings * life) ++ "`] "
+         ++ $2.span ++ "?"
+  answer_value = 1 / 2 ^ halvings
+  mistake halvings_added answer_value = 1 / (2 * halvings)
+  mistake decayed_given answer_value = 1 - 1 / 2 ^ halvings
+}
+
+# The sample holds a multiple of 16 milligrams, from 16 to 160.
+Q -> "mass" U integer_between(2, 12) integer_between(2, 5) integer_between(1, 10) when cost = 1 {
+  cost = -1
+  kind = "mass_left"
+  let life = $3.value
+  let halvings = $4.value
+  let sample = 16 * $5.value
+  text = "A sample holds [`" ++ str(sample) ++ "`] milligrams of a radioactive substance whose half-life is [`" ++ str(life) ++ "`] " ++ $2.span
+         ++ ". How many milligrams of the substance are left after [`" ++ str(halvings * life) ++ "`] " ++ $2.span ++ "?"
+  answer_value = sample / 2 ^ halvings
+  mistake halvings_added answer_value = sample / (2 * halvings)
+  mistake decayed_given answer_value = sample - sample / 2 ^ halvings
+}
+
+# A count rate that has fallen to 1 / 2^n of what it was has been halved
+# n times, so the time is n half-lives.
+Q -> "half_life" U integer_between(2, 12) integer_between(2, 5) integer_between(1, 12) when cost = 1 {
+  cost = -1
+  kind = "half_life_found"
+  let life = $3.value
+  let halvings = $4.value
+  let late = 5 * $5.value
+  text = "The count rate of a radioactive source falls from [`" ++ str(late * 2 ^ halvings) ++ "`] to [`" ++ str(late) ++ "`] counts a second in [`" ++ str(halvings * life)
+         ++ "`] " ++ $2.span ++ ". Find the half-life of the source, in " ++ $2.span ++ "."
+  answer_value = life
+  mistake factor_as_count answer_value = halvings * life / 2 ^ halvings
+}
+
+# An alpha particle takes 2 protons and 2 neutrons away; a beta particle
+# leaves when a neutron turns into a proton. The protons, the neutrons
+# or the two together are asked.
+Q -> "nucleus" integer_between(82, 92) integer_between(124, 146) integer_between(0, 1) integer_between(0, 2) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($4.value = 0, "alpha_decay", "beta_decay")
+  let protons = $2.value
+  let neutrons = $3.value
+  text = "A nucleus has [`" ++ str(protons) ++ "`] protons and [`" ++ str(neutrons) ++ "`] neutrons. "
+         ++ cond($4.value = 0, "It gives off an alpha particle, which is made of [`2`] protons and [`2`] neutrons.",
+                               "It gives off a beta particle: one of its neutrons turns into a proton and an electron, and the electron leaves.")
+         ++ " How many " ++ cond($5.value = 0, "protons does", cond($5.value = 1, "neutrons does", "protons and neutrons together does")) ++ " the nucleus have then?"
+  answer_value = cond($4.value = 0, cond($5.value = 0, protons - 2, cond($5.value = 1, neutrons - 2, protons + neutrons - 4)),
+                                    cond($5.value = 0, protons + 1, cond($5.value = 1, neutrons - 1, protons + neutrons)))
+  mistake alpha_miscounted answer_value = cond($4.value = 0, cond($5.value = 0, protons - 4, cond($5.value = 1, neutrons - 4, protons + neutrons - 2)), answer_value)
+  mistake beta_reversed answer_value = cond($4.value = 1, cond($5.value = 0, protons - 1, cond($5.value = 1, neutrons + 1, answer_value)), answer_value)
+  mistake nucleon_lost answer_value = cond($4.value = 1 and $5.value = 2, protons + neutrons - 1, answer_value)
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# When the part 1 - 1 / 2^n of a sample has decayed, 1 / 2^n of it is
+# left, which takes n half-lives.
+Q -> "until" U integer_between(2, 12) integer_between(2, 5) when cost = 2 {
+  cost = -2
+  kind = "time_until_decayed"
+  let life = $3.value
+  let halvings = $4.value
+  text = "A radioactive substance has a half-life of [`" ++ str(life) ++ "`] " ++ $2.span ++ ". After how many " ++ $2.span ++ " has [`" ++ str(1 - 1 / 2 ^ halvings)
+         ++ "`] of a sample of it decayed?"
+  answer_value = halvings * life
+  mistake factor_as_count answer_value = life * 2 ^ halvings
+}
+
+# n half-lives ago the activity was 2^n times what it is now.
+Q -> "earlier" U integer_between(2, 12) integer_between(2, 4) integer_between(2, 20) when cost = 2 {
+  cost = -2
+  kind = "activity_before"
+  let life = $3.value
+  let halvings = $4.value
+  let present = 5 * $5.value
+  text = "A radioactive source has a half-life of [`" ++ str(life) ++ "`] " ++ $2.span ++ ", and its activity is now [`" ++ str(present) ++ "`] becquerels. What was its activity [`"
+         ++ str(halvings * life) ++ "`] " ++ $2.span ++ " ago, in becquerels?"
+  answer_value = present * 2 ^ halvings
+  mistake halvings_added answer_value = present * 2 * halvings
+  mistake time_run_forward answer_value = present / 2 ^ halvings
+}
+
+# The background stays as it is; only the part of the reading that
+# comes from the source is halved.
+Q -> "counter" U integer_between(2, 12) integer_between(2, 4) integer_between(2, 6) integer_between(2, 12) when cost = 2 weight 2 {
+  cost = -2
+  kind = "counter_reading"
+  let life = $3.value
+  let halvings = $4.value
+  let background = 5 * $5.value
+  let remains = 5 * $6.value
+  let reading = background + remains * 2 ^ halvings
+  text = "With no source near it a counter reads [`" ++ str(background) ++ "`] counts a minute. Near a radioactive source with a half-life of [`" ++ str(life) ++ "`] " ++ $2.span
+         ++ " it reads [`" ++ str(reading) ++ "`] counts a minute. What will it read [`" ++ str(halvings * life) ++ "`] " ++ $2.span
+         ++ " later, with the source in the same place, in counts a minute?"
+  answer_value = background + remains
+  mistake background_halved answer_value = reading / 2 ^ halvings
+  mistake background_left_out answer_value = remains
+}
+
+# Only the alpha particles change the nucleon number, each by 4. Finding
+# them from the proton numbers alone is listed as a mistake only where
+# it gives a whole number.
+Q -> "alpha_count" D when cost = 2 {
+  cost = -2
+  kind = "alpha_particles"
+  text = $2.chain ++ " How many alpha particles are given off?"
+  answer_value = $2.alphas
+  mistake nucleons_halved answer_value = 2 * $2.alphas
+  mistake protons_alone answer_value = cond($2.fall % 2 = 0, $2.fall / 2, answer_value)
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# The alpha particles would lower the proton number by 2 each; what the
+# fall is short of that is the number of beta particles.
+Q -> "beta_count" D when cost = 3 {
+  cost = -3
+  kind = "beta_particles"
+  text = $2.chain ++ " How many beta particles are given off?"
+  answer_value = $2.betas
+  mistake proton_change_given answer_value = $2.fall
+  mistake alphas_given answer_value = $2.alphas
+}
+
+# After m k T the first substance has been halved m k times and the
+# second m times, so 2^(m k - m) times as many nuclei of the second are
+# left.
+Q -> "two_substances" U integer_between(2, 6) integer_between(2, 3) integer_between(1, 3) when cost = 3 {
+  cost = -3
+  kind = "nuclei_ratio"
+  let life = $3.value
+  let times = $4.value
+  let rounds = $5.value
+  text = "A sample holds as many nuclei of one radioactive substance, whose half-life is [`" ++ str(life) ++ "`] " ++ $2.span ++ ", as of another, whose half-life is [`"
+         ++ str(times * life) ++ "`] " ++ $2.span ++ ". After [`" ++ str(rounds * times * life) ++ "`] " ++ $2.span
+         ++ ", how many times as many nuclei of the second substance as of the first are left?"
+  answer_value = 2 ^ (rounds * times - rounds)
+  mistake half_lives_ratio answer_value = times
+  mistake ratio_inverted answer_value = 1 / 2 ^ (rounds * times - rounds)
+}
+
+# Between a and b half-lives the part 1 / 2^a - 1 / 2^b of the sample
+# decays. The sample holds a multiple of 64 milligrams.
+Q -> "between" U integer_between(2, 12) integer_between(1, 3) integer_between(1, 3) integer_between(1, 6) when cost = 3 weight 2 {
+  cost = -3
+  kind = "decayed_between"
+  let life = $3.value
+  let early = $4.value
+  let late = $4.value + $5.value
+  let sample = 64 * $6.value
+  text = "A sample holds [`" ++ str(sample) ++ "`] milligrams of a radioactive substance whose half-life is [`" ++ str(life) ++ "`] " ++ $2.span
+         ++ ". How many milligrams of the substance decay between [`" ++ str(early * life) ++ "`] " ++ $2.span ++ " and [`" ++ str(late * life) ++ "`] " ++ $2.span
+         ++ " after the start?"
+  answer_value = sample / 2 ^ early - sample / 2 ^ late
+  mistake left_given answer_value = sample / 2 ^ late
+  mistake interval_from_start answer_value = sample - sample / 2 ^ $5.value
+}
+
+# The first fall gives the half-life; the further time is another whole
+# number of half-lives, and not the same number again.
+Q -> "later" U integer_between(2, 6) integer_between(2, 3) integer_between(1, 4) integer_between(1, 8) when cost = 3 weight 2 {
+  cost = -3
+  kind = "later_count_rate"
+  let life = $3.value
+  let once = $4.value
+  let more = $5.value
+  let final = 5 * $6.value
+  require once != more
+  text = "The count rate of a radioactive source falls from [`" ++ str(final * 2 ^ (once + more)) ++ "`] to [`" ++ str(final * 2 ^ more) ++ "`] counts a second in [`"
+         ++ str(once * life) ++ "`] " ++ $2.span ++ ". What will it be after another [`" ++ str(more * life) ++ "`] " ++ $2.span ++ ", in counts a second?"
+  answer_value = final
+  mistake proportional_time answer_value = final * 2 ^ more * once / (2 ^ once * more)
+  mistake first_factor_again answer_value = final * 2 ^ more / 2 ^ once
+}
+
+prompt "{Q.text}"
+answer Q.answer_value
