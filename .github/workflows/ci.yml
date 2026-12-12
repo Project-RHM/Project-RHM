@@ -1,4 +1,5 @@
-# Two views of the project on every push and pull request:
+# Three views of the project, on every pull request, every push to main and
+# every release tag:
 #
 #   package      what `opam install rhema --with-test` does, from a clean
 #                export of generator/ (so a file that is ignored or untracked
@@ -13,11 +14,23 @@
 
 name: CI
 
+# A branch is checked through its pull request, not through the push as
+# well: running both starts every job twice for one commit, and the hosted
+# macOS runners are few enough that the extra jobs wait until GitHub gives
+# them up ("The job was not acquired by Runner of type hosted"), which marks
+# a run as failed although nothing in it failed.
 on:
   push:
-    branches: ["**"]
+    branches: [main]
     tags: ["v*"]
   pull_request:
+
+# A newer push to a pull request replaces the run of the older one. Runs on
+# main and on tags each get a group of their own, so none of them is ever
+# cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   package:
