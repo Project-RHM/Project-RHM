@@ -288,7 +288,8 @@ tools/check_latex_output.sh generator/_build/install/default/bin/rhema   # needs
 
 Several suites read a generated question back and recompute its answer
 independently of the grammar. CI runs these, and builds the package from a
-clean export on OCaml 4.14 and 5, on Linux and macOS.
+clean export on OCaml 4.14 and 5: on Linux for every pull request, and on
+macOS as well for every commit on `main` and every release tag.
 
 ## The classic pipeline
 
