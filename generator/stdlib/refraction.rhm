@@ -1,0 +1,253 @@
+# ==========================================================================
+#  Refraction of light
+#
+#  Light that passes from one transparent material into another: the
+#  speed of light in a material, a refractive index from a speed, the
+#  sine of the angle of refraction when light enters a material from
+#  air, the depth that a pool seems to have and the depth that it has,
+#  a refractive index from two sines, the sine of a critical angle,
+#  light that passes between two materials, the time that light loses in
+#  an optical fibre, the depth that the bottom of a tank seems to have
+#  when a block of glass lies on it, and light that passes between two materials whose
+#  speeds of light are given. It goes on from waves.rhm, lenses.rhm and
+#  inverse_trig.rhm.
+#
+#  Snell's law is used in the form n1 sin(i) = n2 sin(r), with the sines
+#  printed in the question, so no angle has to be found. Light travels
+#  at 300000 kilometres per second in air, whose refractive index is
+#  taken to be 1. Every refractive index is a fraction from 6/5 to 5/2
+#  for which that speed divided by the index is a whole number of
+#  kilometres per second. Answers are whole numbers or fractions.
+#
+#  Eight mistakes are looked for: turning a ratio over, multiplying by
+#  the refractive index where it is to be divided by and the other way
+#  round, taking the other material to be air, giving the whole time
+#  that light takes in a fibre or the time that it would take in air
+#  where the time it loses is wanted, leaving the thickness of a block of
+#  glass under a liquid as it is, and using the refractive index of the
+#  liquid for the block too. A mistaken sine of 1 or more is not listed: no
+#  student would give it.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the speed of light in a material, a refractive index from a
+#       speed, the sine of the angle of refraction from air, the depth
+#       that a pool seems to have or the depth that it has
+#    2  a refractive index from two sines, the sine of a critical angle,
+#       the sine of the angle of refraction between two materials
+#    3  the time that light loses in an optical fibre, the depth that the
+#       bottom of a tank with a block of glass seems to have, the sine of the
+#       angle of refraction from the speeds of light in two materials
+# ==========================================================================
+
+attribute cost = 2 split
+
+let light_speed = "Light travels at [`300000`] kilometres per second in air."
+
+mistake ratio_inverted "turns the ratio over"
+mistake index_multiplied "multiplies by the refractive index, where it is to be divided by"
+mistake index_divided "divides by the refractive index, where it is to be multiplied by"
+mistake air_assumed "takes the other material to be air"
+mistake whole_time_given "gives the whole time that the light takes in the fibre, not the time it loses"
+mistake air_time_given "gives the time that the light would take in air, not the time it loses"
+mistake lower_layer_unchanged "leaves the thickness of the block as it is"
+mistake one_index "uses the refractive index of the liquid for the block too"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A refractive index, from 6/5 to 5/2: 300000 divided by each is whole.
+synth index on I
+
+# A liquid and its refractive index, a fraction top / bottom.
+synth liquid on D
+synth top on D
+synth bottom on D
+
+# A glass and its refractive index, a fraction top / bottom.
+synth glass on G
+synth glass_top on G
+synth glass_bottom on G
+
+start Q
+
+I -> integer_between(1, 12) {
+  index = cond($1.value = 1, 6 / 5, cond($1.value = 2, 5 / 4, cond($1.value = 3, 4 / 3, cond($1.value = 4, 10 / 7,
+          cond($1.value = 5, 3 / 2, cond($1.value = 6, 8 / 5, cond($1.value = 7, 5 / 3, cond($1.value = 8, 12 / 7,
+          cond($1.value = 9, 15 / 8, cond($1.value = 10, 2, cond($1.value = 11, 12 / 5, 5 / 2)))))))))))
+}
+
+D -> integer_between(1, 3) {
+  liquid = cond($1.value = 1, "water", cond($1.value = 2, "glycerine", "a sugar solution"))
+  top = cond($1.value = 1, 4, cond($1.value = 2, 3, 7))
+  bottom = cond($1.value = 1, 3, cond($1.value = 2, 2, 5))
+}
+
+G -> integer_between(1, 3) {
+  glass = cond($1.value = 1, "crown glass", cond($1.value = 2, "flint glass", "dense flint glass"))
+  glass_top = cond($1.value = 1, 3, cond($1.value = 2, 8, 5))
+  glass_bottom = cond($1.value = 1, 2, cond($1.value = 2, 5, 3))
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# Light goes n times as slowly in a material of refractive index n as in
+# air.
+Q -> "speed" I when cost = 1 {
+  cost = -1
+  kind = "speed_in_material"
+  let n = $2.index
+  text = light_speed ++ " Find its speed in a material of refractive index [`" ++ number_latex(n) ++ "`], in kilometres per second."
+  answer_value = 300000 / n
+  mistake index_multiplied answer_value = 300000 * n
+}
+
+# The refractive index is the speed in air over the speed in the
+# material, which is 120000 to 250000 kilometres per second.
+Q -> "index" integer_between(24, 50) when cost = 1 {
+  cost = -1
+  kind = "index_from_speed"
+  let slow = 5000 * $2.value
+  text = light_speed ++ " In a liquid it travels at [`" ++ str(slow) ++ "`] kilometres per second. Find the refractive index of the liquid."
+  answer_value = 300000 / slow
+  mistake ratio_inverted answer_value = slow / 300000
+}
+
+# From air into a material of index n, sin(r) = sin(i) / n. The sine of
+# the angle of incidence is a tenth to nine tenths.
+Q -> "entering" I integer_between(1, 9) when cost = 1 {
+  cost = -1
+  kind = "refracted_sine"
+  let n = $2.index
+  let incidence = $3.value / 10
+  text = "Light passes from air into a material of refractive index [`" ++ number_latex(n) ++ "`]. The sine of the angle of incidence is [`" ++ number_latex(incidence)
+         ++ "`]. Find the sine of the angle of refraction."
+  answer_value = incidence / n
+  mistake index_multiplied answer_value = cond(incidence * n < 1, incidence * n, answer_value)
+}
+
+# Seen from straight above, a pool of depth d and refractive index n
+# seems to be d / n deep. The depth is a whole number of centimetres,
+# and so is the depth it seems to have.
+Q -> "pool" D integer_between(2, 30) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = cond($4.value = 0, "apparent_depth", "real_depth")
+  let n = $2.top / $2.bottom
+  let deep = $2.top * $3.value
+  let seems = $2.bottom * $3.value
+  text = "A pool is filled with " ++ $2.liquid ++ ", whose refractive index is [`" ++ number_latex(n) ++ "`]. Seen from straight above, "
+         ++ cond($4.value = 0, "how deep does the pool seem to be, if it is [`" ++ str(deep) ++ "`] centimetres deep? Give the answer in centimetres.",
+                               "the pool seems to be [`" ++ str(seems) ++ "`] centimetres deep. How deep is it, in centimetres?")
+  answer_value = cond($4.value = 0, seems, deep)
+  mistake index_multiplied answer_value = cond($4.value = 0, deep * n, answer_value)
+  mistake index_divided answer_value = cond($4.value = 0, answer_value, seems / n)
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# From air into the material, the index is sin(i) / sin(r). Both sines
+# are tenths, and the index is from 6/5 to 5/2.
+Q -> "sines" integer_between(2, 9) integer_between(1, 8) when cost = 2 {
+  cost = -2
+  kind = "index_from_sines"
+  let incidence = $2.value / 10
+  let refracted = $3.value / 10
+  require 5 * $2.value >= 6 * $3.value and 2 * $2.value <= 5 * $3.value
+  text = "Light passes from air into a block of a clear material. The sine of the angle of incidence is [`" ++ number_latex(incidence) ++ "`] and the sine of the angle of refraction is [`"
+         ++ number_latex(refracted) ++ "`]. Find the refractive index of the material."
+  answer_value = incidence / refracted
+  mistake ratio_inverted answer_value = refracted / incidence
+}
+
+# Light inside a material of index n1 that meets a material of smaller
+# index n2 cannot leave it at angles above the critical angle, whose
+# sine is n2 / n1. The other material is air or another material.
+Q -> "critical" I I integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = cond($4.value = 0, "critical_into_air", "critical_between")
+  let inside = $2.index
+  let outside = cond($4.value = 0, 1, $3.index)
+  require outside < inside
+  text = "Light travels inside a material of refractive index [`" ++ number_latex(inside) ++ "`] towards its boundary with "
+         ++ cond($4.value = 0, "air", "a material of refractive index [`" ++ number_latex(outside) ++ "`]")
+         ++ ". Find the sine of the critical angle."
+  answer_value = outside / inside
+  mistake air_assumed answer_value = 1 / inside
+}
+
+# Between two materials, n1 sin(i) = n2 sin(r); the sine of the angle of
+# refraction must stay below 1.
+Q -> "between" I I integer_between(1, 9) when cost = 2 weight 2 {
+  cost = -2
+  kind = "sine_between"
+  let first = $2.index
+  let second = $3.index
+  let incidence = $4.value / 10
+  require first != second and incidence * first < second
+  text = "Light passes from a material of refractive index [`" ++ number_latex(first) ++ "`] into a material of refractive index [`" ++ number_latex(second)
+         ++ "`]. The sine of the angle of incidence is [`" ++ number_latex(incidence) ++ "`]. Find the sine of the angle of refraction."
+  answer_value = incidence * first / second
+  mistake ratio_inverted answer_value = cond(incidence * second < first, incidence * second / first, answer_value)
+  mistake air_assumed answer_value = incidence / second
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# Light covers 3/10 of a metre a nanosecond in air and n times as slowly
+# in the fibre, so over L metres it loses 10 L (n - 1) / 3 nanoseconds.
+# The fibre is 3 to 60 metres long.
+Q -> "fibre" I integer_between(1, 20) when cost = 3 {
+  cost = -3
+  kind = "time_lost"
+  let n = $2.index
+  let long = 3 * $3.value
+  text = "Light travels at [`300000000`] metres per second in air. An optical fibre [`" ++ str(long) ++ "`] metres long has a refractive index of [`" ++ number_latex(n)
+         ++ "`]. How much longer does light take to pass along the fibre than to cover the same distance in air? Give the answer in nanoseconds."
+  answer_value = 10 * long * (n - 1) / 3
+  mistake whole_time_given answer_value = 10 * long * n / 3
+  mistake air_time_given answer_value = 10 * long / 3
+}
+
+# A block of glass lies on the bottom of a tank, under a liquid. Each
+# layer seems as deep as its own depth over its own index, so the bottom
+# seems to lie at the sum. Both depths, and the depths they seem to
+# have, are whole numbers of centimetres, and the answer is neither of
+# the two depths printed.
+Q -> "layers" D G integer_between(1, 10) integer_between(1, 10) when cost = 3 {
+  cost = -3
+  kind = "two_layers"
+  let upper = $2.top / $2.bottom
+  let lower = $3.glass_top / $3.glass_bottom
+  let upper_deep = $2.top * $4.value
+  let lower_deep = $3.glass_top * $5.value
+  let seems = $2.bottom * $4.value + $3.glass_bottom * $5.value
+  let one = (upper_deep + lower_deep) / upper
+  require (upper = lower or abs(one - seems) > seems / 100) and seems != upper_deep and seems != lower_deep
+  text = "A flat block of " ++ $3.glass ++ " [`" ++ str(lower_deep) ++ "`] centimetres thick, of refractive index [`" ++ number_latex(lower)
+         ++ "`], lies on the bottom of a tank. Above it the tank holds " ++ $2.liquid ++ " [`" ++ str(upper_deep) ++ "`] centimetres deep, of refractive index [`" ++ number_latex(upper)
+         ++ "`]. Seen from straight above, how far below the surface does the bottom of the tank seem to be? Give the answer in centimetres."
+  answer_value = seems
+  mistake lower_layer_unchanged answer_value = $2.bottom * $4.value + lower_deep
+  mistake one_index answer_value = one
+}
+
+# The indices go the other way round from the speeds, so between two
+# materials sin(r) = sin(i) times the second speed over the first.
+Q -> "speeds" I I integer_between(1, 9) when cost = 3 {
+  cost = -3
+  kind = "sine_from_speeds"
+  let first = 300000 / $2.index
+  let second = 300000 / $3.index
+  let incidence = $4.value / 10
+  require first != second and incidence * second < first
+  text = "Light travels at [`" ++ str(first) ++ "`] kilometres per second in one material and at [`" ++ str(second)
+         ++ "`] kilometres per second in another. It passes from the first material into the second, and the sine of the angle of incidence is [`"
+         ++ number_latex(incidence) ++ "`]. Find the sine of the angle of refraction."
+  answer_value = incidence * second / first
+  mistake ratio_inverted answer_value = cond(incidence * first < second, incidence * first / second, answer_value)
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

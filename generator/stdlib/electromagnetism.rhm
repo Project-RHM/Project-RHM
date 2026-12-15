@@ -1,0 +1,247 @@
+# ==========================================================================
+#  Magnetic forces, induction and transformers
+#
+#  Currents in magnetic fields and the voltages that a changing field
+#  makes: the force on a wire that carries a current across a field, the
+#  voltage or the turns of a transformer, the voltage across a rod that
+#  moves through a field, the current of a transformer, the voltage that
+#  a coil gives when the flux through it changes, the current that a
+#  moving rod drives round a circuit, the force on a wire at an angle to
+#  a field, the current of a transformer that is not wholly efficient,
+#  the power lost in a cable, and the force that keeps a rod moving
+#  through a field. It goes on from circuits.rhm, forces.rhm and
+#  units.rhm.
+#
+#  The force on a wire is B I L sin(angle), the voltage across a moving
+#  rod is B L v, the voltage of a coil is its turns times the change of
+#  flux over the time, and the voltages of an ideal transformer go as its
+#  turns while the powers on its two sides are equal. Sines are printed
+#  in the question, so no angle has to be found. Most fields are given
+#  in millitesla and most lengths in centimetres, with the answer in
+#  millinewtons, millivolts or milliamperes; the wire at an angle has its
+#  length in metres, and the rod that is pushed has its field in tesla
+#  and its length in metres. Answers are whole numbers or fractions.
+#
+#  Twelve mistakes are looked for: using centimetres as metres, turning
+#  a ratio over, using the rule for the voltages of a transformer where
+#  its currents are wanted, leaving out the turns of a coil, using the
+#  final flux where its change is wanted, giving the voltage where the
+#  current is wanted, leaving out the sine of the angle, leaving out the
+#  efficiency, dividing by the efficiency, giving the drop in voltage
+#  along a cable, using the voltage of the line where that drop is
+#  wanted, and leaving out the resistance of a circuit.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the force on a wire across a field, the voltage or the turns of
+#       a transformer, the voltage across a moving rod
+#    2  the current of a transformer, the voltage of a coil whose flux
+#       changes, the current that a moving rod drives, the force on a
+#       wire at an angle to a field
+#    3  the current of a transformer that is not wholly efficient, the
+#       power lost in a cable, the force that keeps a rod moving
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake centimetres_kept "uses a length in centimetres as if it were in metres"
+mistake ratio_inverted "turns the ratio over"
+mistake voltage_rule "uses the rule for the voltages, where the currents go the other way round"
+mistake turns_forgotten "leaves out the number of turns of the coil"
+mistake final_flux_used "uses the final flux, not the change of the flux"
+mistake emf_given "gives the voltage across the rod, not the current"
+mistake sine_forgotten "leaves out the sine of the angle"
+mistake efficiency_forgotten "leaves out the efficiency"
+mistake efficiency_divided "divides by the efficiency, where it is to be multiplied by"
+mistake voltage_drop_given "gives the drop in voltage along the cable, not the power lost"
+mistake line_voltage_used "uses the voltage of the line, where the drop in voltage along the cable is wanted"
+mistake resistance_forgotten "leaves the resistance of the circuit out"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+start Q
+
+# ---- Price 1 --------------------------------------------------------------
+
+# A field of b millitesla on a current of I amperes in L centimetres of
+# wire gives b I L / 100 millinewtons. The field is 10 to 500
+# millitesla, the wire 5 to 100 centimetres.
+Q -> "wire" integer_between(1, 50) integer_between(1, 20) integer_between(1, 20) when cost = 1 {
+  cost = -1
+  kind = "wire_force"
+  let field = 10 * $2.value
+  let current = $3.value
+  let long = 5 * $4.value
+  text = "A straight wire carries a current of [`" ++ str(current) ++ "`] ampere" ++ cond(current = 1, "", "s") ++ " at right angles across a magnetic field of [`" ++ str(field)
+         ++ "`] millitesla. Find the force on [`" ++ str(long) ++ "`] centimetres of the wire, in millinewtons."
+  answer_value = field * current * long / 100
+  mistake centimetres_kept answer_value = field * current * long
+}
+
+# The voltages of an ideal transformer go as its turns. Either the
+# voltage across the secondary coil is asked or its turns; the turns are
+# tens, and the voltage across each coil is a whole number of volts
+# for every ten turns, but not ten, with which the turns and the volts of
+# each coil would be the same numbers.
+Q -> "transformer" integer_between(1, 60) integer_between(1, 60) integer_between(1, 12) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = cond($5.value = 0, "secondary_voltage", "secondary_turns")
+  let primary_turns = 10 * $2.value
+  let secondary_turns = 10 * $3.value
+  let primary = $2.value * $4.value
+  let secondary = $3.value * $4.value
+  require primary_turns != secondary_turns
+  require $4.value != 10
+  text = "The primary coil of an ideal transformer has [`" ++ str(primary_turns) ++ "`] turns and is connected to an alternating voltage of [`" ++ str(primary) ++ "`] volt"
+         ++ cond(primary = 1, "", "s") ++ ". "
+         ++ cond($5.value = 0, "Its secondary coil has [`" ++ str(secondary_turns) ++ "`] turns. Find the voltage across the secondary coil, in volts.",
+                               "The voltage across its secondary coil is [`" ++ str(secondary) ++ "`] volt" ++ cond(secondary = 1, "", "s") ++ ". How many turns has the secondary coil?")
+  answer_value = cond($5.value = 0, secondary, secondary_turns)
+  mistake ratio_inverted answer_value = cond($5.value = 0, primary * primary_turns / secondary_turns, primary_turns * primary / secondary)
+}
+
+# A rod L centimetres long that moves at v metres per second across a
+# field of b millitesla has b L v / 100 millivolts across it.
+Q -> "rod" integer_between(1, 50) integer_between(1, 20) integer_between(1, 20) when cost = 1 {
+  cost = -1
+  kind = "rod_voltage"
+  let field = 10 * $2.value
+  let long = 5 * $3.value
+  let speed = $4.value
+  text = "A metal rod [`" ++ str(long) ++ "`] centimetres long moves at [`" ++ str(speed) ++ "`] metre" ++ cond(speed = 1, "", "s") ++ " per second at right angles across a magnetic field of [`"
+         ++ str(field) ++ "`] millitesla, and at right angles to its own length. Find the voltage across the ends of the rod, in millivolts."
+  answer_value = field * long * speed / 100
+  mistake centimetres_kept answer_value = field * long * speed
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# The power is the same on the two sides of an ideal transformer, so the
+# currents go the other way round from the voltages and from the turns.
+Q -> "currents" integer_between(1, 60) integer_between(1, 60) integer_between(1, 10) integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($5.value = 0, "current_from_voltages", "current_from_turns")
+  let primary = 10 * $2.value
+  let secondary = 10 * $3.value
+  let current = $4.value
+  require primary != secondary
+  text = "An ideal transformer takes a current of [`" ++ str(current) ++ "`] ampere" ++ cond(current = 1, "", "s") ++ " in its primary coil. "
+         ++ cond($5.value = 0, "The voltage across the primary coil is [`" ++ str(primary) ++ "`] volts and that across the secondary coil is [`" ++ str(secondary) ++ "`] volts.",
+                               "The primary coil has [`" ++ str(primary) ++ "`] turns and the secondary coil has [`" ++ str(secondary) ++ "`] turns.")
+         ++ " Find the current in the secondary coil, in amperes."
+  answer_value = current * primary / secondary
+  mistake ratio_inverted answer_value = cond($5.value = 0, current * secondary / primary, answer_value)
+  mistake voltage_rule answer_value = cond($5.value = 0, answer_value, current * secondary / primary)
+}
+
+# A coil of N turns whose flux changes by d milliwebers in t milliseconds
+# gives N d / t volts. The flux starts at 1 to 20 milliwebers and rises
+# by 1 to 20.
+Q -> "coil" integer_between(1, 50) integer_between(1, 20) integer_between(1, 20) integer_between(1, 50) when cost = 2 {
+  cost = -2
+  kind = "coil_voltage"
+  let turns = 10 * $2.value
+  let before = $3.value
+  let after = $3.value + $4.value
+  let time = $5.value
+  text = "A coil of [`" ++ str(turns) ++ "`] turns lies in a magnetic field. The flux through each turn rises steadily from [`" ++ str(before) ++ "`] milliweber" ++ cond(before = 1, "", "s")
+         ++ " to [`" ++ str(after) ++ "`] milliwebers in [`" ++ str(time) ++ "`] millisecond" ++ cond(time = 1, "", "s") ++ ". Find the voltage induced in the coil, in volts."
+  answer_value = turns * (after - before) / time
+  mistake turns_forgotten answer_value = (after - before) / time
+  mistake final_flux_used answer_value = turns * after / time
+}
+
+# The rod of price 1 slides along two rails joined by a resistance of R
+# ohms, so it drives b L v / (100 R) milliamperes round the circuit.
+Q -> "circuit" integer_between(1, 50) integer_between(1, 20) integer_between(1, 20) integer_between(2, 10) when cost = 2 {
+  cost = -2
+  kind = "rod_current"
+  let field = 10 * $2.value
+  let long = 5 * $3.value
+  let speed = $4.value
+  let resistance = $5.value
+  text = "A metal rod [`" ++ str(long) ++ "`] centimetres long slides at [`" ++ str(speed) ++ "`] metre" ++ cond(speed = 1, "", "s")
+         ++ " per second along two rails across a magnetic field of [`" ++ str(field) ++ "`] millitesla. The field, the rod and its motion are at right angles to each other. The rails are joined by a resistance of [`"
+         ++ str(resistance) ++ "`] ohms, and the rod and the rails have no resistance. Find the current in the circuit, in milliamperes."
+  answer_value = field * long * speed / (100 * resistance)
+  mistake emf_given answer_value = field * long * speed / 100
+  mistake centimetres_kept answer_value = field * long * speed / resistance
+}
+
+# At an angle to the field only the sine of the angle counts: b I L sin
+# millinewtons for L metres of wire in b millitesla.
+Q -> "angle" integer_between(1, 50) integer_between(1, 20) integer_between(1, 5) integer_between(1, 9) when cost = 2 {
+  cost = -2
+  kind = "wire_at_angle"
+  let field = 10 * $2.value
+  let current = $3.value
+  let long = $4.value
+  let sine = $5.value / 10
+  text = "A straight wire carries a current of [`" ++ str(current) ++ "`] ampere" ++ cond(current = 1, "", "s") ++ " through a magnetic field of [`" ++ str(field)
+         ++ "`] millitesla. The sine of the angle between the wire and the field is [`" ++ number_latex(sine) ++ "`]. Find the force on [`" ++ str(long)
+         ++ "`] metre" ++ cond(long = 1, "", "s") ++ " of the wire, in millinewtons."
+  answer_value = field * current * long * sine
+  mistake sine_forgotten answer_value = field * current * long
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# A transformer of efficiency e per cent gives out e/100 of the power it
+# takes in. The efficiency is 50 to 95 per cent, and the current in the
+# secondary coil is not that in the primary coil.
+Q -> "efficiency" integer_between(10, 19) integer_between(2, 24) integer_between(1, 10) integer_between(1, 48) when cost = 3 {
+  cost = -3
+  kind = "current_with_efficiency"
+  let share = 5 * $2.value
+  let primary = 10 * $3.value
+  let current = $4.value
+  let secondary = 5 * $5.value
+  require secondary != primary
+  require share * primary != 100 * secondary
+  text = "A transformer takes a current of [`" ++ str(current) ++ "`] ampere" ++ cond(current = 1, "", "s") ++ " from a supply of [`" ++ str(primary) ++ "`] volts, and its secondary coil gives [`"
+         ++ str(secondary) ++ "`] volts. The transformer is [`" ++ str(share) ++ "`] per cent efficient. Find the current in the secondary coil, in amperes."
+  answer_value = share * primary * current / (100 * secondary)
+  mistake efficiency_forgotten answer_value = primary * current / secondary
+  mistake efficiency_divided answer_value = 100 * primary * current / (share * secondary)
+}
+
+# A power of P kilowatts sent at V kilovolts takes P / V amperes, which
+# lose the square of the current times the resistance in the cable. The
+# current is 2 to 50 amperes.
+Q -> "cable" integer_between(2, 50) integer_between(1, 20) integer_between(1, 20) when cost = 3 {
+  cost = -3
+  kind = "power_lost"
+  let current = $2.value
+  let line = $3.value
+  let sent = current * line
+  let resistance = $4.value
+  text = "A power station sends [`" ++ str(sent) ++ "`] kilowatts along a cable at [`" ++ str(line) ++ "`] kilovolt" ++ cond(line = 1, "", "s") ++ ". The cable has a resistance of [`"
+         ++ str(resistance) ++ "`] ohm" ++ cond(resistance = 1, "", "s") ++ ". Find the power lost in the cable, in watts."
+  answer_value = current ^ 2 * resistance
+  mistake voltage_drop_given answer_value = current * resistance
+  mistake line_voltage_used answer_value = (1000 * line) ^ 2 / resistance
+}
+
+# A rod that moves at a steady speed must be pushed with the force that
+# the field puts on its current: B L times B L v / R. The field is a
+# tenth to nine tenths of a tesla and the rod a tenth of a metre to a
+# metre long.
+Q -> "pushed" integer_between(1, 9) integer_between(1, 10) integer_between(1, 20) integer_between(2, 10) when cost = 3 {
+  cost = -3
+  kind = "rod_force"
+  let field = $2.value / 10
+  let long = $3.value / 10
+  let speed = $4.value
+  let resistance = $5.value
+  text = "A metal rod [`" ++ number_latex(long) ++ "`] metre" ++ cond(long = 1, "", "s") ++ " long slides at a steady [`" ++ str(speed) ++ "`] metre" ++ cond(speed = 1, "", "s")
+         ++ " per second along two rails across a magnetic field of [`" ++ number_latex(field) ++ "`] tesla. The field, the rod and its motion are at right angles to each other. The rails are joined by a resistance of [`"
+         ++ str(resistance) ++ "`] ohms, and the rod and the rails have no resistance. Find the force that keeps the rod moving, in millinewtons."
+  answer_value = 1000 * (field * long) ^ 2 * speed / resistance
+  mistake resistance_forgotten answer_value = 1000 * (field * long) ^ 2 * speed
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

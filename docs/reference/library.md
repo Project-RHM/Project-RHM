@@ -20,7 +20,7 @@ make `x + 2x \cdot \sin x` cost at least 4.
 
 ## Mistakes
 
-Eighty-two grammars say what common mistakes lead to (chapter 9 of the tutorial).
+Eighty-five grammars say what common mistakes lead to (chapter 9 of the tutorial).
 `rhema run` lists them under each answer, and none of these grammars asks a
 question in which a mistake changes the working and still gives the right
 answer.
@@ -722,6 +722,38 @@ answer.
 | | `interval_from_start` | takes the whole sample to be there when the interval starts |
 | | `proportional_time` | lets the factor of the fall grow in proportion to the time |
 | | `first_factor_again` | divides by the first factor again, whatever the time |
+| `refraction.rhm` | `ratio_inverted` | turns the ratio over |
+| | `index_multiplied` | multiplies by the refractive index, where it is to be divided by |
+| | `index_divided` | divides by the refractive index, where it is to be multiplied by |
+| | `air_assumed` | takes the other material to be air |
+| | `whole_time_given` | gives the whole time that the light takes in the fibre, not the time it loses |
+| | `air_time_given` | gives the time that the light would take in air, not the time it loses |
+| | `lower_layer_unchanged` | leaves the thickness of the block as it is |
+| | `one_index` | uses the refractive index of the liquid for the block too |
+| `electromagnetism.rhm` | `centimetres_kept` | uses a length in centimetres as if it were in metres |
+| | `ratio_inverted` | turns the ratio over |
+| | `voltage_rule` | uses the rule for the voltages, where the currents go the other way round |
+| | `turns_forgotten` | leaves out the number of turns of the coil |
+| | `final_flux_used` | uses the final flux, not the change of the flux |
+| | `emf_given` | gives the voltage across the rod, not the current |
+| | `sine_forgotten` | leaves out the sine of the angle |
+| | `efficiency_forgotten` | leaves out the efficiency |
+| | `efficiency_divided` | divides by the efficiency, where it is to be multiplied by |
+| | `voltage_drop_given` | gives the drop in voltage along the cable, not the power lost |
+| | `line_voltage_used` | uses the voltage of the line, where the drop in voltage along the cable is wanted |
+| | `resistance_forgotten` | leaves the resistance of the circuit out |
+| `solutions.rhm` | `cm3_kept` | uses a volume in cubic centimetres as if it were in litres |
+| | `molar_mass_multiplied` | multiplies by the molar mass, where it is to be divided by |
+| | `molar_mass_divided` | divides by the molar mass, where it is to be multiplied by |
+| | `ratio_inverted` | turns the ratio over |
+| | `water_as_total` | takes the water that is added to be the whole volume |
+| | `total_given` | gives the whole volume of the diluted solution, not the water to add |
+| | `moles_given` | gives the amount in moles, not the mass |
+| | `concentrations_averaged` | takes the mean of the two concentrations |
+| | `concentrations_added` | adds the two concentrations |
+| | `reacting_ratio_forgotten` | takes one mole of the acid to react with one mole of the base |
+| | `factors_added` | divides by the dilution factor times the number of dilutions |
+| | `grams_per_litre_given` | gives the mass of the substance in a litre, not the amount in moles |
 
 The mistakes of `calculus.rhm` concern its derivative questions; an
 integral question lists none. `power_term_by_term` is declared in

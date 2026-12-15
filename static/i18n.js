@@ -159,6 +159,7 @@
         'Units and conversions':'单位与换算', 'Waves and sound':'波与声', 'Gas laws':'气体定律',
         'Heat and temperature':'热与温度',
         'Density, pressure and floating':'密度、压强与浮力', 'Logarithmic scales':'对数标度', 'Radioactive decay':'放射性衰变',
+        'Refraction of light':'光的折射', 'Magnetic forces, induction and transformers':'磁场力、电磁感应与变压器', 'Solutions and dilution':'溶液与稀释',
         'Arithmetic and algebra':'算术与代数', 'Logic and sets':'逻辑与集合',
         'Calculus and sequences':'微积分与数列', 'Vectors and linear algebra':'向量与线性代数',
         'Other topics':'其他题型', 'No matching question types':'没有匹配的题型',
