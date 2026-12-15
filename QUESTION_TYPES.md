@@ -150,6 +150,9 @@ attribute, or by the budget.
 | `fluids.rhm` | 1 a density or the mass of a liquid, the pressure under a crate or the force of a pressure, the pressure that a depth of liquid gives; 2 the pressure under the surface or the depth for a pressure, the force or the rise of the large piston of a press, the pull in a string that holds a stone under water, the share of a floating block that is under the surface, the height of a liquid that balances a column of water; 3 the force of a press from the diameters of its pistons, the density of a stone from its weight in air and in water, the greatest load of a raft | 2 | Numeric |
 | `logarithmic_scales.rhm` | 1 the decibels between two sounds or the factor between their powers, the pH of a solution, the octaves between two notes or the note so many octaves up; 2 the level of several machines, the level at another distance, the pH of a diluted solution, the hydrogen ions of two solutions, the distance between two marks of a logarithmic axis, the number halfway between two marks, the brightness of two stars; 3 the number of machines for a level, the hydrogen ions in a volume of a solution, the energy or the movement of two earthquakes, the power that a sound brings | 2 | Numeric |
 | `radioactivity.rhm` | 1 the fraction of a sample that is left, the mass that is left, a half-life from two count rates, the protons or the neutrons of a nucleus after an alpha or a beta particle; 2 the time until a part has decayed, an activity at an earlier time, the reading of a counter with a background, the alpha particles of a chain of decays; 3 the beta particles of a chain of decays, the ratio of two substances in one sample, the mass that decays between two times, a count rate at a later time | 2 | Numeric |
+| `refraction.rhm` | 1 the speed of light in a material, a refractive index from a speed, the sine of the angle of refraction from air, the depth that a pool seems to have or the depth that it has; 2 a refractive index from two sines, the sine of a critical angle, the sine of the angle of refraction between two materials; 3 the time that light loses in an optical fibre, the depth that the bottom of a tank seems to have when a block of glass lies on it, the sine of the angle of refraction from two speeds of light | 2 | Numeric |
+| `electromagnetism.rhm` | 1 the force on a wire across a magnetic field, the voltage or the turns of a transformer, the voltage across a moving rod; 2 the current of a transformer, the voltage of a coil whose flux changes, the current that a moving rod drives, the force on a wire at an angle to a field; 3 the current of a transformer that is not wholly efficient, the power lost in a cable, the force that keeps a rod moving | 2 | Numeric |
+| `solutions.rhm` | 1 the concentration of a solution or the amount of substance in it, the amount of substance in a mass or the mass of an amount; 2 the concentration of a diluted solution, the water to add for a concentration, the mass that makes a solution, the concentration of two solutions that are mixed; 3 the concentration found by a titration, a solution diluted again and again, the concentration from the mass dissolved | 2 | Numeric |
 <!-- --8<-- [end:tables] -->
 
 ## The five general types added on this branch
@@ -1682,9 +1685,56 @@ Each grammar has a test written apart from it, which reads the numbers back from
 
 The tests found no wrong answer and no mistake too near the right answer. They found these in the first version of the grammars, all put right: in `fluids.rhm` a stone of 22 kilograms and 2 litres for which two listed mistakes gave one value (1 of the 189 stones), which is not asked now; and in `logarithmic_scales.rhm` three forms that asked for the very number that the printed rule states, two stars 5 magnitudes apart (18 of 31 questions), two solutions 1 apart on the pH scale (16 of 52) and the machines for 10 decibels more (7 of 21), none of which is asked now. The test of `radioactivity.rhm` found nothing to put right. A sweep of 20,000 questions at each price before the tests, and the grading in the renderer, found nothing.
 
+## The twenty-third batch: refraction, electromagnetism, solutions
+
+Three more fixed-form grammars with a default budget of 2, built answer
+first wherever there is something to find. None needed a change to the
+engine, and all three declare mistakes.
+
+- **Refraction of light** (`refraction.rhm`) goes on from `waves.rhm`,
+  `lenses.rhm` and `inverse_trig.rhm`: light that passes from one
+  transparent material into another. The speed of light in a material
+  and a refractive index from a speed, the sine of the angle of
+  refraction, the depth that a pool seems to have and the depth that it
+  has, a refractive index from two sines, the sine of a critical angle,
+  light that passes between two materials, the time that light loses in
+  an optical fibre, a tank with a block of glass on its bottom, and two
+  materials given by their speeds of light. Snell's law is used with the
+  sines printed in the question, so no angle has to be found, and every
+  refractive index is a fraction for which the speed of light in the
+  material is a whole number of kilometres per second.
+- **Magnetic forces, induction and transformers**
+  (`electromagnetism.rhm`) goes on from `circuits.rhm`, `forces.rhm` and
+  `units.rhm`: the force on a wire that carries a current across a
+  field, the voltage, the turns and the current of an ideal transformer,
+  the voltage across a rod that moves through a field and the current it
+  drives, the voltage of a coil whose flux changes, a wire at an angle to
+  a field, a transformer that is not wholly efficient, the power lost in
+  a cable, and the force that keeps a rod moving. Fields in millitesla
+  and lengths in centimetres are part of the questions, and so is using
+  them as if they were tesla and metres.
+- **Solutions and dilution** (`solutions.rhm`) goes on from
+  `proportion.rhm`, `units.rhm` and `logarithmic_scales.rhm`: the
+  concentration of a solution and the amount of substance in it, the
+  amount in a mass, a solution that is diluted, the water to add for a
+  concentration, the mass that makes a solution, two solutions that are
+  mixed, a titration with hydrochloric or sulfuric acid, a solution
+  diluted again and again, and the concentration from the mass
+  dissolved. Every question that needs a molar mass prints it.
+
+```
+cost 3   an optical fibre 30 metres long of refractive index 3/2: the nanoseconds light loses   50
+cost 3   434 kilowatts sent at 14 kilovolts along a cable of 19 ohms: the watts lost         18259
+cost 3   6 moles per litre diluted 4 times, 1 part made up to 2: millimoles per litre       375
+```
+
+Each grammar has a test written apart from it, which reads the numbers back from the printed question and finds the answer again in its own way: a refraction by Fermat's principle, the light crossing each boundary where its time is least, found by bisection, with a critical angle as the quickest path along the boundary and a depth that seems shallower by a ray traced through each surface and taken back below the eye; a force on a wire by the cross product of the wire and the field, a moving rod by the change of the flux through the growing circuit, a transformer by the voltage of one turn added once per turn and by the power that is the same on both sides, and every unit turned into SI units and back; and a solution by a beaker into which a solution is poured one cubic centimetre at a time, each bringing its share of the concentration, while water brings nothing, with every molar mass found again from the formula of the substance. No closed formula of the grammars is used. The mistaken answers are found again from what each mistake says, by really doing the faulty step, and each has to be far enough from the right answer for WeBWorK to tell them apart, which is checked on every combination of numbers of every form.
+
+The tests found no wrong answer and no mistake too near the right answer. They found these in the first version of the grammars, all put right: answers that could be read off the question, which are not asked now, in `refraction.rhm` a tank whose bottom seems to lie at one of the two depths printed (65 of 779 combinations), in `electromagnetism.rhm` a transformer of one volt for every turn, whose turns and volts are the same numbers (1 in 12 of its questions), and one whose efficiency cancels the ratio of its voltages, so that the two currents are equal (590 of 110,400 combinations), and in `solutions.rhm` a solution whose concentration is halved, for which the water to add is the volume printed (100 of 900), and a whole litre, whose amount and concentration are one number (20 of 400 in each of two forms); and two rules that turned sound questions away, glycerine over crown glass, which have the same refractive index, and a titration with sulfuric acid of equal volumes, both of which are asked now. A sweep of 20,000 questions at each price before the tests, and the grading in the renderer, found nothing.
+
 ## Mistakes the library looks for
 
-Eighty-two grammars say what common mistakes lead to. `rhema run` lists them
+Eighty-five grammars say what common mistakes lead to. `rhema run` lists them
 under each answer, and none of these grammars asks a question in which a
 mistake changes the working and still gives the right answer (section 9 of
 `RHEMA_LANGUAGE_EXTENSIONS.md`).
@@ -2386,6 +2436,38 @@ mistake changes the working and still gives the right answer (section 9 of
 | | `interval_from_start` | takes the whole sample to be there when the interval starts |
 | | `proportional_time` | lets the factor of the fall grow in proportion to the time |
 | | `first_factor_again` | divides by the first factor again, whatever the time |
+| `refraction.rhm` | `ratio_inverted` | turns the ratio over |
+| | `index_multiplied` | multiplies by the refractive index, where it is to be divided by |
+| | `index_divided` | divides by the refractive index, where it is to be multiplied by |
+| | `air_assumed` | takes the other material to be air |
+| | `whole_time_given` | gives the whole time that the light takes in the fibre, not the time it loses |
+| | `air_time_given` | gives the time that the light would take in air, not the time it loses |
+| | `lower_layer_unchanged` | leaves the thickness of the block as it is |
+| | `one_index` | uses the refractive index of the liquid for the block too |
+| `electromagnetism.rhm` | `centimetres_kept` | uses a length in centimetres as if it were in metres |
+| | `ratio_inverted` | turns the ratio over |
+| | `voltage_rule` | uses the rule for the voltages, where the currents go the other way round |
+| | `turns_forgotten` | leaves out the number of turns of the coil |
+| | `final_flux_used` | uses the final flux, not the change of the flux |
+| | `emf_given` | gives the voltage across the rod, not the current |
+| | `sine_forgotten` | leaves out the sine of the angle |
+| | `efficiency_forgotten` | leaves out the efficiency |
+| | `efficiency_divided` | divides by the efficiency, where it is to be multiplied by |
+| | `voltage_drop_given` | gives the drop in voltage along the cable, not the power lost |
+| | `line_voltage_used` | uses the voltage of the line, where the drop in voltage along the cable is wanted |
+| | `resistance_forgotten` | leaves the resistance of the circuit out |
+| `solutions.rhm` | `cm3_kept` | uses a volume in cubic centimetres as if it were in litres |
+| | `molar_mass_multiplied` | multiplies by the molar mass, where it is to be divided by |
+| | `molar_mass_divided` | divides by the molar mass, where it is to be multiplied by |
+| | `ratio_inverted` | turns the ratio over |
+| | `water_as_total` | takes the water that is added to be the whole volume |
+| | `total_given` | gives the whole volume of the diluted solution, not the water to add |
+| | `moles_given` | gives the amount in moles, not the mass |
+| | `concentrations_averaged` | takes the mean of the two concentrations |
+| | `concentrations_added` | adds the two concentrations |
+| | `reacting_ratio_forgotten` | takes one mole of the acid to react with one mole of the base |
+| | `factors_added` | divides by the dilution factor times the number of dilutions |
+| | `grams_per_litre_given` | gives the mass of the substance in a litre, not the amount in moles |
 
 An integral question of `calculus.rhm`, a modulus question of `complex.rhm`
 and a factoring question list none: their answers are not computed from the

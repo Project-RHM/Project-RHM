@@ -84,6 +84,7 @@ TITLES = {
     "units": "Units and conversions", "waves": "Waves and sound", "gas_laws": "Gas laws",
     "heat": "Heat and temperature",
     "fluids": "Density, pressure and floating", "logarithmic_scales": "Logarithmic scales", "radioactivity": "Radioactive decay",
+    "refraction": "Refraction of light", "electromagnetism": "Magnetic forces, induction and transformers", "solutions": "Solutions and dilution",
 }
 
 

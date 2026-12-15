@@ -391,6 +391,20 @@ is announced one version before the removal.
   2, uses the existing builtins only, and has a test that recomputes its
   answers from the printed question. All three declare mistakes,
   fifty-four in all. The library now has 131 files.
+- **Three more question types (a twenty-third batch).**
+  `refraction.rhm` (the speed of light in a material, Snell's law with
+  the sines printed, the depth that a pool seems to have, a critical
+  angle, the time that light loses in an optical fibre, a tank with a
+  block of glass on its bottom), `electromagnetism.rhm` (the force on a
+  wire in a field, the voltages, turns and currents of a transformer, a
+  rod that moves through a field, a coil whose flux changes, a
+  transformer that is not wholly efficient, the power lost in a cable)
+  and `solutions.rhm` (concentration and amount of substance, molar mass,
+  dilution, mixing, a titration, a solution diluted again and again).
+  Each has fixed forms at prices 1 to 3 and a default budget of 2, uses
+  the existing builtins only, and has a test that recomputes its answers
+  from the printed question. All three declare mistakes, thirty-two
+  in all. The library now has 134 files.
 - **Changed.** `--count` with a negative number is an error of the command
   line (status 2); it was `rhema: error: List.init`. The "not run through
   WeBWorK" line of the summary is said only where PG was written. In the

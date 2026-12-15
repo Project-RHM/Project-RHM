@@ -1,0 +1,235 @@
+# ==========================================================================
+#  Solutions: concentration and dilution
+#
+#  The amount of a substance dissolved in a volume of water: the
+#  concentration of a solution or the amount of substance in it, the
+#  amount of substance in a mass or the mass of an amount, a solution
+#  that is diluted, the water to add to reach a concentration, the mass
+#  of a substance that makes a solution, two solutions that are mixed, a
+#  titration, a solution that is diluted again and again, and the
+#  concentration of a solution from the mass dissolved. It goes on from
+#  proportion.rhm, units.rhm and logarithmic_scales.rhm.
+#
+#  Concentrations are in moles per litre, volumes in cubic centimetres (a
+#  litre is 1000 of them) and masses in grams. Every question that needs
+#  a molar mass prints it: sodium hydroxide 40, potassium hydroxide 56,
+#  sodium carbonate 106, copper sulfate 160 and glucose 180 grams per
+#  mole. Answers are whole numbers or fractions.
+#
+#  Twelve mistakes are looked for: using cubic centimetres as litres,
+#  multiplying by the molar mass where it is to be divided by and the
+#  other way round, turning a ratio over, taking the water that is added
+#  to be the whole volume, giving the whole volume where the water to add
+#  is wanted, giving an amount in moles where a mass is wanted, taking the
+#  mean of two concentrations, adding them, letting one mole of an acid
+#  react with one mole of a base whatever the equation says, dividing by
+#  the dilution factor times the number of dilutions, and giving the mass
+#  of substance in a litre where the amount in moles is wanted.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the concentration of a solution or the amount of substance in it,
+#       the amount of substance in a mass or the mass of an amount
+#    2  the concentration of a diluted solution, the water to add for a
+#       concentration, the mass that makes a solution, the concentration
+#       of two solutions that are mixed
+#    3  the concentration found by a titration, a solution diluted again
+#       and again, the concentration from the mass dissolved
+# ==========================================================================
+
+attribute cost = 2 split
+
+let litre = " A litre is [`1000`] cubic centimetres."
+
+mistake cm3_kept "uses a volume in cubic centimetres as if it were in litres"
+mistake molar_mass_multiplied "multiplies by the molar mass, where it is to be divided by"
+mistake molar_mass_divided "divides by the molar mass, where it is to be multiplied by"
+mistake ratio_inverted "turns the ratio over"
+mistake water_as_total "takes the water that is added to be the whole volume"
+mistake total_given "gives the whole volume of the diluted solution, not the water to add"
+mistake moles_given "gives the amount in moles, not the mass"
+mistake concentrations_averaged "takes the mean of the two concentrations"
+mistake concentrations_added "adds the two concentrations"
+mistake reacting_ratio_forgotten "takes one mole of the acid to react with one mole of the base"
+mistake factors_added "divides by the dilution factor times the number of dilutions"
+mistake grams_per_litre_given "gives the mass of the substance in a litre, not the amount in moles"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A substance and its molar mass, in grams per mole.
+synth substance on S
+synth molar on S
+
+start Q
+
+S -> integer_between(1, 5) {
+  substance = cond($1.value = 1, "sodium hydroxide", cond($1.value = 2, "potassium hydroxide", cond($1.value = 3, "sodium carbonate", cond($1.value = 4, "copper sulfate", "glucose"))))
+  molar = cond($1.value = 1, 40, cond($1.value = 2, 56, cond($1.value = 3, 106, cond($1.value = 4, 160, 180))))
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# The amount of substance is the concentration times the volume in
+# litres. The concentration is a tenth to 2 moles per litre and the
+# volume 50 to 950 cubic centimetres: a whole litre is not asked, since
+# its amount and its concentration are one number. Either the
+# concentration is asked or the amount.
+Q -> "concentration" integer_between(1, 20) integer_between(1, 19) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = cond($4.value = 0, "concentration_found", "amount_found")
+  let strength = $2.value / 10
+  let room = 50 * $3.value
+  let amount = strength * room / 1000
+  text = cond($4.value = 0, "A solution of [`" ++ str(room) ++ "`] cubic centimetres holds [`" ++ number_latex(amount) ++ "`] mole" ++ cond(amount = 1, "", "s") ++ " of salt."
+                            ++ litre ++ " Find the concentration of the solution, in moles per litre.",
+                            "Find the amount of salt in [`" ++ str(room) ++ "`] cubic centimetres of a solution of [`" ++ number_latex(strength) ++ "`] mole" ++ cond(strength = 1, "", "s")
+                            ++ " per litre, in moles." ++ litre)
+  answer_value = cond($4.value = 0, strength, amount)
+  mistake cm3_kept answer_value = cond($4.value = 0, amount / room, strength * room)
+}
+
+# The amount of substance is the mass over the molar mass, and the mass
+# is the amount times the molar mass. The amount is half a mole to 10
+# moles, so every mass is a whole number of grams.
+Q -> "mass" S integer_between(1, 20) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = cond($4.value = 0, "amount_from_mass", "mass_from_amount")
+  let amount = $3.value / 2
+  let grams = $2.molar * amount
+  text = "The molar mass of " ++ $2.substance ++ " is [`" ++ str($2.molar) ++ "`] grams per mole. "
+         ++ cond($4.value = 0, "Find the amount of substance in [`" ++ str(grams) ++ "`] grams of " ++ $2.substance ++ ", in moles.",
+                               "Find the mass of [`" ++ number_latex(amount) ++ "`] mole" ++ cond(amount = 1, "", "s") ++ " of " ++ $2.substance ++ ", in grams.")
+  answer_value = cond($4.value = 0, amount, grams)
+  mistake molar_mass_multiplied answer_value = cond($4.value = 0, grams * $2.molar, answer_value)
+  mistake molar_mass_divided answer_value = cond($4.value = 0, answer_value, amount / $2.molar)
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# Water does not change the amount of substance, so the concentration
+# falls as the volume grows. The solution is made up to a volume, or a
+# volume of water is added to it.
+Q -> "diluted" integer_between(2, 20) integer_between(1, 10) integer_between(1, 20) integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($5.value = 0, "made_up_to", "water_added")
+  let strength = $2.value / 10
+  let room = 10 * $3.value
+  let water = 10 * $4.value
+  let whole = room + water
+  text = "[`" ++ str(room) ++ "`] cubic centimetres of a solution of [`" ++ number_latex(strength) ++ "`] mole" ++ cond(strength = 1, "", "s") ++ " per litre "
+         ++ cond($5.value = 0, "are made up to [`" ++ str(whole) ++ "`] cubic centimetres with water.",
+                               "are mixed with [`" ++ str(water) ++ "`] cubic centimetres of water.")
+         ++ " Find the concentration of the diluted solution, in moles per litre."
+  answer_value = strength * room / whole
+  mistake ratio_inverted answer_value = cond($5.value = 0, strength * whole / room, answer_value)
+  mistake water_as_total answer_value = cond($5.value = 0, answer_value, strength * room / water)
+}
+
+# To fall to a fraction 1/f of its concentration a solution is made up
+# to f times its volume, so f - 1 times its volume of water is added.
+# Halving is not asked: its answer is the volume printed.
+Q -> "water" integer_between(1, 10) integer_between(3, 10) integer_between(1, 10) when cost = 2 {
+  cost = -2
+  kind = "water_to_add"
+  let weak = $2.value / 10
+  let strong = $3.value * weak
+  let room = 10 * $4.value
+  text = "A solution has a concentration of [`" ++ number_latex(strong) ++ "`] mole" ++ cond(strong = 1, "", "s") ++ " per litre. How much water must be added to [`" ++ str(room)
+         ++ "`] cubic centimetres of it to bring its concentration down to [`" ++ number_latex(weak) ++ "`] mole" ++ cond(weak = 1, "", "s") ++ " per litre? Give the answer in cubic centimetres."
+  answer_value = room * (strong / weak - 1)
+  mistake total_given answer_value = room * strong / weak
+}
+
+# The mass is the concentration times the volume in litres times the
+# molar mass.
+Q -> "make" S integer_between(1, 20) integer_between(1, 10) when cost = 2 {
+  cost = -2
+  kind = "mass_to_dissolve"
+  let strength = $3.value / 10
+  let room = 50 * $4.value
+  text = "The molar mass of " ++ $2.substance ++ " is [`" ++ str($2.molar) ++ "`] grams per mole. Find the mass of " ++ $2.substance ++ " that is needed to make [`" ++ str(room)
+         ++ "`] cubic centimetres of a solution of [`" ++ number_latex(strength) ++ "`] mole" ++ cond(strength = 1, "", "s") ++ " per litre, in grams." ++ litre
+  answer_value = strength * room * $2.molar / 1000
+  mistake cm3_kept answer_value = strength * room * $2.molar
+  mistake moles_given answer_value = strength * room / 1000
+}
+
+# Mixed, two solutions of one substance add their amounts and their
+# volumes. A mean of the two concentrations within 1% of the answer is
+# not asked, unless the two volumes are equal and the mean is the answer.
+Q -> "mixed" integer_between(1, 20) integer_between(1, 20) integer_between(1, 10) integer_between(1, 10) when cost = 2 {
+  cost = -2
+  kind = "mixed_concentration"
+  let first = $2.value / 10
+  let second = $3.value / 10
+  let first_room = 10 * $4.value
+  let second_room = 10 * $5.value
+  let mixed = (first * first_room + second * second_room) / (first_room + second_room)
+  let mean = (first + second) / 2
+  require first != second and (first_room = second_room or abs(mean - mixed) > mixed / 100)
+  text = "[`" ++ str(first_room) ++ "`] cubic centimetres of a solution of [`" ++ number_latex(first) ++ "`] mole" ++ cond(first = 1, "", "s") ++ " per litre are mixed with [`"
+         ++ str(second_room) ++ "`] cubic centimetres of a solution of the same substance of [`" ++ number_latex(second) ++ "`] mole" ++ cond(second = 1, "", "s")
+         ++ " per litre. Find the concentration of the mixture, in moles per litre."
+  answer_value = mixed
+  mistake concentrations_averaged answer_value = mean
+  mistake concentrations_added answer_value = first + second
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# At the end of a titration the base holds r times the moles of the acid
+# that was run in, where one mole of the acid reacts with r moles of the
+# base: 1 for hydrochloric acid, 2 for sulfuric acid. Equal volumes of
+# hydrochloric acid and the base are not asked, since the answer would
+# be the concentration printed.
+Q -> "titration" integer_between(1, 20) integer_between(2, 10) integer_between(2, 10) integer_between(1, 2) when cost = 3 {
+  cost = -3
+  kind = cond($5.value = 1, "titration_one_to_one", "titration_one_to_two")
+  let strength = $2.value / 10
+  let acid = 5 * $3.value
+  let base = 5 * $4.value
+  let reacting = $5.value
+  require acid != base or reacting = 2
+  text = "In a titration [`" ++ str(acid) ++ "`] cubic centimetres of " ++ cond(reacting = 1, "hydrochloric", "sulfuric") ++ " acid of concentration [`" ++ number_latex(strength) ++ "`] mole"
+         ++ cond(strength = 1, "", "s") ++ " per litre neutralise [`" ++ str(base) ++ "`] cubic centimetres of a solution of sodium hydroxide. One mole of the acid reacts with [`"
+         ++ str(reacting) ++ "`] mole" ++ cond(reacting = 1, "", "s") ++ " of sodium hydroxide. Find the concentration of the sodium hydroxide solution, in moles per litre."
+  answer_value = reacting * strength * acid / base
+  mistake reacting_ratio_forgotten answer_value = strength * acid / base
+  mistake ratio_inverted answer_value = reacting * strength * base / acid
+}
+
+# Each dilution makes 1 part of the solution up to f parts, so k of them
+# divide its concentration by f to the power k. The answer is asked in
+# millimoles per litre.
+Q -> "serial" integer_between(1, 10) integer_between(1, 3) integer_between(2, 4) when cost = 3 {
+  cost = -3
+  kind = "serial_dilution"
+  let strength = $2.value
+  let factor = cond($3.value = 1, 2, cond($3.value = 2, 5, 10))
+  let times = $4.value
+  text = "A solution of [`" ++ str(strength) ++ "`] mole" ++ cond(strength = 1, "", "s") ++ " per litre is diluted [`" ++ str(times) ++ "`] times over: each time [`1`] cubic centimetre of the solution is made up to [`"
+         ++ str(factor) ++ "`] cubic centimetres with water. Find the concentration of the last solution, in millimoles per litre. A mole is [`1000`] millimoles."
+  answer_value = 1000 * strength / factor ^ times
+  mistake factors_added answer_value = 1000 * strength / (factor * times)
+}
+
+# The amount is the mass over the molar mass, and the concentration that
+# amount over the volume in litres. The mass is 2 to 100 grams.
+Q -> "dissolved" S integer_between(1, 50) integer_between(1, 20) when cost = 3 {
+  cost = -3
+  kind = "concentration_from_mass"
+  let grams = 2 * $3.value
+  let room = 50 * $4.value
+  text = "[`" ++ str(grams) ++ "`] grams of " ++ $2.substance ++ " are dissolved in water to make [`" ++ str(room) ++ "`] cubic centimetres of solution. The molar mass of " ++ $2.substance ++ " is [`"
+         ++ str($2.molar) ++ "`] grams per mole." ++ litre ++ " Find the concentration of the solution, in moles per litre."
+  answer_value = 1000 * grams / ($2.molar * room)
+  mistake cm3_kept answer_value = grams / ($2.molar * room)
+  mistake grams_per_litre_given answer_value = 1000 * grams / room
+  mistake molar_mass_multiplied answer_value = 1000 * grams * $2.molar / room
+}
+
+prompt "{Q.text}"
+answer Q.answer_value
