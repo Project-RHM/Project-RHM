@@ -5,8 +5,8 @@
 three steps: install opam, let opam set itself up, and ask it for `rhema`.
 You do not need to know OCaml, and nothing here asks you to write any.
 
-The steps are for Linux and macOS, where `rhema` is built and tested on every
-change. On Windows, install
+The steps are for Linux and macOS, where `rhema` is built and tested before
+every release. On Windows, install
 [WSL](https://learn.microsoft.com/windows/wsl/install) and follow the Linux
 steps inside it.
 

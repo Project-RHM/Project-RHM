@@ -4,7 +4,8 @@
 #   package      what `opam install rhema --with-test` does, from a clean
 #                export of generator/ (so a file that is ignored or untracked
 #                by mistake fails here, not in the opam repository), on the
-#                oldest and the newest supported OCaml, on Linux and macOS.
+#                oldest and the newest supported OCaml, on Linux and, for
+#                pushes to main and release tags, on macOS as well.
 #   development  the whole tree as a developer builds it: the classic
 #                generator too, every test, and the Python checks that drive
 #                the rhema command through the web app and the tools.
@@ -33,13 +34,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # A pull request is built on Linux only. GitHub's hosted macOS runners are
+  # short often enough that a macOS job of a pull request may never start,
+  # and GitHub then marks the whole run as failed although every job that
+  # ran passed. macOS is still built on every push to main and every
+  # release tag, so a change that breaks only there shows up as soon as it
+  # is merged, and before it is released.
   package:
     name: package (OCaml ${{ matrix.ocaml }}, ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest", "macos-latest"]') }}
         ocaml: ["4.14", "5"]
     steps:
       - uses: actions/checkout@v4
