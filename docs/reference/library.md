@@ -20,7 +20,7 @@ make `x + 2x \cdot \sin x` cost at least 4.
 
 ## Mistakes
 
-Eighty-five grammars say what common mistakes lead to (chapter 9 of the tutorial).
+Eighty-eight grammars say what common mistakes lead to (chapter 9 of the tutorial).
 `rhema run` lists them under each answer, and none of these grammars asks a
 question in which a mistake changes the working and still gives the right
 answer.
@@ -754,6 +754,39 @@ answer.
 | | `reacting_ratio_forgotten` | takes one mole of the acid to react with one mole of the base |
 | | `factors_added` | divides by the dilution factor times the number of dilutions |
 | | `grams_per_litre_given` | gives the mass of the substance in a litre, not the amount in moles |
+| `projectiles.rhm` | `sine_cosine_swapped` | exchanges the sine and the cosine of the angle |
+| | `whole_flight_given` | gives the time of the whole flight, not the time to the top |
+| | `time_to_top_given` | gives the time to the top, not the time of the whole flight |
+| | `half_forgotten` | leaves out the half in the distance fallen, one half of g t squared |
+| | `gravity_forgotten` | leaves out gravity |
+| | `vertical_given` | gives the upward part of the velocity, not the speed at the top |
+| | `speed_used` | uses the whole speed for the motion along the ground |
+| | `cliff_ignored` | leaves the cliff out, as if the ball landed at the height it started from |
+| `electrostatics.rhm` | `not_squared` | divides by the distance, where its square is wanted |
+| | `centimetres_kept` | uses a distance in centimetres as if it were in metres |
+| | `prefixes_ignored` | uses millinewtons and microcoulombs as if they were newtons and coulombs |
+| | `direction_reversed` | lets the force grow as the charges move apart |
+| | `squared_distance` | divides the potential by the square of the distance, as for a field |
+| | `millimetres_kept` | uses a distance in millimetres as if it were in metres |
+| | `voltage_used` | uses the voltage between the plates, where the field is wanted |
+| | `forces_added` | adds the two forces, though they push opposite ways |
+| | `other_charge` | gives the distance from the other charge |
+| | `not_rooted` | does not take the square root of the ratio of the charges |
+| | `square_given` | gives the square of the speed |
+| | `energy_given` | gives the energy that the charge gains, not its speed |
+| `stoichiometry.rhm` | `subscripts_ignored` | counts each element of the formula once, leaving out the small numbers |
+| | `ratio_ignored` | leaves out the numbers in front of the formulas, as if the substances reacted one to one |
+| | `ratio_inverted` | turns the ratio of the equation over |
+| | `divided_for_multiplied` | divides by the volume of a mole, where it is to be multiplied by |
+| | `multiplied_for_divided` | multiplies by the volume of a mole, where it is to be divided by |
+| | `dm3_kept` | leaves the volume in cubic decimetres |
+| | `masses_in_ratio` | puts the masses, not the amounts in moles, in the ratio of the equation |
+| | `wrong_molar_mass` | divides the mass by the molar mass of the gas, not of the substance weighed |
+| | `reactant_mass_used` | divides by the mass of the reactant, not by the mass of product expected |
+| | `excess_used` | works from the reactant that is in excess, not from the one that runs out |
+| | `whole_excess_given` | gives the whole mass of the reactant in excess, not the mass left over |
+| | `yield_forgotten` | leaves out the yield |
+| | `yield_divided` | divides by the yield, where it is to be multiplied by |
 
 The mistakes of `calculus.rhm` concern its derivative questions; an
 integral question lists none. `power_term_by_term` is declared in

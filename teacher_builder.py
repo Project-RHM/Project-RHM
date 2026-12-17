@@ -85,6 +85,7 @@ TITLES = {
     "heat": "Heat and temperature",
     "fluids": "Density, pressure and floating", "logarithmic_scales": "Logarithmic scales", "radioactivity": "Radioactive decay",
     "refraction": "Refraction of light", "electromagnetism": "Magnetic forces, induction and transformers", "solutions": "Solutions and dilution",
+    "projectiles": "Projectiles", "electrostatics": "Electric charges and fields", "stoichiometry": "Reacting quantities",
 }
 
 

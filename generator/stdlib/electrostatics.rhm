@@ -1,0 +1,241 @@
+# ==========================================================================
+#  Electric charges and fields
+#
+#  Charges at rest and the fields they make: the force between two
+#  charges, the field of a charge, a field from the force on a charge,
+#  the force when two charges move apart or closer, the potential of a
+#  charge, the field between two charged plates and the force it puts on
+#  a charge, the net force on a charge between two others, the point
+#  between two charges where the field is zero, and the speed that a
+#  charge gains across a voltage. It goes on from electromagnetism.rhm,
+#  forces.rhm and circuits.rhm.
+#
+#  Every question that needs the constant of Coulomb's law prints it as
+#  9 times 10 to the 9 newton square metres per square coulomb. Charges
+#  are in microcoulombs, so two charges of q1 and q2 microcoulombs r
+#  centimetres apart push each other with 90 q1 q2 / r^2 newtons, and a
+#  charge of q microcoulombs gives a field of 9000 q / r^2 newtons per
+#  coulomb and a potential of 9000 q / r volts r metres away. Every
+#  charge is positive. Answers are whole numbers or fractions.
+#
+#  Twelve mistakes are looked for: leaving the distance unsquared,
+#  using centimetres as metres, using millinewtons and microcoulombs as
+#  if they were newtons and coulombs, letting a force grow as the charges
+#  move apart, dividing a potential by the square of the distance as for
+#  a field, using millimetres as metres, using the voltage where the
+#  field is wanted, adding two forces that push opposite ways, giving a
+#  distance from the other charge, not taking a square root, and giving
+#  the square of a speed or the energy gained where the speed is wanted.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the force between two charges, the field of a charge, a field
+#       from the force on a charge
+#    2  the force when two charges move apart or closer, the potential
+#       of a charge, the field between two plates or the force it puts
+#       on a charge
+#    3  the net force on a charge between two others, the point where
+#       the field of two charges is zero, the speed a charge gains across
+#       a voltage
+# ==========================================================================
+
+attribute cost = 2 split
+
+let coulomb = " Take the constant of Coulomb's law to be [`9 \\times 10^{9}`] newton square metres per square coulomb."
+
+mistake not_squared "divides by the distance, where its square is wanted"
+mistake centimetres_kept "uses a distance in centimetres as if it were in metres"
+mistake prefixes_ignored "uses millinewtons and microcoulombs as if they were newtons and coulombs"
+mistake direction_reversed "lets the force grow as the charges move apart"
+mistake squared_distance "divides the potential by the square of the distance, as for a field"
+mistake millimetres_kept "uses a distance in millimetres as if it were in metres"
+mistake voltage_used "uses the voltage between the plates, where the field is wanted"
+mistake forces_added "adds the two forces, though they push opposite ways"
+mistake other_charge "gives the distance from the other charge"
+mistake not_rooted "does not take the square root of the ratio of the charges"
+mistake square_given "gives the square of the speed"
+mistake energy_given "gives the energy that the charge gains, not its speed"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+start Q
+
+# ---- Price 1 --------------------------------------------------------------
+
+# Two charges of q1 and q2 microcoulombs r centimetres apart push each
+# other with 90 q1 q2 / r^2 newtons. An answer that is one of the numbers
+# printed is not asked.
+Q -> "force" integer_between(1, 10) integer_between(1, 10) integer_between(1, 30) when cost = 1 {
+  cost = -1
+  kind = "coulomb_force"
+  let first = $2.value
+  let second = $3.value
+  let apart = $4.value
+  let push = 90 * first * second / apart ^ 2
+  require push != first and push != second and push != apart
+  text = "Two small charges of [`" ++ str(first) ++ "`] and [`" ++ str(second) ++ "`] microcoulombs are [`" ++ str(apart) ++ "`] centimetre" ++ cond(apart = 1, "", "s")
+         ++ " apart." ++ coulomb ++ " Find the force between them, in newtons."
+  answer_value = push
+  mistake not_squared answer_value = 9 * first * second / (10 * apart)
+  mistake centimetres_kept answer_value = 9 * first * second / (1000 * apart ^ 2)
+}
+
+# A charge of q microcoulombs gives a field of 9000 q / r^2 newtons per
+# coulomb r metres away.
+Q -> "field" integer_between(1, 20) integer_between(2, 10) when cost = 1 {
+  cost = -1
+  kind = "field_of_charge"
+  let charge = $2.value
+  let away = $3.value
+  text = "Find the strength of the electric field [`" ++ str(away) ++ "`] metres from a small charge of [`" ++ str(charge) ++ "`] microcoulomb" ++ cond(charge = 1, "", "s")
+         ++ ", in newtons per coulomb." ++ coulomb
+  answer_value = 9000 * charge / away ^ 2
+  mistake not_squared answer_value = 9000 * charge / away
+}
+
+# A field is the force on a charge over the charge: F millinewtons on q
+# microcoulombs is 1000 F / q newtons per coulomb. A force and a charge
+# that are the same number are not asked, since the answer would then be
+# 1000 whatever the numbers.
+Q -> "measured" integer_between(1, 50) integer_between(2, 20) when cost = 1 {
+  cost = -1
+  kind = "field_from_force"
+  let push = $2.value
+  let charge = $3.value
+  require push != charge
+  text = "A charge of [`" ++ str(charge) ++ "`] microcoulombs feels a force of [`" ++ str(push) ++ "`] millinewton" ++ cond(push = 1, "", "s")
+         ++ " in an electric field. Find the strength of the field, in newtons per coulomb."
+  answer_value = 1000 * push / charge
+  mistake prefixes_ignored answer_value = push / charge
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# The force goes as one over the square of the distance: m times as far
+# apart, it is m^2 times weaker; m times as near, m^2 times stronger.
+# An answer that is one of the numbers printed is not asked.
+Q -> "moved" integer_between(1, 30) integer_between(2, 5) integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = cond($4.value = 0, "moved_apart", "moved_closer")
+  let push = 2 * $2.value
+  let times = $3.value
+  require $4.value = 1 or push != times ^ 3
+  text = "Two small charges push each other apart with a force of [`" ++ str(push) ++ "`] newtons. They are moved until they are "
+         ++ cond($4.value = 0, "[`" ++ str(times) ++ "`] times as far apart as before.", "[`" ++ number_latex(1 / times) ++ "`] as far apart as before.")
+         ++ " Find the force between them now, in newtons."
+  answer_value = cond($4.value = 0, push / times ^ 2, push * times ^ 2)
+  mistake not_squared answer_value = cond($4.value = 0, push / times, push * times)
+  mistake direction_reversed answer_value = cond($4.value = 0, push * times ^ 2, push / times ^ 2)
+}
+
+# The potential of a charge of q microcoulombs r metres away is
+# 9000 q / r volts.
+Q -> "potential" integer_between(1, 20) integer_between(2, 10) when cost = 2 {
+  cost = -2
+  kind = "potential_of_charge"
+  let charge = $2.value
+  let away = $3.value
+  text = "Find the electric potential [`" ++ str(away) ++ "`] metres from a small charge of [`" ++ str(charge) ++ "`] microcoulomb" ++ cond(charge = 1, "", "s")
+         ++ ", in volts, taking the potential to be zero far away." ++ coulomb
+  answer_value = 9000 * charge / away
+  mistake squared_distance answer_value = 9000 * charge / away ^ 2
+}
+
+# Between two plates V volts apart and d millimetres from each other the
+# field is 1000 V / d volts per metre, and on a charge of q
+# microcoulombs it puts q V / d millinewtons. Either the field is asked
+# or the force. An answer that is one of the numbers printed is not asked.
+# For the field, the voltage used in its place is the printed voltage, so
+# that mistake is listed for the force alone.
+Q -> "plates" integer_between(1, 50) integer_between(2, 20) integer_between(1, 10) integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($5.value = 0, "field_between_plates", "force_between_plates")
+  let volts = 10 * $2.value
+  let gap = $3.value
+  let charge = $4.value
+  let force = charge * volts / gap
+  require $5.value = 0 or (force != charge and force != volts and force != gap)
+  text = "Two flat metal plates [`" ++ str(gap) ++ "`] millimetres apart are held at a voltage of [`" ++ str(volts) ++ "`] volts. "
+         ++ cond($5.value = 0, "Find the strength of the field between them, in volts per metre.",
+                               "Find the force of the field between them on a charge of [`" ++ str(charge) ++ "`] microcoulomb" ++ cond(charge = 1, "", "s") ++ ", in millinewtons.")
+  answer_value = cond($5.value = 0, 1000 * volts / gap, charge * volts / gap)
+  mistake millimetres_kept answer_value = cond($5.value = 0, volts / gap, charge * volts / (1000 * gap))
+  mistake voltage_used answer_value = cond($5.value = 0, answer_value, charge * volts / 1000)
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# A charge between two others is pushed away from each, so the net force
+# is the difference of the two pushes. The two pushes are never equal,
+# and a question is not asked where a listed mistake would be within 1%
+# of the answer or two of them would be one number. An answer that is
+# one of the numbers printed is not asked.
+Q -> "between" integer_between(1, 10) integer_between(1, 10) integer_between(1, 10) integer_between(1, 10) integer_between(1, 10) when cost = 3 {
+  cost = -3
+  kind = "net_force"
+  let outer_one = $2.value
+  let middle = $3.value
+  let outer_two = $4.value
+  let near = $5.value
+  let far = $6.value
+  let from_left = 90 * outer_one * middle / near ^ 2
+  let from_right = 90 * outer_two * middle / far ^ 2
+  require from_left != from_right and near != far
+  let net = abs(from_left - from_right)
+  require net != outer_one and net != middle and net != outer_two and net != near and net != far
+  let unsquared = abs(9 * outer_one * middle / (10 * near) - 9 * outer_two * middle / (10 * far))
+  require from_left + from_right - net > net / 100
+  require outer_one * far = outer_two * near or (abs(unsquared - net) > net / 100 and unsquared != from_left + from_right)
+  text = "Three small charges lie on a straight line: [`" ++ str(outer_one) ++ "`] microcoulomb" ++ cond(outer_one = 1, "", "s") ++ ", then [`" ++ str(near) ++ "`] centimetre" ++ cond(near = 1, "", "s")
+         ++ " to the right of it [`" ++ str(middle) ++ "`] microcoulomb" ++ cond(middle = 1, "", "s") ++ ", then [`" ++ str(far) ++ "`] centimetre" ++ cond(far = 1, "", "s")
+         ++ " further to the right [`" ++ str(outer_two) ++ "`] microcoulomb" ++ cond(outer_two = 1, "", "s") ++ "." ++ coulomb ++ " Find the size of the net force on the middle charge, in newtons."
+  answer_value = net
+  mistake forces_added answer_value = from_left + from_right
+  mistake not_squared answer_value = cond(outer_one * far = outer_two * near, answer_value, unsquared)
+}
+
+# Between two charges of a^2 p and b^2 p microcoulombs (a+b) s centimetres
+# apart, the fields cancel a s centimetres from the first, where the
+# distances go as the square roots of the charges. An answer that is one
+# of the numbers printed is not asked.
+Q -> "zero" integer_between(1, 4) integer_between(1, 4) integer_between(1, 5) integer_between(1, 10) when cost = 3 {
+  cost = -3
+  kind = "zero_field_point"
+  let first = $2.value ^ 2 * $4.value
+  let second = $3.value ^ 2 * $4.value
+  let apart = ($2.value + $3.value) * $5.value
+  require $2.value != $3.value and $2.value * $5.value != first and $2.value * $5.value != second
+  text = "Two small charges of [`" ++ str(first) ++ "`] and [`" ++ str(second) ++ "`] microcoulombs are [`" ++ str(apart)
+         ++ "`] centimetres apart. How far from the charge of [`" ++ str(first) ++ "`] microcoulomb" ++ cond(first = 1, "", "s")
+         ++ ", on the line between them, is the electric field zero? Give the answer in centimetres."
+  answer_value = $2.value * $5.value
+  mistake not_rooted answer_value = apart * first / (first + second)
+  mistake other_charge answer_value = $3.value * $5.value
+}
+
+# A charge of q microcoulombs and m milligrams that starts at rest gains
+# q V microjoules across V volts, so (1/2) m v^2 = q V. The mass is a
+# multiple of twice the charge so that the voltage is whole. A charge of
+# 1 microcoulomb and 2 milligrams is not asked: its energy in microjoules
+# would be the square of its speed. An answer that is one of the numbers
+# printed is not asked.
+Q -> "speed" integer_between(2, 30) integer_between(1, 10) integer_between(1, 5) when cost = 3 {
+  cost = -3
+  kind = "speed_gained"
+  let fast = $2.value
+  let charge = $3.value
+  let mass = 2 * charge * $4.value
+  let volts = $4.value * fast ^ 2
+  require charge * $4.value != 1 and fast != charge and fast != mass
+  text = "A small particle of mass [`" ++ str(mass) ++ "`] milligrams carries a charge of [`" ++ str(charge) ++ "`] microcoulomb" ++ cond(charge = 1, "", "s")
+         ++ ". It starts at rest and is pushed by an electric field across a voltage of [`" ++ str(volts) ++ "`] volts in empty space. Find its speed at the end, in metres per second."
+  answer_value = fast
+  mistake square_given answer_value = fast ^ 2
+  mistake energy_given answer_value = charge * volts
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

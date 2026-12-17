@@ -405,6 +405,20 @@ is announced one version before the removal.
   the existing builtins only, and has a test that recomputes its answers
   from the printed question. All three declare mistakes, thirty-two
   in all. The library now has 134 files.
+- **Three more question types (a twenty-fourth batch).**
+  `projectiles.rhm` (a ball launched at an angle: the parts of its
+  velocity, the time to the top and the greatest height, the time of
+  flight and how far it goes, its height at a given time, a launch from
+  a cliff, a ball that hits a wall), `electrostatics.rhm` (Coulomb's
+  law, the field and the potential of a charge, two charged plates, the
+  net force on a charge between two others, the point where the field
+  of two charges is zero, the speed a charge gains across a voltage) and
+  `stoichiometry.rhm` (molar masses, the moles and masses that an
+  equation sets, gas volumes, percentage yield, the reactant that runs
+  out). Each has fixed forms at prices 1 to 3 and a default budget of 2,
+  uses the existing builtins only, and has a test that recomputes its
+  answers from the printed question. All three declare mistakes,
+  thirty-three in all. The library now has 137 files.
 - **Changed.** `--count` with a negative number is an error of the command
   line (status 2); it was `rhema: error: List.init`. The "not run through
   WeBWorK" line of the summary is said only where PG was written. In the
