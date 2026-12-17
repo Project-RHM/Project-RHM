@@ -1,0 +1,212 @@
+# ==========================================================================
+#  Projectiles
+#
+#  A ball launched at an angle and the curve it follows: a part of its
+#  velocity, the time it takes to reach the top, its greatest height, its
+#  speed at the top, the time of its whole flight, how far it goes, its
+#  height at a given time, the time and the distance to the ground below
+#  a cliff, and the height at which it hits a wall. It goes on from
+#  kinematics.rhm, which throws straight up and horizontally, and from
+#  forces.rhm and trigonometry.rhm.
+#
+#  Air resistance is left out and gravity is taken to be 10 metres per
+#  second each second. A launch is given either by the two parts of its
+#  velocity or by its speed and the sine and cosine of its angle above
+#  the horizontal, taken from the triangles 3, 4, 5 and 5, 12, 13, so
+#  every part of the velocity is a whole number. Answers are whole
+#  numbers or fractions.
+#
+#  Eight mistakes are looked for: exchanging the sine and the cosine,
+#  giving the time of the whole flight where the time to the top is
+#  wanted and the other way round, leaving out the half in a distance
+#  fallen, leaving out gravity, giving the upward part of the velocity
+#  where the speed at the top is wanted, using the whole speed for the
+#  motion along the ground, and leaving the cliff out. A height at or
+#  below the ground is not listed.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  a part of the velocity, the time to the top, the greatest height,
+#       the speed at the top
+#    2  the time of the whole flight, how far the ball goes, its height at
+#       a given time
+#    3  the time or the distance to the ground below a cliff, the height
+#       at which the ball hits a wall
+# ==========================================================================
+
+attribute cost = 2 split
+
+let gravity = " Take gravity to be [`10`] metres per second each second, and leave out the resistance of the air."
+
+mistake sine_cosine_swapped "exchanges the sine and the cosine of the angle"
+mistake whole_flight_given "gives the time of the whole flight, not the time to the top"
+mistake time_to_top_given "gives the time to the top, not the time of the whole flight"
+mistake half_forgotten "leaves out the half in the distance fallen, one half of g t squared"
+mistake gravity_forgotten "leaves out gravity"
+mistake vertical_given "gives the upward part of the velocity, not the speed at the top"
+mistake speed_used "uses the whole speed for the motion along the ground"
+mistake cliff_ignored "leaves the cliff out, as if the ball landed at the height it started from"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A launch: its speed, the sine and the cosine of its angle above the
+# horizontal, and the two parts of its velocity, from the triangles
+# 3, 4, 5 and 5, 12, 13.
+synth speed on L
+synth sine on L
+synth cosine on L
+synth ground_part on L
+synth upward_part on L
+synth launch on L
+
+start Q
+
+L -> integer_between(1, 4) integer_between(1, 10) {
+  let side = cond($1.value <= 2, 5, 13)
+  let step = cond($1.value <= 2, $2.value, 1 + ($2.value - 1) % 4)
+  let first = cond($1.value = 1, 3, cond($1.value = 2, 4, cond($1.value = 3, 5, 12)))
+  let second = cond($1.value = 1, 4, cond($1.value = 2, 3, cond($1.value = 3, 12, 5)))
+  speed = side * step
+  sine = first / side
+  cosine = second / side
+  ground_part = second * step
+  upward_part = first * step
+  launch = "A ball is launched from level ground at [`" ++ str(side * step) ++ "`] metres per second, at an angle above the horizontal whose sine is [`"
+           ++ number_latex(first / side) ++ "`] and whose cosine is [`" ++ number_latex(second / side) ++ "`]."
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# The part of the velocity along the ground is the speed times the
+# cosine, the upward part the speed times the sine.
+Q -> "part" L integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = cond($3.value = 0, "horizontal_part", "vertical_part")
+  text = $2.launch ++ cond($3.value = 0, " Find the part of its velocity along the ground, in metres per second.", " Find the upward part of its velocity, in metres per second.")
+  answer_value = cond($3.value = 0, $2.ground_part, $2.upward_part)
+  mistake sine_cosine_swapped answer_value = cond($3.value = 0, $2.upward_part, $2.ground_part)
+}
+
+# The upward part of the velocity falls by 10 every second, so it is
+# zero after a tenth of it in seconds. It is a multiple of 5 metres per
+# second, from 5 to 60.
+Q -> "top" integer_between(5, 30) integer_between(1, 12) when cost = 1 {
+  cost = -1
+  kind = "time_to_top"
+  let across = $2.value
+  let up = 5 * $3.value
+  text = "A ball is launched from level ground with a velocity of [`" ++ str(across) ++ "`] metres per second along the ground and [`" ++ str(up) ++ "`] metres per second upwards."
+         ++ gravity ++ " How long does it take to reach the top of its path, in seconds?"
+  answer_value = up / 10
+  mistake whole_flight_given answer_value = 2 * up / 10
+}
+
+# At the top the upward part of the velocity is gone, so the greatest
+# height is its square over twice gravity.
+Q -> "height" integer_between(5, 30) integer_between(2, 30) when cost = 1 {
+  cost = -1
+  kind = "greatest_height"
+  let across = $2.value
+  let up = 2 * $3.value
+  text = "A ball is launched from level ground with a velocity of [`" ++ str(across) ++ "`] metres per second along the ground and [`" ++ str(up) ++ "`] metres per second upwards."
+         ++ gravity ++ " Find the greatest height that it reaches, in metres."
+  answer_value = up ^ 2 / 20
+  mistake half_forgotten answer_value = up ^ 2 / 10
+}
+
+# At the top only the part along the ground is left.
+Q -> "fastest" L when cost = 1 {
+  cost = -1
+  kind = "speed_at_top"
+  text = $2.launch ++ gravity ++ " Find its speed at the top of its path, in metres per second."
+  answer_value = $2.ground_part
+  mistake vertical_given answer_value = $2.upward_part
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# On level ground the ball lands after twice the time to the top.
+Q -> "flight" L when cost = 2 {
+  cost = -2
+  kind = "time_of_flight"
+  text = $2.launch ++ gravity ++ " How long is it in the air, in seconds?"
+  answer_value = 2 * $2.upward_part / 10
+  mistake time_to_top_given answer_value = $2.upward_part / 10
+  mistake sine_cosine_swapped answer_value = 2 * $2.ground_part / 10
+}
+
+# How far it goes is its part of the velocity along the ground times the
+# time of its flight.
+Q -> "range" L when cost = 2 {
+  cost = -2
+  kind = "range"
+  text = $2.launch ++ gravity ++ " How far from where it started does it land, in metres?"
+  answer_value = $2.ground_part * 2 * $2.upward_part / 10
+  mistake time_to_top_given answer_value = $2.ground_part * $2.upward_part / 10
+  mistake speed_used answer_value = $2.speed * 2 * $2.upward_part / 10
+}
+
+# After t seconds the ball is u t - 5 t^2 above the ground, where u is the
+# upward part of its velocity; t is a whole number of seconds before it
+# lands.
+Q -> "when" L integer_between(1, 10) when cost = 2 weight 2 {
+  cost = -2
+  kind = "height_at_time"
+  let time = $3.value
+  let up = $2.upward_part
+  require 5 * time < up
+  let above = up * time - 5 * time ^ 2
+  text = $2.launch ++ gravity ++ " How high above the ground is it [`" ++ str(time) ++ "`] second" ++ cond(time = 1, "", "s") ++ " after it is launched, in metres?"
+  answer_value = above
+  mistake gravity_forgotten answer_value = up * time
+  mistake half_forgotten answer_value = cond(up * time - 10 * time ^ 2 > 0, up * time - 10 * time ^ 2, answer_value)
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# Launched from the top of a cliff the ball lands after T seconds, where
+# u T - 5 T^2 is minus the height of the cliff. T is a whole number of
+# seconds, later than the time at which the ball comes back down to the
+# height it started from; either the time is asked or the distance along
+# the ground. The cliff is more than a metre high, and the distance is not
+# the height of the cliff.
+Q -> "cliff" L integer_between(1, 12) integer_between(0, 1) when cost = 3 weight 2 {
+  cost = -3
+  kind = cond($4.value = 0, "cliff_time", "cliff_distance")
+  let up = $2.upward_part
+  let level = 2 * up / 10
+  let time = $3.value
+  require 5 * time > up
+  let high = 5 * time ^ 2 - up * time
+  require high > 1
+  require $4.value = 0 or $2.ground_part * time != high
+  text = "A ball is launched from the top of a cliff [`" ++ str(high) ++ "`] metres high at [`" ++ str($2.speed) ++ "`] metres per second, at an angle above the horizontal whose sine is [`"
+         ++ number_latex($2.sine) ++ "`] and whose cosine is [`" ++ number_latex($2.cosine) ++ "`]. It lands on the level ground at the foot of the cliff." ++ gravity
+         ++ cond($4.value = 0, " How long is it in the air, in seconds?", " How far from the foot of the cliff does it land, in metres?")
+  answer_value = cond($4.value = 0, time, $2.ground_part * time)
+  mistake cliff_ignored answer_value = cond($4.value = 0, level, $2.ground_part * level)
+}
+
+# A wall D metres away is reached after D over the part of the velocity
+# along the ground, and the ball is then u t - 5 t^2 high; the wall is
+# reached while the ball is still in the air.
+Q -> "wall" L integer_between(1, 10) when cost = 3 {
+  cost = -3
+  kind = "wall_height"
+  let time = $3.value
+  let up = $2.upward_part
+  require 5 * time < up
+  let far = $2.ground_part * time
+  let above = up * time - 5 * time ^ 2
+  require above != far
+  text = $2.launch ++ " A tall wall stands [`" ++ str(far) ++ "`] metres away from where it is launched." ++ gravity ++ " How high up the wall does the ball hit it, in metres?"
+  answer_value = above
+  mistake gravity_forgotten answer_value = up * time
+  mistake half_forgotten answer_value = cond(up * time - 10 * time ^ 2 > 0, up * time - 10 * time ^ 2, answer_value)
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

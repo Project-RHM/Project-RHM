@@ -1,0 +1,283 @@
+# ==========================================================================
+#  Reacting quantities
+#
+#  The amounts of substance that an equation sets: the molar mass of a
+#  compound from its formula, the moles of one substance from the moles
+#  of another, the volume of a gas from its moles and the other way
+#  round, the mass of a product from the mass of a reactant, the volume
+#  of a gas made from a mass, the percentage yield of a reaction, the
+#  mass of product from the reactant that runs out or the mass of the
+#  other reactant left over, and the mass made at a given yield. It goes
+#  on from solutions.rhm, proportion.rhm and units.rhm.
+#
+#  Every question prints the equation it uses and the molar masses or
+#  the relative atomic masses it needs. A mole of any gas takes up 24
+#  cubic decimetres at room temperature and pressure, as each question
+#  about a gas says. Every mass printed is a whole number of grams.
+#  Answers are whole numbers or fractions.
+#
+#  Thirteen mistakes are looked for: counting each element of a formula
+#  once, reacting one to one whatever the equation says, turning the
+#  ratio of the equation over, dividing by the volume of a mole where it
+#  is to be multiplied by and the other way round, leaving a volume in
+#  cubic decimetres, putting masses in the ratio of the equation,
+#  dividing by the molar mass of the gas, dividing by the mass of the
+#  reactant for a yield, working from the reactant in excess, giving the
+#  whole of the reactant in excess, leaving out the yield, and dividing
+#  by it. A yield above 100 per cent is not listed.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the molar mass of a compound, the moles of a substance from the
+#       moles of another, the volume of a gas from its moles or its moles
+#       from its volume
+#    2  the mass of a product from the mass of a reactant, the volume of
+#       a gas made from a mass, the percentage yield
+#    3  the mass of product from the reactant that runs out or the mass
+#       of the other reactant left, the mass made at a given yield
+# ==========================================================================
+
+attribute cost = 2 split
+
+let molar_volume = " A mole of any gas takes up [`24`] cubic decimetres at room temperature and pressure."
+
+mistake subscripts_ignored "counts each element of the formula once, leaving out the small numbers"
+mistake ratio_ignored "leaves out the numbers in front of the formulas, as if the substances reacted one to one"
+mistake ratio_inverted "turns the ratio of the equation over"
+mistake divided_for_multiplied "divides by the volume of a mole, where it is to be multiplied by"
+mistake multiplied_for_divided "multiplies by the volume of a mole, where it is to be divided by"
+mistake dm3_kept "leaves the volume in cubic decimetres"
+mistake masses_in_ratio "puts the masses, not the amounts in moles, in the ratio of the equation"
+mistake wrong_molar_mass "divides the mass by the molar mass of the gas, not of the substance weighed"
+mistake reactant_mass_used "divides by the mass of the reactant, not by the mass of product expected"
+mistake excess_used "works from the reactant that is in excess, not from the one that runs out"
+mistake whole_excess_given "gives the whole mass of the reactant in excess, not the mass left over"
+mistake yield_forgotten "leaves out the yield"
+mistake yield_divided "divides by the yield, where it is to be multiplied by"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A substance that reacts and one that the reaction makes: the equation,
+# the name, the number in front of the formula and the molar mass of
+# each, and whether the second is a gas.
+synth equation on P
+synth source on P
+synth source_count on P
+synth source_molar on P
+synth target on P
+synth target_count on P
+synth target_molar on P
+synth target_gas on P
+
+# A reaction of two reactants and its product, with the number in front
+# of each formula and each molar mass.
+synth reaction on T
+synth one on T
+synth one_count on T
+synth one_molar on T
+synth two on T
+synth two_count on T
+synth two_molar on T
+synth made on T
+synth made_count on T
+synth made_molar on T
+
+# A compound: its name, its formula, the relative atomic masses of its
+# elements as text, its molar mass, and the sum of the atomic masses
+# with each element counted once.
+synth compound on C
+synth formula on C
+synth atomic on C
+synth molar on C
+synth once on C
+
+# A gas, by name.
+synth gas_name on G
+
+start Q
+
+P -> integer_between(1, 14) {
+  equation = cond($1.value = 1, "2\\,\\mathrm{Mg} + \\mathrm{O_2} \\rightarrow 2\\,\\mathrm{MgO}", cond($1.value = 2, "2\\,\\mathrm{Mg} + \\mathrm{O_2} \\rightarrow 2\\,\\mathrm{MgO}", cond($1.value = 3, "\\mathrm{CaCO_3} \\rightarrow \\mathrm{CaO} + \\mathrm{CO_2}", cond($1.value = 4, "\\mathrm{CaCO_3} \\rightarrow \\mathrm{CaO} + \\mathrm{CO_2}", cond($1.value = 5, "\\mathrm{N_2} + 3\\,\\mathrm{H_2} \\rightarrow 2\\,\\mathrm{NH_3}", cond($1.value = 6, "\\mathrm{N_2} + 3\\,\\mathrm{H_2} \\rightarrow 2\\,\\mathrm{NH_3}", cond($1.value = 7, "2\\,\\mathrm{H_2} + \\mathrm{O_2} \\rightarrow 2\\,\\mathrm{H_2O}", cond($1.value = 8, "2\\,\\mathrm{H_2} + \\mathrm{O_2} \\rightarrow 2\\,\\mathrm{H_2O}", cond($1.value = 9, "\\mathrm{CH_4} + 2\\,\\mathrm{O_2} \\rightarrow \\mathrm{CO_2} + 2\\,\\mathrm{H_2O}", cond($1.value = 10, "\\mathrm{CH_4} + 2\\,\\mathrm{O_2} \\rightarrow \\mathrm{CO_2} + 2\\,\\mathrm{H_2O}", cond($1.value = 11, "\\mathrm{CH_4} + 2\\,\\mathrm{O_2} \\rightarrow \\mathrm{CO_2} + 2\\,\\mathrm{H_2O}", cond($1.value = 12, "4\\,\\mathrm{Al} + 3\\,\\mathrm{O_2} \\rightarrow 2\\,\\mathrm{Al_2O_3}", cond($1.value = 13, "\\mathrm{Fe_2O_3} + 3\\,\\mathrm{CO} \\rightarrow 2\\,\\mathrm{Fe} + 3\\,\\mathrm{CO_2}", "\\mathrm{Fe_2O_3} + 3\\,\\mathrm{CO} \\rightarrow 2\\,\\mathrm{Fe} + 3\\,\\mathrm{CO_2}")))))))))))))
+  source = cond($1.value = 1, "magnesium", cond($1.value = 2, "oxygen", cond($1.value = 3, "calcium carbonate", cond($1.value = 4, "calcium carbonate", cond($1.value = 5, "nitrogen", cond($1.value = 6, "hydrogen", cond($1.value = 7, "hydrogen", cond($1.value = 8, "oxygen", cond($1.value = 9, "methane", cond($1.value = 10, "methane", cond($1.value = 11, "oxygen", cond($1.value = 12, "aluminium", cond($1.value = 13, "iron oxide", "carbon monoxide")))))))))))))
+  source_count = cond($1.value = 1, 2, cond($1.value = 2, 1, cond($1.value = 3, 1, cond($1.value = 4, 1, cond($1.value = 5, 1, cond($1.value = 6, 3, cond($1.value = 7, 2, cond($1.value = 8, 1, cond($1.value = 9, 1, cond($1.value = 10, 1, cond($1.value = 11, 2, cond($1.value = 12, 4, cond($1.value = 13, 1, 3)))))))))))))
+  source_molar = cond($1.value = 1, 24, cond($1.value = 2, 32, cond($1.value = 3, 100, cond($1.value = 4, 100, cond($1.value = 5, 28, cond($1.value = 6, 2, cond($1.value = 7, 2, cond($1.value = 8, 32, cond($1.value = 9, 16, cond($1.value = 10, 16, cond($1.value = 11, 32, cond($1.value = 12, 27, cond($1.value = 13, 160, 28)))))))))))))
+  target = cond($1.value = 1, "magnesium oxide", cond($1.value = 2, "magnesium oxide", cond($1.value = 3, "calcium oxide", cond($1.value = 4, "carbon dioxide", cond($1.value = 5, "ammonia", cond($1.value = 6, "ammonia", cond($1.value = 7, "water", cond($1.value = 8, "water", cond($1.value = 9, "carbon dioxide", cond($1.value = 10, "water", cond($1.value = 11, "carbon dioxide", cond($1.value = 12, "aluminium oxide", cond($1.value = 13, "iron", "carbon dioxide")))))))))))))
+  target_count = cond($1.value = 1, 2, cond($1.value = 2, 2, cond($1.value = 3, 1, cond($1.value = 4, 1, cond($1.value = 5, 2, cond($1.value = 6, 2, cond($1.value = 7, 2, cond($1.value = 8, 2, cond($1.value = 9, 1, cond($1.value = 10, 2, cond($1.value = 11, 1, cond($1.value = 12, 2, cond($1.value = 13, 2, 3)))))))))))))
+  target_molar = cond($1.value = 1, 40, cond($1.value = 2, 40, cond($1.value = 3, 56, cond($1.value = 4, 44, cond($1.value = 5, 17, cond($1.value = 6, 17, cond($1.value = 7, 18, cond($1.value = 8, 18, cond($1.value = 9, 44, cond($1.value = 10, 18, cond($1.value = 11, 44, cond($1.value = 12, 102, cond($1.value = 13, 56, 44)))))))))))))
+  target_gas = cond($1.value = 1, 0, cond($1.value = 2, 0, cond($1.value = 3, 0, cond($1.value = 4, 1, cond($1.value = 5, 1, cond($1.value = 6, 1, cond($1.value = 7, 0, cond($1.value = 8, 0, cond($1.value = 9, 1, cond($1.value = 10, 0, cond($1.value = 11, 1, cond($1.value = 12, 0, cond($1.value = 13, 0, 1)))))))))))))
+}
+
+T -> integer_between(1, 6) {
+  reaction = cond($1.value = 1, "2\\,\\mathrm{Mg} + \\mathrm{O_2} \\rightarrow 2\\,\\mathrm{MgO}", cond($1.value = 2, "\\mathrm{N_2} + 3\\,\\mathrm{H_2} \\rightarrow 2\\,\\mathrm{NH_3}", cond($1.value = 3, "2\\,\\mathrm{H_2} + \\mathrm{O_2} \\rightarrow 2\\,\\mathrm{H_2O}", cond($1.value = 4, "4\\,\\mathrm{Al} + 3\\,\\mathrm{O_2} \\rightarrow 2\\,\\mathrm{Al_2O_3}", cond($1.value = 5, "\\mathrm{Fe_2O_3} + 3\\,\\mathrm{CO} \\rightarrow 2\\,\\mathrm{Fe} + 3\\,\\mathrm{CO_2}", "\\mathrm{CH_4} + 2\\,\\mathrm{O_2} \\rightarrow \\mathrm{CO_2} + 2\\,\\mathrm{H_2O}")))))
+  one = cond($1.value = 1, "magnesium", cond($1.value = 2, "nitrogen", cond($1.value = 3, "hydrogen", cond($1.value = 4, "aluminium", cond($1.value = 5, "iron oxide", "methane")))))
+  one_count = cond($1.value = 1, 2, cond($1.value = 2, 1, cond($1.value = 3, 2, cond($1.value = 4, 4, cond($1.value = 5, 1, 1)))))
+  one_molar = cond($1.value = 1, 24, cond($1.value = 2, 28, cond($1.value = 3, 2, cond($1.value = 4, 27, cond($1.value = 5, 160, 16)))))
+  two = cond($1.value = 1, "oxygen", cond($1.value = 2, "hydrogen", cond($1.value = 3, "oxygen", cond($1.value = 4, "oxygen", cond($1.value = 5, "carbon monoxide", "oxygen")))))
+  two_count = cond($1.value = 1, 1, cond($1.value = 2, 3, cond($1.value = 3, 1, cond($1.value = 4, 3, cond($1.value = 5, 3, 2)))))
+  two_molar = cond($1.value = 1, 32, cond($1.value = 2, 2, cond($1.value = 3, 32, cond($1.value = 4, 32, cond($1.value = 5, 28, 32)))))
+  made = cond($1.value = 1, "magnesium oxide", cond($1.value = 2, "ammonia", cond($1.value = 3, "water", cond($1.value = 4, "aluminium oxide", cond($1.value = 5, "iron", "carbon dioxide")))))
+  made_count = cond($1.value = 1, 2, cond($1.value = 2, 2, cond($1.value = 3, 2, cond($1.value = 4, 2, cond($1.value = 5, 2, 1)))))
+  made_molar = cond($1.value = 1, 40, cond($1.value = 2, 17, cond($1.value = 3, 18, cond($1.value = 4, 102, cond($1.value = 5, 56, 44)))))
+}
+
+C -> integer_between(1, 12) {
+  compound = cond($1.value = 1, "water", cond($1.value = 2, "carbon dioxide", cond($1.value = 3, "calcium carbonate", cond($1.value = 4, "sulfuric acid", cond($1.value = 5, "ammonia", cond($1.value = 6, "glucose", cond($1.value = 7, "sodium carbonate", cond($1.value = 8, "aluminium oxide", cond($1.value = 9, "iron oxide", cond($1.value = 10, "copper sulfate", cond($1.value = 11, "magnesium hydroxide", "ethanol")))))))))))
+  formula = cond($1.value = 1, "\\mathrm{H_2O}", cond($1.value = 2, "\\mathrm{CO_2}", cond($1.value = 3, "\\mathrm{CaCO_3}", cond($1.value = 4, "\\mathrm{H_2SO_4}", cond($1.value = 5, "\\mathrm{NH_3}", cond($1.value = 6, "\\mathrm{C_6H_{12}O_6}", cond($1.value = 7, "\\mathrm{Na_2CO_3}", cond($1.value = 8, "\\mathrm{Al_2O_3}", cond($1.value = 9, "\\mathrm{Fe_2O_3}", cond($1.value = 10, "\\mathrm{CuSO_4}", cond($1.value = 11, "\\mathrm{Mg(OH)_2}", "\\mathrm{C_2H_6O}")))))))))))
+  atomic = cond($1.value = 1, "H [`1`] and O [`16`]", cond($1.value = 2, "C [`12`] and O [`16`]", cond($1.value = 3, "Ca [`40`], C [`12`] and O [`16`]", cond($1.value = 4, "H [`1`], S [`32`] and O [`16`]", cond($1.value = 5, "N [`14`] and H [`1`]", cond($1.value = 6, "C [`12`], H [`1`] and O [`16`]", cond($1.value = 7, "Na [`23`], C [`12`] and O [`16`]", cond($1.value = 8, "Al [`27`] and O [`16`]", cond($1.value = 9, "Fe [`56`] and O [`16`]", cond($1.value = 10, "Cu [`64`], S [`32`] and O [`16`]", cond($1.value = 11, "Mg [`24`], O [`16`] and H [`1`]", "C [`12`], H [`1`] and O [`16`]")))))))))))
+  molar = cond($1.value = 1, 18, cond($1.value = 2, 44, cond($1.value = 3, 100, cond($1.value = 4, 98, cond($1.value = 5, 17, cond($1.value = 6, 180, cond($1.value = 7, 106, cond($1.value = 8, 102, cond($1.value = 9, 160, cond($1.value = 10, 160, cond($1.value = 11, 58, 46)))))))))))
+  once = cond($1.value = 1, 17, cond($1.value = 2, 28, cond($1.value = 3, 68, cond($1.value = 4, 49, cond($1.value = 5, 15, cond($1.value = 6, 29, cond($1.value = 7, 51, cond($1.value = 8, 43, cond($1.value = 9, 72, cond($1.value = 10, 112, cond($1.value = 11, 41, 29)))))))))))
+}
+
+G -> integer_between(1, 5) {
+  gas_name = cond($1.value = 1, "oxygen", cond($1.value = 2, "nitrogen", cond($1.value = 3, "carbon dioxide", cond($1.value = 4, "hydrogen", "methane"))))
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# The molar mass is the sum of the atomic masses, each times the number
+# of its atoms in the formula.
+Q -> "molar" C when cost = 1 {
+  cost = -1
+  kind = "molar_mass"
+  text = "The relative atomic masses are " ++ $2.atomic ++ ". Find the molar mass of " ++ $2.compound ++ ", [`" ++ $2.formula ++ "`], in grams per mole."
+  answer_value = $2.molar
+  mistake subscripts_ignored answer_value = $2.once
+}
+
+# The amounts in moles go as the numbers in front of the formulas. The
+# first substance is 1 to 20 moles. An answer that is the amount printed
+# is not asked.
+Q -> "moles" P integer_between(1, 20) when cost = 1 weight 2 {
+  cost = -1
+  kind = "mole_ratio"
+  require $2.target_count != $2.source_count
+  let given = $3.value
+  text = "In the reaction [`" ++ $2.equation ++ "`], how many moles of " ++ $2.target ++ " are made from [`" ++ str(given) ++ "`] mole" ++ cond(given = 1, "", "s") ++ " of " ++ $2.source ++ "?"
+  answer_value = given * $2.target_count / $2.source_count
+  mistake ratio_ignored answer_value = given
+  mistake ratio_inverted answer_value = given * $2.source_count / $2.target_count
+}
+
+# A mole of gas takes up 24 cubic decimetres, or 24000 cubic centimetres.
+# Either the volume is asked, in one of the two units, or the moles; a
+# volume is a multiple of 6 cubic decimetres.
+Q -> "volume" G integer_between(2, 40) integer_between(0, 2) when cost = 1 {
+  cost = -1
+  kind = cond($4.value = 0, "volume_in_dm3", cond($4.value = 1, "moles_from_volume", "volume_in_cm3"))
+  let given = $3.value
+  let room = 6 * given
+  text = cond($4.value = 1, "Find the amount of " ++ $2.gas_name ++ " in [`" ++ str(room) ++ "`] cubic decimetres of the gas, in moles.",
+                            "Find the volume of [`" ++ str(given) ++ "`] moles of " ++ $2.gas_name ++ ", in cubic " ++ cond($4.value = 0, "decimetres", "centimetres") ++ ".")
+         ++ molar_volume ++ cond($4.value = 2, " A cubic decimetre is [`1000`] cubic centimetres.", "")
+  answer_value = cond($4.value = 0, 24 * given, cond($4.value = 1, room / 24, 24000 * given))
+  mistake divided_for_multiplied answer_value = cond($4.value = 0, given / 24, answer_value)
+  mistake multiplied_for_divided answer_value = cond($4.value = 1, 24 * room, answer_value)
+  mistake dm3_kept answer_value = cond($4.value = 2, 24 * given, answer_value)
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# Mass to moles, moles across the equation, moles to mass. The mass
+# weighed is the first substance's molar mass times its number in the
+# equation times 1 to 20, so every amount is whole. An answer that is the
+# mass printed is not asked.
+Q -> "mass" P integer_between(1, 20) when cost = 2 weight 2 {
+  cost = -2
+  kind = "reacting_mass"
+  let times = $3.value
+  let weighed = $2.source_molar * $2.source_count * times
+  require $2.target_molar * $2.target_count != $2.source_molar * $2.source_count
+  text = "In the reaction [`" ++ $2.equation ++ "`], find the mass of " ++ $2.target ++ " made from [`" ++ str(weighed) ++ "`] grams of " ++ $2.source
+         ++ ", in grams. The molar mass of " ++ $2.source ++ " is [`" ++ str($2.source_molar) ++ "`] and that of " ++ $2.target ++ " is [`" ++ str($2.target_molar) ++ "`] grams per mole."
+  answer_value = $2.target_molar * $2.target_count * times
+  mistake ratio_ignored answer_value = $2.target_molar * $2.source_count * times
+  mistake masses_in_ratio answer_value = weighed * $2.target_count / $2.source_count
+}
+
+# The moles of a gas that the reaction makes take up 24 cubic decimetres
+# each. An answer that is the volume of a mole printed is not asked.
+Q -> "gas" P integer_between(1, 20) when cost = 2 {
+  cost = -2
+  kind = "gas_from_mass"
+  require $2.target_gas = 1
+  let times = $3.value
+  require $2.target_count * times != 1
+  let weighed = $2.source_molar * $2.source_count * times
+  text = "In the reaction [`" ++ $2.equation ++ "`], find the volume of " ++ $2.target ++ " made from [`" ++ str(weighed) ++ "`] grams of " ++ $2.source
+         ++ ", in cubic decimetres. The molar mass of " ++ $2.source ++ " is [`" ++ str($2.source_molar) ++ "`] and that of " ++ $2.target ++ " is [`" ++ str($2.target_molar) ++ "`] grams per mole."
+         ++ molar_volume
+  answer_value = 24 * $2.target_count * times
+  mistake ratio_ignored answer_value = 24 * $2.source_count * times
+  mistake wrong_molar_mass answer_value = 24 * weighed * $2.target_count / ($2.target_molar * $2.source_count)
+}
+
+# The yield is the mass made over the mass the equation allows, as a
+# percentage: 50, 60, 70, 80 or 90 per cent.
+Q -> "yield" P integer_between(1, 5) integer_between(5, 9) when cost = 2 {
+  cost = -2
+  kind = "percentage_yield"
+  let times = 10 * $3.value
+  let weighed = $2.source_molar * $2.source_count * times
+  let expected = $2.target_molar * $2.target_count * times
+  let share = 10 * $4.value
+  let got = expected * share / 100
+  text = "In the reaction [`" ++ $2.equation ++ "`], [`" ++ str(weighed) ++ "`] grams of " ++ $2.source ++ " give [`" ++ str(got) ++ "`] grams of " ++ $2.target
+         ++ ". The molar mass of " ++ $2.source ++ " is [`" ++ str($2.source_molar) ++ "`] and that of " ++ $2.target ++ " is [`" ++ str($2.target_molar)
+         ++ "`] grams per mole. Find the percentage yield."
+  answer_value = share
+  mistake reactant_mass_used answer_value = cond(100 * got / weighed <= 100, 100 * got / weighed, answer_value)
+  mistake ratio_ignored answer_value = cond(100 * got / ($2.target_molar * $2.source_count * times) <= 100, 100 * got / ($2.target_molar * $2.source_count * times), answer_value)
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# Each reactant is weighed out for a whole number of turns of the
+# equation, a and b; the one with fewer turns runs out, and min(a, b)
+# turns are made. Either the mass of the product is asked or the mass of
+# the other reactant that is left. An answer that is one of the two
+# masses printed is not asked.
+Q -> "limiting" T integer_between(1, 10) integer_between(1, 10) integer_between(0, 1) when cost = 3 weight 2 {
+  cost = -3
+  kind = cond($5.value = 0, "limiting_product", "excess_left")
+  let first = $3.value
+  let second = $4.value
+  require first != second
+  let one_mass = $2.one_molar * $2.one_count * first
+  let two_mass = $2.two_molar * $2.two_count * second
+  let turns = min(first, second)
+  let over = max(first, second)
+  let excess_molar = cond(first > second, $2.one_molar * $2.one_count, $2.two_molar * $2.two_count)
+  let found = cond($5.value = 0, $2.made_molar * $2.made_count * turns, excess_molar * (over - turns))
+  require found != one_mass and found != two_mass
+  text = "In the reaction [`" ++ $2.reaction ++ "`], [`" ++ str(one_mass) ++ "`] grams of " ++ $2.one ++ " and [`" ++ str(two_mass) ++ "`] grams of " ++ $2.two
+         ++ " are mixed and react until one of them is used up. The molar masses are " ++ $2.one ++ " [`" ++ str($2.one_molar) ++ "`], " ++ $2.two ++ " [`" ++ str($2.two_molar)
+         ++ "`] and " ++ $2.made ++ " [`" ++ str($2.made_molar) ++ "`] grams per mole. "
+         ++ cond($5.value = 0, "Find the mass of " ++ $2.made ++ " made, in grams.", "Find the mass of the reactant in excess that is left over, in grams.")
+  answer_value = found
+  mistake excess_used answer_value = cond($5.value = 0, $2.made_molar * $2.made_count * over, answer_value)
+  mistake whole_excess_given answer_value = cond($5.value = 0, answer_value, excess_molar * over)
+}
+
+# At a yield of y per cent the reaction gives y/100 of the mass that the
+# equation allows. An answer that is the mass printed is not asked.
+Q -> "made" P integer_between(1, 5) integer_between(5, 9) when cost = 3 {
+  cost = -3
+  kind = "mass_at_yield"
+  let times = 10 * $3.value
+  let weighed = $2.source_molar * $2.source_count * times
+  let expected = $2.target_molar * $2.target_count * times
+  let share = 10 * $4.value
+  require expected * share / 100 != weighed
+  text = "In the reaction [`" ++ $2.equation ++ "`], [`" ++ str(weighed) ++ "`] grams of " ++ $2.source ++ " react with a yield of [`" ++ str(share) ++ "`] per cent. The molar mass of "
+         ++ $2.source ++ " is [`" ++ str($2.source_molar) ++ "`] and that of " ++ $2.target ++ " is [`" ++ str($2.target_molar) ++ "`] grams per mole. Find the mass of "
+         ++ $2.target ++ " made, in grams."
+  answer_value = expected * share / 100
+  mistake yield_forgotten answer_value = expected
+  mistake yield_divided answer_value = expected * 100 / share
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

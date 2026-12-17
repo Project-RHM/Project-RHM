@@ -153,6 +153,9 @@ attribute, or by the budget.
 | `refraction.rhm` | 1 the speed of light in a material, a refractive index from a speed, the sine of the angle of refraction from air, the depth that a pool seems to have or the depth that it has; 2 a refractive index from two sines, the sine of a critical angle, the sine of the angle of refraction between two materials; 3 the time that light loses in an optical fibre, the depth that the bottom of a tank seems to have when a block of glass lies on it, the sine of the angle of refraction from two speeds of light | 2 | Numeric |
 | `electromagnetism.rhm` | 1 the force on a wire across a magnetic field, the voltage or the turns of a transformer, the voltage across a moving rod; 2 the current of a transformer, the voltage of a coil whose flux changes, the current that a moving rod drives, the force on a wire at an angle to a field; 3 the current of a transformer that is not wholly efficient, the power lost in a cable, the force that keeps a rod moving | 2 | Numeric |
 | `solutions.rhm` | 1 the concentration of a solution or the amount of substance in it, the amount of substance in a mass or the mass of an amount; 2 the concentration of a diluted solution, the water to add for a concentration, the mass that makes a solution, the concentration of two solutions that are mixed; 3 the concentration found by a titration, a solution diluted again and again, the concentration from the mass dissolved | 2 | Numeric |
+| `projectiles.rhm` | 1 a part of the velocity of a launch, the time to the top, the greatest height, the speed at the top; 2 the time of the whole flight, how far the ball goes, its height at a given time; 3 the time or the distance to the ground below a cliff, the height at which the ball hits a wall | 2 | Numeric |
+| `electrostatics.rhm` | 1 the force between two charges, the field of a charge, a field from the force on a charge; 2 the force when two charges move apart or closer, the potential of a charge, the field between two plates or the force it puts on a charge; 3 the net force on a charge between two others, the point where the field of two charges is zero, the speed a charge gains across a voltage | 2 | Numeric |
+| `stoichiometry.rhm` | 1 the molar mass of a compound, the moles of a substance from the moles of another, the volume of a gas from its moles or its moles from its volume; 2 the mass of a product from the mass of a reactant, the volume of a gas made from a mass, the percentage yield; 3 the mass of product from the reactant that runs out or the mass of the other reactant left over, the mass made at a given yield | 2 | Numeric |
 <!-- --8<-- [end:tables] -->
 
 ## The five general types added on this branch
@@ -1732,9 +1735,52 @@ Each grammar has a test written apart from it, which reads the numbers back from
 
 The tests found no wrong answer and no mistake too near the right answer. They found these in the first version of the grammars, all put right: answers that could be read off the question, which are not asked now, in `refraction.rhm` a tank whose bottom seems to lie at one of the two depths printed (65 of 779 combinations), in `electromagnetism.rhm` a transformer of one volt for every turn, whose turns and volts are the same numbers (1 in 12 of its questions), and one whose efficiency cancels the ratio of its voltages, so that the two currents are equal (590 of 110,400 combinations), and in `solutions.rhm` a solution whose concentration is halved, for which the water to add is the volume printed (100 of 900), and a whole litre, whose amount and concentration are one number (20 of 400 in each of two forms); and two rules that turned sound questions away, glycerine over crown glass, which have the same refractive index, and a titration with sulfuric acid of equal volumes, both of which are asked now. A sweep of 20,000 questions at each price before the tests, and the grading in the renderer, found nothing.
 
+## The twenty-fourth batch: projectiles, electrostatics, stoichiometry
+
+Three more fixed-form grammars with a default budget of 2, built answer
+first wherever there is something to find. None needed a change to the
+engine, and all three declare mistakes.
+
+- **Projectiles** (`projectiles.rhm`) goes on from `kinematics.rhm`,
+  which throws straight up and sideways, and from `forces.rhm` and
+  `trigonometry.rhm`: a ball launched at an angle. The two parts of its
+  velocity, the time to the top and the greatest height, the speed at
+  the top, the time of its whole flight and how far it goes, its height
+  at a given time, a ball launched from a cliff and one that hits a
+  wall. Gravity is 10 metres per second each second, and every launch is
+  given by its speed and the sine and cosine of its angle, taken from
+  the triangles 3, 4, 5 and 5, 12, 13, so every part of the velocity is
+  a whole number.
+- **Electric charges and fields** (`electrostatics.rhm`) goes on from
+  `electromagnetism.rhm`, `forces.rhm` and `circuits.rhm`: the force
+  between two charges by Coulomb's law, the field and the potential of a
+  charge, a field from the force on a charge, two charges moved apart or
+  closer, the field between two charged plates and the force it puts on
+  a charge, the net force on a charge between two others, the point
+  between two charges where the field is zero, and the speed a charge
+  gains across a voltage. Every question that needs it prints the
+  constant of Coulomb's law, and charges are in microcoulombs.
+- **Reacting quantities** (`stoichiometry.rhm`) goes on from
+  `solutions.rhm`, `proportion.rhm` and `units.rhm`: the molar mass of a
+  compound from its formula, the moles of one substance from those of
+  another, the volume of a gas, the mass of a product from the mass of a
+  reactant, the volume of a gas made, the percentage yield, the reactant
+  that runs out and the one left over, and the mass made at a given
+  yield. Every question prints its equation and the masses it needs.
+
+```
+cost 3   39 m/s at sine 5/13 from a cliff 540 metres high: metres from its foot        432
+cost 3   9 and 1 microcoulombs 32 centimetres apart: centimetres to the zero field      24
+cost 3   240 g of magnesium with 64 g of oxygen: grams of magnesium oxide made        160
+```
+
+Each grammar has a test written apart from it, which reads the numbers back from the printed question and finds the answer again in its own way: a launch by finding the whole-number parts of the velocity whose squares add up to the square of the speed and that point the way the sine and cosine say, then acting out the flight by numerical integration and finding each moment by stepping until a sign changes and halving; a charge by Coulomb's law with signs, the charges laid out on a line, a potential by integrating the field out from the charge, a point of zero field and a speed gained by bisection, checked exactly, and every unit turned into SI units and back; and a reaction by reading the equation back from its formulas, checking that it balances atom by atom, finding every molar mass again from the atoms, and running the reaction one turn of the equation at a time in a flask until a reactant is used up. No closed formula of the grammars is used. The mistaken answers are found again from what each mistake says, by really doing the faulty step, and each has to be far enough from the right answer for WeBWorK to tell them apart, which is checked on every combination of numbers of every form.
+
+The tests found no wrong answer. They found these in the first version of the grammars, all put right: in `electrostatics.rhm` the mistake of leaving the distance unsquared, which was a hundred times too large in every question of two forms, since the distance is in centimetres; answers that could be read off the question, which are not asked now, in `projectiles.rhm` a ball launched from a cliff whose distance from the foot is the height of the cliff (2 of 234 combinations), in `electrostatics.rhm` a force, a distance, a speed or a charge that is one of the numbers printed (in five forms, up to 478 of 9,500 combinations), and in `stoichiometry.rhm` a mass made at a yield that is the mass weighed (5 of 350), a gas whose volume is the printed volume of a mole (3 of 120), and a reaction whose two substances have the same number in front of them, for which the moles made are the moles given and both mistakes are the answer (120 of 280); and a cliff 1 metre high in `projectiles.rhm`, which is not asked now. A sweep of 20,000 questions at each price before the tests, and the grading in the renderer, found nothing more.
+
 ## Mistakes the library looks for
 
-Eighty-five grammars say what common mistakes lead to. `rhema run` lists them
+Eighty-eight grammars say what common mistakes lead to. `rhema run` lists them
 under each answer, and none of these grammars asks a question in which a
 mistake changes the working and still gives the right answer (section 9 of
 `RHEMA_LANGUAGE_EXTENSIONS.md`).
@@ -2468,6 +2514,39 @@ mistake changes the working and still gives the right answer (section 9 of
 | | `reacting_ratio_forgotten` | takes one mole of the acid to react with one mole of the base |
 | | `factors_added` | divides by the dilution factor times the number of dilutions |
 | | `grams_per_litre_given` | gives the mass of the substance in a litre, not the amount in moles |
+| `projectiles.rhm` | `sine_cosine_swapped` | exchanges the sine and the cosine of the angle |
+| | `whole_flight_given` | gives the time of the whole flight, not the time to the top |
+| | `time_to_top_given` | gives the time to the top, not the time of the whole flight |
+| | `half_forgotten` | leaves out the half in the distance fallen, one half of g t squared |
+| | `gravity_forgotten` | leaves out gravity |
+| | `vertical_given` | gives the upward part of the velocity, not the speed at the top |
+| | `speed_used` | uses the whole speed for the motion along the ground |
+| | `cliff_ignored` | leaves the cliff out, as if the ball landed at the height it started from |
+| `electrostatics.rhm` | `not_squared` | divides by the distance, where its square is wanted |
+| | `centimetres_kept` | uses a distance in centimetres as if it were in metres |
+| | `prefixes_ignored` | uses millinewtons and microcoulombs as if they were newtons and coulombs |
+| | `direction_reversed` | lets the force grow as the charges move apart |
+| | `squared_distance` | divides the potential by the square of the distance, as for a field |
+| | `millimetres_kept` | uses a distance in millimetres as if it were in metres |
+| | `voltage_used` | uses the voltage between the plates, where the field is wanted |
+| | `forces_added` | adds the two forces, though they push opposite ways |
+| | `other_charge` | gives the distance from the other charge |
+| | `not_rooted` | does not take the square root of the ratio of the charges |
+| | `square_given` | gives the square of the speed |
+| | `energy_given` | gives the energy that the charge gains, not its speed |
+| `stoichiometry.rhm` | `subscripts_ignored` | counts each element of the formula once, leaving out the small numbers |
+| | `ratio_ignored` | leaves out the numbers in front of the formulas, as if the substances reacted one to one |
+| | `ratio_inverted` | turns the ratio of the equation over |
+| | `divided_for_multiplied` | divides by the volume of a mole, where it is to be multiplied by |
+| | `multiplied_for_divided` | multiplies by the volume of a mole, where it is to be divided by |
+| | `dm3_kept` | leaves the volume in cubic decimetres |
+| | `masses_in_ratio` | puts the masses, not the amounts in moles, in the ratio of the equation |
+| | `wrong_molar_mass` | divides the mass by the molar mass of the gas, not of the substance weighed |
+| | `reactant_mass_used` | divides by the mass of the reactant, not by the mass of product expected |
+| | `excess_used` | works from the reactant that is in excess, not from the one that runs out |
+| | `whole_excess_given` | gives the whole mass of the reactant in excess, not the mass left over |
+| | `yield_forgotten` | leaves out the yield |
+| | `yield_divided` | divides by the yield, where it is to be multiplied by |
 
 An integral question of `calculus.rhm`, a modulus question of `complex.rhm`
 and a factoring question list none: their answers are not computed from the
