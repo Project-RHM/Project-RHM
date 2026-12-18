@@ -252,8 +252,8 @@ tools/check_latex_output.sh generator/_build/install/default/bin/rhema   # needs
 ```
 
 有几组测试会读回生成的题目，用独立于文法的方式重新计算答案。CI 会运行这些测试，
-并用 OCaml 4.14 与 5 从干净的导出目录构建软件包：每个拉取请求在 Linux 上构建，
-`main` 上的每个提交和每个发布标签还会在 macOS 上构建。
+并用 OCaml 4.14 与 5 从干净的导出目录构建软件包：每个拉取请求和 `main` 上的每个提交
+在 Linux 上构建，每个发布标签和每次手动启动的运行还会在 macOS 上构建。
 
 ## 经典流水线
 
