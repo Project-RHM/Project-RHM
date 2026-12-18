@@ -1,11 +1,11 @@
 # Three views of the project, on every pull request, every push to main and
-# every release tag:
+# every release tag, and whenever the workflow is run by hand:
 #
 #   package      what `opam install rhema --with-test` does, from a clean
 #                export of generator/ (so a file that is ignored or untracked
 #                by mistake fails here, not in the opam repository), on the
 #                oldest and the newest supported OCaml, on Linux and, for
-#                pushes to main and release tags, on macOS as well.
+#                release tags and runs started by hand, on macOS as well.
 #   development  the whole tree as a developer builds it: the classic
 #                generator too, every test, and the Python checks that drive
 #                the rhema command through the web app and the tools.
@@ -20,33 +20,38 @@ name: CI
 # macOS runners are few enough that the extra jobs wait until GitHub gives
 # them up ("The job was not acquired by Runner of type hosted"), which marks
 # a run as failed although nothing in it failed.
+#
+# A run can also be started by hand from the Actions page (Run workflow), on
+# any branch: that is how macOS is built before a release is tagged.
 on:
   push:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  workflow_dispatch:
 
 # A newer push to a pull request replaces the run of the older one. Runs on
-# main and on tags each get a group of their own, so none of them is ever
-# cancelled.
+# main, on tags and by hand each get a group of their own, so none of them
+# is ever cancelled.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
-  # A pull request is built on Linux only. GitHub's hosted macOS runners are
-  # short often enough that a macOS job of a pull request may never start,
-  # and GitHub then marks the whole run as failed although every job that
-  # ran passed. macOS is still built on every push to main and every
-  # release tag, so a change that breaks only there shows up as soon as it
-  # is merged, and before it is released.
+  # Pull requests and pushes to main are built on Linux only. GitHub's
+  # hosted macOS runners are short often enough that a macOS job may never
+  # start, and GitHub then marks the whole run as failed although every job
+  # that ran passed; on main this happened on two of three merges.
+  # macOS is built for every release tag and for every run started by hand,
+  # which RELEASING.md asks for on main before a release is tagged, so a
+  # change that breaks only there still shows up before it is released.
   package:
     name: package (OCaml ${{ matrix.ocaml }}, ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest", "macos-latest"]') }}
+        os: ${{ (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && fromJSON('["ubuntu-latest", "macos-latest"]') || fromJSON('["ubuntu-latest"]') }}
         ocaml: ["4.14", "5"]
     steps:
       - uses: actions/checkout@v4

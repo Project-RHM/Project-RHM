@@ -33,9 +33,10 @@ development profile only (`enabled_if (= %{profile} dev)`): it needs
 3. Build the package from a clean export of the commit, exactly as opam
    will, before tagging; a file that is tracked by mistake or ignored by
    mistake shows up here and nowhere else. CI (`.github/workflows/ci.yml`)
-   does the same on every pull request (on Linux) and every push to `main`
-   (on Linux and macOS), so green `package` jobs of the run on `main` for
-   the commit are this step done; locally:
+   does the same on Linux for every pull request and every push to `main`,
+   and on Linux and macOS for a run started by hand: on the Actions page,
+   choose CI, then Run workflow on `main`. Green `package` jobs of that run
+   for the commit are this step done; locally:
 
    ```bash
    rm -rf /tmp/rhema-export && mkdir /tmp/rhema-export && git archive HEAD:generator | tar x -C /tmp/rhema-export && (cd /tmp/rhema-export && dune build -p rhema @install @runtest --force && opam lint rhema.opam)
