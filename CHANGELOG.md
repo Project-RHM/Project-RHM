@@ -419,6 +419,15 @@ is announced one version before the removal.
   uses the existing builtins only, and has a test that recomputes its
   answers from the printed question. All three declare mistakes,
   thirty-three in all. The library now has 137 files.
+- **One more question type (a twenty-fifth batch).** `clock_calendar.rhm`:
+  the minutes between two times, on one day or across midnight, the angle
+  a hand of a clock turns through and the angle between the hands, a clock
+  that gains or loses, the days between two dates, the leap years in a
+  stretch of years, the day of the week of a later date, and a flight
+  between two cities whose clocks differ. It has fixed forms at prices 1
+  to 3 and a default budget of 2, uses the existing builtins only,
+  declares fourteen mistakes, and has a test that finds its answers again
+  from the printed question. The library now has 138 files.
 - **Changed.** `--count` with a negative number is an error of the command
   line (status 2); it was `rhema: error: List.init`. The "not run through
   WeBWorK" line of the summary is said only where PG was written. In the
