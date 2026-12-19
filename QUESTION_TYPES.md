@@ -156,6 +156,7 @@ attribute, or by the budget.
 | `projectiles.rhm` | 1 a part of the velocity of a launch, the time to the top, the greatest height, the speed at the top; 2 the time of the whole flight, how far the ball goes, its height at a given time; 3 the time or the distance to the ground below a cliff, the height at which the ball hits a wall | 2 | Numeric |
 | `electrostatics.rhm` | 1 the force between two charges, the field of a charge, a field from the force on a charge; 2 the force when two charges move apart or closer, the potential of a charge, the field between two plates or the force it puts on a charge; 3 the net force on a charge between two others, the point where the field of two charges is zero, the speed a charge gains across a voltage | 2 | Numeric |
 | `stoichiometry.rhm` | 1 the molar mass of a compound, the moles of a substance from the moles of another, the volume of a gas from its moles or its moles from its volume; 2 the mass of a product from the mass of a reactant, the volume of a gas made from a mass, the percentage yield; 3 the mass of product from the reactant that runs out or the mass of the other reactant left over, the mass made at a given yield | 2 | Numeric |
+| `clock_calendar.rhm` | 1 the minutes between two times of one day, the angle that a hand of a clock turns through; 2 the minutes from one day to the next, the days between two dates, how far a clock is out after some days, the leap years in a stretch of years; 3 the angle between the hands of a clock, the time of a flight between two cities, the day of the week of a later date | 2 | Numeric |
 <!-- --8<-- [end:tables] -->
 
 ## The five general types added on this branch
@@ -1778,9 +1779,40 @@ Each grammar has a test written apart from it, which reads the numbers back from
 
 The tests found no wrong answer. They found these in the first version of the grammars, all put right: in `electrostatics.rhm` the mistake of leaving the distance unsquared, which was a hundred times too large in every question of two forms, since the distance is in centimetres; answers that could be read off the question, which are not asked now, in `projectiles.rhm` a ball launched from a cliff whose distance from the foot is the height of the cliff (2 of 234 combinations), in `electrostatics.rhm` a force, a distance, a speed or a charge that is one of the numbers printed (in five forms, up to 478 of 9,500 combinations), and in `stoichiometry.rhm` a mass made at a yield that is the mass weighed (5 of 350), a gas whose volume is the printed volume of a mole (3 of 120), and a reaction whose two substances have the same number in front of them, for which the moles made are the moles given and both mistakes are the answer (120 of 280); and a cliff 1 metre high in `projectiles.rhm`, which is not asked now. A sweep of 20,000 questions at each price before the tests, and the grading in the renderer, found nothing more.
 
+## The twenty-fifth batch: clocks and calendars
+
+One fixed-form grammar with a default budget of 2. It needed no change
+to the engine, and it declares mistakes.
+
+**Clocks and calendars** (`clock_calendar.rhm`) goes on from `units.rhm`
+and `modular_arithmetic.rhm`: reckoning with time, where the units do not
+go in tens. The minutes between two times, on one day or across midnight;
+the angle that a hand of a clock turns through and the angle between the
+two hands; a clock that gains or loses; the days between two dates and
+the day of the week of a later one; the leap years in a stretch of years
+that has a year ending in 00; and a flight between two cities whose
+clocks differ. Times are on the 24-hour clock, dates are in a year that
+is not a leap year, and a day of the week is asked for as a number from 1
+for Monday to 7 for Sunday.
+
+```
+cost 1   the 14:35 train that arrives at 17:10: the minutes it takes        155
+cost 2   the leap years from 1867 to 1908, both counted                     10
+cost 3   the smaller angle between the hands at 4:16, in degrees            32
+```
+
+The test reads the numbers back from the printed question and lets time
+pass: it walks a clock a minute at a time and a calendar a day at a time,
+moves the hands on from 12:00, and looks at the years one by one. Each
+mistake is found again by doing what its description says, and each has to
+be far enough from the right answer for WeBWorK to tell them apart, which
+is checked on every combination of numbers. A sweep of 20,000 questions at
+each price found voyages across midnight for which two mistakes give one
+number; they are not asked now.
+
 ## Mistakes the library looks for
 
-Eighty-eight grammars say what common mistakes lead to. `rhema run` lists them
+Eighty-nine grammars say what common mistakes lead to. `rhema run` lists them
 under each answer, and none of these grammars asks a question in which a
 mistake changes the working and still gives the right answer (section 9 of
 `RHEMA_LANGUAGE_EXTENSIONS.md`).
@@ -2547,6 +2579,20 @@ mistake changes the working and still gives the right answer (section 9 of
 | | `whole_excess_given` | gives the whole mass of the reactant in excess, not the mass left over |
 | | `yield_forgotten` | leaves out the yield |
 | | `yield_divided` | divides by the yield, where it is to be multiplied by |
+| `clock_calendar.rhm` | `hundred_minutes` | reckons with the times as if an hour had 100 minutes |
+| | `other_hand` | gives the angle that the other hand turns through |
+| | `midnight_forgotten` | takes the earlier time of day from the later one, leaving out midnight |
+| | `thirty_day_months` | gives every month 30 days |
+| | `both_ends_counted` | counts the first day as well as the last |
+| | `twelve_hour_day` | counts a day as 12 hours |
+| | `seconds_kept` | leaves the answer in seconds |
+| | `every_fourth_year` | counts every fourth year as a leap year, the years that end in 00 too |
+| | `four_hundred_forgotten` | leaves out the year 2000, though it divides by 400 |
+| | `hour_hand_still` | leaves the hour hand at the hour, as if it did not move with the minutes |
+| | `larger_angle_given` | gives the larger of the two angles between the hands |
+| | `zone_forgotten` | leaves out the difference between the clocks of the two cities |
+| | `zone_reversed` | uses the difference between the clocks the wrong way round |
+| | `first_day_counted` | counts the first date as one of the days that pass |
 
 An integral question of `calculus.rhm`, a modulus question of `complex.rhm`
 and a factoring question list none: their answers are not computed from the

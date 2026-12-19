@@ -20,7 +20,7 @@ make `x + 2x \cdot \sin x` cost at least 4.
 
 ## Mistakes
 
-Eighty-eight grammars say what common mistakes lead to (chapter 9 of the tutorial).
+Eighty-nine grammars say what common mistakes lead to (chapter 9 of the tutorial).
 `rhema run` lists them under each answer, and none of these grammars asks a
 question in which a mistake changes the working and still gives the right
 answer.
@@ -787,6 +787,20 @@ answer.
 | | `whole_excess_given` | gives the whole mass of the reactant in excess, not the mass left over |
 | | `yield_forgotten` | leaves out the yield |
 | | `yield_divided` | divides by the yield, where it is to be multiplied by |
+| `clock_calendar.rhm` | `hundred_minutes` | reckons with the times as if an hour had 100 minutes |
+| | `other_hand` | gives the angle that the other hand turns through |
+| | `midnight_forgotten` | takes the earlier time of day from the later one, leaving out midnight |
+| | `thirty_day_months` | gives every month 30 days |
+| | `both_ends_counted` | counts the first day as well as the last |
+| | `twelve_hour_day` | counts a day as 12 hours |
+| | `seconds_kept` | leaves the answer in seconds |
+| | `every_fourth_year` | counts every fourth year as a leap year, the years that end in 00 too |
+| | `four_hundred_forgotten` | leaves out the year 2000, though it divides by 400 |
+| | `hour_hand_still` | leaves the hour hand at the hour, as if it did not move with the minutes |
+| | `larger_angle_given` | gives the larger of the two angles between the hands |
+| | `zone_forgotten` | leaves out the difference between the clocks of the two cities |
+| | `zone_reversed` | uses the difference between the clocks the wrong way round |
+| | `first_day_counted` | counts the first date as one of the days that pass |
 
 The mistakes of `calculus.rhm` concern its derivative questions; an
 integral question lists none. `power_term_by_term` is declared in
