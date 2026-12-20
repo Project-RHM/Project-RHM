@@ -87,6 +87,7 @@ TITLES = {
     "refraction": "Refraction of light", "electromagnetism": "Magnetic forces, induction and transformers", "solutions": "Solutions and dilution",
     "projectiles": "Projectiles", "electrostatics": "Electric charges and fields", "stoichiometry": "Reacting quantities",
     "clock_calendar": "Clocks and calendars",
+    "moments": "Moments and centres of mass", "trig_identities": "Trigonometric identities", "memory_systems": "Computer memory and caches",
 }
 
 

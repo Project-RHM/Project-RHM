@@ -1,0 +1,333 @@
+# ==========================================================================
+#  Computer memory and caches
+#
+#  How a computer finds what it has stored: the average time of an access
+#  through one cache or two, the bits of an address, the number of blocks
+#  of a cache, the tag and the index of an address, the cache block that an
+#  address goes to, a virtual address turned into a physical one, the
+#  misses and the hits of a direct-mapped cache, and the page faults when
+#  the least recently used page or the oldest one is replaced. It goes on
+#  from machine_numbers.rhm, hashing.rhm and modular_arithmetic.rhm.
+#
+#  1 KiB is 2^10 bytes, 1 MiB is 2^20 bytes and 1 GiB is 2^30 bytes, as
+#  the questions say. Blocks, pages and frames are numbered from 0. Every
+#  cache is direct-mapped, and every cache and every set of frames is empty
+#  at the start.
+#
+#  Seventeen mistakes are looked for: taking the hits for the misses,
+#  leaving out the time of the cache, leaving out the prefix of the size,
+#  giving every bit an address, taking a KiB for 1000 bytes, forgetting the
+#  offset, giving every byte an index, exchanging the tag and the index,
+#  taking the address for the number of its block, giving the number of the
+#  memory block, giving the offset, adding the whole address, taking a
+#  block to stay once it is read, using the other rule of replacement, not
+#  counting the first loads, not multiplying the two rates, and leaving out
+#  the second cache.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the average time of an access, the bits of an address, the blocks
+#       of a cache
+#    2  the bits of the tag or of the index, the cache block of an
+#       address, a physical address from a virtual one
+#    3  the misses or the hits of a direct-mapped cache, the page faults
+#       with three frames, the average time with two caches
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake hits_and_misses "takes the hits for the misses, or the misses for the hits"
+mistake cache_time_forgotten "leaves out the time of the cache itself"
+mistake prefix_forgotten "leaves out the prefix of the size, as if it were a number of bytes"
+mistake bits_addressed "gives every bit an address of its own, not every byte"
+mistake thousand_bytes "takes 1 KiB for 1000 bytes"
+mistake offset_forgotten "leaves out the offset"
+mistake bytes_indexed "gives every byte of the cache an index, not every block"
+mistake tag_and_index "gives the bits of the index for those of the tag, or the other way round"
+mistake address_for_block "uses the address itself, not the number of its memory block"
+mistake memory_block_given "gives the number of the memory block"
+mistake offset_given "gives the place within the block or the page"
+mistake whole_address_added "adds the whole virtual address, not the offset alone"
+mistake blocks_stay "takes a block that was read once to stay in the cache"
+mistake other_replacement "uses the other rule: oldest for least recently used, or the other way round"
+mistake first_loads_not_counted "does not count the first three page faults, which fill the empty frames"
+mistake rates_not_multiplied "takes the second rate as a share of all accesses"
+mistake second_cache_forgotten "goes to the memory after every miss of the first cache"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A size of 2^size_power units of 2^unit_power bytes.
+synth size_text on S
+synth size_power on S
+synth unit_power on S
+
+# Nine reads of three memory blocks, two of which share a cache block.
+synth reads on D
+synth cache_size on D
+synth misses on D
+
+# The pages that a program asks for, and the page faults with three frames
+# by the two rules.
+synth references on P
+synth lru on P
+synth fifo on P
+
+start Q
+
+S -> integer_between(1, 9) integer_between(1, 3) {
+  size_text = "[`" ++ str(2 ^ $1.value) ++ "`] " ++ cond($2.value = 1, "KiB", cond($2.value = 2, "MiB", "GiB"))
+  size_power = $1.value
+  unit_power = 10 * $2.value
+}
+
+# The blocks one and two go to the same cache block and three to another
+# one, so three is missed once and stays. One and two push each other out:
+# a read of either is a miss unless it was the last of the two to be read.
+# Of la to li, each is the last of the two to be read so far, with 0 for
+# neither. No block is read twice running. With more than 3 misses and
+# fewer than 9, as the questions need, all three blocks are read.
+D -> integer_between(2, 3) integer_between(0, 31) integer_between(1, 3) integer_between(0, 31) integer_between(1, 3) integer_between(1, 3) integer_between(1, 3) integer_between(1, 3) integer_between(1, 3) integer_between(1, 3) integer_between(1, 3) integer_between(1, 3) integer_between(1, 3) {
+  let n = 2 ^ $1.value
+  let one = $2.value % (4 * n)
+  let two = (one + n * $3.value) % (4 * n)
+  let three = $4.value % (4 * n)
+  let a = $5.value
+  let b = $6.value
+  let c = $7.value
+  let d = $8.value
+  let e = $9.value
+  let f = $10.value
+  let g = $11.value
+  let h = $12.value
+  let i = $13.value
+  require one % n != three % n
+  require a != b and b != c and c != d and d != e and e != f and f != g and g != h and h != i
+  let la = cond(a = 3, 0, a)
+  let lb = cond(b = 3, la, b)
+  let lc = cond(c = 3, lb, c)
+  let ld = cond(d = 3, lc, d)
+  let le = cond(e = 3, ld, e)
+  let lf = cond(f = 3, le, f)
+  let lg = cond(g = 3, lf, g)
+  let lh = cond(h = 3, lg, h)
+  let li = cond(i = 3, lh, i)
+  reads = "[`" ++ str(cond(a = 1, one, cond(a = 2, two, three))) ++ ", " ++ str(cond(b = 1, one, cond(b = 2, two, three))) ++ ", " ++ str(cond(c = 1, one, cond(c = 2, two, three)))
+          ++ ", " ++ str(cond(d = 1, one, cond(d = 2, two, three))) ++ ", " ++ str(cond(e = 1, one, cond(e = 2, two, three))) ++ ", " ++ str(cond(f = 1, one, cond(f = 2, two, three)))
+          ++ ", " ++ str(cond(g = 1, one, cond(g = 2, two, three))) ++ ", " ++ str(cond(h = 1, one, cond(h = 2, two, three))) ++ ", " ++ str(cond(i = 1, one, cond(i = 2, two, three))) ++ "`]"
+  cache_size = n
+  misses = 1 + cond(la = 0, 0, 1) + cond(lb = la, 0, 1) + cond(lc = lb, 0, 1) + cond(ld = lc, 0, 1) + cond(le = ld, 0, 1) + cond(lf = le, 0, 1) + cond(lg = lf, 0, 1) + cond(lh = lg, 0, 1) + cond(li = lh, 0, 1)
+}
+
+# The three frames after each page are x, y and z, the next one to be
+# replaced last: by the rule of the least recently used page the page asked
+# for always goes to the front, by the rule of the oldest page only when it
+# is loaded. The first three pages are different and fill the frames, and
+# no page is asked for twice running.
+P -> integer_between(1, 5) integer_between(1, 5) integer_between(1, 5) integer_between(1, 5) integer_between(1, 5) integer_between(1, 5) integer_between(1, 5) integer_between(1, 5) {
+  let a = $1.value
+  let b = $2.value
+  let c = $3.value
+  let d = $4.value
+  let e = $5.value
+  let f = $6.value
+  let g = $7.value
+  let h = $8.value
+  require a != b and a != c and b != c and c != d and d != e and e != f and f != g and g != h
+  # least recently used
+  let ud = cond(d = b or d = a, 0, 1)
+  let yd = c
+  let zd = cond(d = b, a, b)
+  let ue = cond(e = yd or e = zd, 0, 1)
+  let ye = d
+  let ze = cond(e = yd, zd, yd)
+  let uf = cond(f = ye or f = ze, 0, 1)
+  let yf = e
+  let zf = cond(f = ye, ze, ye)
+  let ug = cond(g = yf or g = zf, 0, 1)
+  let yg = f
+  let zg = cond(g = yf, zf, yf)
+  let uh = cond(h = yg or h = zg, 0, 1)
+  # the oldest
+  let vd = cond(d = b or d = a, 0, 1)
+  let pd = cond(vd = 1, d, c)
+  let qd = cond(vd = 1, c, b)
+  let rd = cond(vd = 1, b, a)
+  let ve = cond(e = pd or e = qd or e = rd, 0, 1)
+  let pe = cond(ve = 1, e, pd)
+  let qe = cond(ve = 1, pd, qd)
+  let re = cond(ve = 1, qd, rd)
+  let vf = cond(f = pe or f = qe or f = re, 0, 1)
+  let pf = cond(vf = 1, f, pe)
+  let qf = cond(vf = 1, pe, qe)
+  let rf = cond(vf = 1, qe, re)
+  let vg = cond(g = pf or g = qf or g = rf, 0, 1)
+  let pg = cond(vg = 1, g, pf)
+  let qg = cond(vg = 1, pf, qf)
+  let rg = cond(vg = 1, qf, rf)
+  let vh = cond(h = pg or h = qg or h = rg, 0, 1)
+  references = "[`" ++ str(a) ++ ", " ++ str(b) ++ ", " ++ str(c) ++ ", " ++ str(d) ++ ", " ++ str(e) ++ ", " ++ str(f) ++ ", " ++ str(g) ++ ", " ++ str(h) ++ "`]"
+  lru = 3 + ud + ue + uf + ug + uh
+  fifo = 3 + vd + ve + vf + vg + vh
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# Every access takes the time of the cache, and a miss takes the time of
+# the memory as well.
+Q -> "average" integer_between(1, 9) integer_between(2, 25) integer_between(4, 25) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = cond($5.value = 0, "average_from_misses", "average_from_hits")
+  let quick = $2.value
+  let rate = $3.value
+  let slow = 10 * $4.value
+  let found = quick + rate * slow / 100
+  text = "Every access to a memory first looks in a cache, which takes [`" ++ str(quick) ++ "`] nanosecond" ++ cond(quick = 1, "", "s") ++ ". Of all accesses [`"
+         ++ cond($5.value = 0, str(rate) ++ "`] per cent are misses, and a miss", str(100 - rate) ++ "`] per cent are hits, and each of the others")
+         ++ " takes [`" ++ str(slow) ++ "`] nanoseconds more. Find the average time of an access, in nanoseconds."
+  answer_value = found
+  mistake hits_and_misses answer_value = quick + (100 - rate) * slow / 100
+  mistake cache_time_forgotten answer_value = rate * slow / 100
+}
+
+# 2^k units of 2^u bytes have 2^(k + u) addresses.
+Q -> "address" S when cost = 1 {
+  cost = -1
+  kind = "address_bits"
+  text = "A memory holds " ++ $2.size_text ++ ", where [`1`] " ++ cond($2.unit_power = 10, "KiB", cond($2.unit_power = 20, "MiB", "GiB")) ++ " is [`2^{" ++ str($2.unit_power)
+         ++ "}`] bytes. Every byte has an address of its own. How many bits must an address have at least?"
+  answer_value = $2.size_power + $2.unit_power
+  mistake prefix_forgotten answer_value = $2.size_power
+  mistake bits_addressed answer_value = $2.size_power + $2.unit_power + 3
+}
+
+Q -> "blocks" integer_between(2, 9) integer_between(4, 8) when cost = 1 {
+  cost = -1
+  kind = "cache_blocks"
+  text = "A cache holds [`" ++ str(2 ^ $2.value) ++ "`] KiB of data in blocks of [`" ++ str(2 ^ $3.value) ++ "`] bytes. How many blocks has it? ([`1`] KiB is [`2^{10}`] bytes.)"
+  answer_value = 2 ^ ($2.value + 10 - $3.value)
+  mistake thousand_bytes answer_value = 1000 * 2 ^ $2.value / 2 ^ $3.value
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# An address of w bits has b bits of offset for blocks of 2^b bytes,
+# c + 10 - b bits of index for 2^c KiB, and the rest is the tag. No two of
+# the numbers that come up are the same.
+Q -> "parts" integer_between(12, 24) integer_between(2, 9) integer_between(4, 8) integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($5.value = 0, "tag_bits", "index_bits")
+  let w = 2 * $2.value
+  let c = $3.value
+  let b = $4.value
+  let index = c + 10 - b
+  let tag = w - c - 10
+  require tag != index
+  require $5.value = 0 and w - index != index and w - c != index or $5.value = 1 and c + 10 != tag
+  text = "Addresses have [`" ++ str(w) ++ "`] bits, and a direct-mapped cache holds [`" ++ str(2 ^ c) ++ "`] KiB of data in blocks of [`" ++ str(2 ^ b)
+         ++ "`] bytes. An address is split into a tag, the index of a block of the cache and the offset of a byte in its block. How many bits has the " ++ cond($5.value = 0, "tag", "index")
+         ++ "? ([`1`] KiB is [`2^{10}`] bytes.)"
+  answer_value = cond($5.value = 0, tag, index)
+  mistake offset_forgotten answer_value = cond($5.value = 0, w - index, answer_value)
+  mistake prefix_forgotten answer_value = cond($5.value = 0, w - c, answer_value)
+  mistake bytes_indexed answer_value = cond($5.value = 0, answer_value, c + 10)
+  mistake tag_and_index answer_value = cond($5.value = 0, index, tag)
+}
+
+# The address lies beyond the first stretch of memory as large as the
+# cache, so the number of its memory block is too large for a cache block.
+Q -> "placed" integer_between(3, 6) integer_between(4, 6) integer_between(200, 9999) when cost = 2 {
+  cost = -2
+  kind = "cache_block_of_address"
+  let n = 2 ^ $2.value
+  let size = 2 ^ $3.value
+  let x = $4.value
+  let within = x % size
+  let block = (x - within) / size
+  let found = block % n
+  require block >= n and found > 0
+  require found != x % n and found != within and x % n != within and block != within
+  text = "A direct-mapped cache has [`" ++ str(n) ++ "`] blocks of [`" ++ str(size) ++ "`] bytes each, numbered from [`0`]. The memory is cut into blocks of the same size, numbered from [`0`], and memory block [`m`] goes to cache block [`m \bmod "
+         ++ str(n) ++ "`]. To which cache block does the byte at address [`" ++ str(x) ++ "`] go?"
+  answer_value = found
+  mistake address_for_block answer_value = x % n
+  mistake memory_block_given answer_value = block
+  mistake offset_given answer_value = within
+}
+
+# The frame is not the page, where the two addresses would be the same.
+# The offset is 10 or more, so that leaving it out is seen.
+Q -> "translate" integer_between(8, 12) integer_between(1, 15) integer_between(1, 31) integer_between(0, 4095) when cost = 2 {
+  cost = -2
+  kind = "physical_address"
+  let size = 2 ^ $2.value
+  let offset = $5.value % size
+  let virtual = $3.value * size + offset
+  require $3.value != $4.value and offset >= 10
+  text = "A computer has pages and frames of [`" ++ str(size) ++ "`] bytes, both numbered from [`0`]. The page that holds the virtual address [`" ++ str(virtual)
+         ++ "`] is kept in frame [`" ++ str($4.value) ++ "`]. Find the physical address."
+  answer_value = $4.value * size + offset
+  mistake offset_forgotten answer_value = $4.value * size
+  mistake whole_address_added answer_value = $4.value * size + virtual
+  mistake offset_given answer_value = offset
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# If blocks stayed, only the first read of each of the three would be a
+# miss. Where that comes to the number of the hits, or the other way
+# round, it is listed once, as the reads of blocks that stay.
+Q -> "direct" D integer_between(0, 1) when cost = 3 weight 2 {
+  cost = -3
+  kind = cond($3.value = 0, "direct_mapped_misses", "direct_mapped_hits")
+  let found = cond($3.value = 0, $2.misses, 9 - $2.misses)
+  let stay = cond($3.value = 0, 3, 6)
+  require $2.misses > 3 and $2.misses < 9
+  text = "A direct-mapped cache has [`" ++ str($2.cache_size) ++ "`] blocks and is empty at first. Memory block [`m`] goes to cache block [`m \bmod " ++ str($2.cache_size)
+         ++ "`], in place of the one that was there. The memory blocks " ++ $2.reads ++ " are read in this order. How many of the nine reads are " ++ cond($3.value = 0, "misses", "hits") ++ "?"
+  answer_value = found
+  mistake hits_and_misses answer_value = cond(9 - found = stay, found, 9 - found)
+  mistake blocks_stay answer_value = stay
+}
+
+# The two rules give different numbers, which are never 3 or more apart.
+Q -> "faults" P integer_between(0, 1) when cost = 3 weight 2 {
+  cost = -3
+  kind = cond($3.value = 0, "lru_faults", "fifo_faults")
+  let found = cond($3.value = 0, $2.lru, $2.fifo)
+  let other = cond($3.value = 0, $2.fifo, $2.lru)
+  require found != other
+  text = "A program has three frames of memory, which are empty at first, and asks for the pages " ++ $2.references
+         ++ " in this order. When a page is not in a frame there is a page fault and the page is loaded. If no frame is free, it takes the place of the page that "
+         ++ cond($3.value = 0, "was used least recently", "was loaded first") ++ ". How many page faults are there?"
+  answer_value = found
+  mistake other_replacement answer_value = other
+  mistake first_loads_not_counted answer_value = found - 3
+}
+
+# Every access takes the time of the first cache, a miss there the time of
+# the second one as well, and a miss in both the time of the memory.
+Q -> "two_caches" integer_between(1, 4) integer_between(1, 5) integer_between(5, 20) integer_between(1, 10) integer_between(5, 20) when cost = 3 {
+  cost = -3
+  kind = "average_of_two_caches"
+  let quick = $2.value
+  let first = 5 * $3.value
+  let middle = $4.value
+  let second = 5 * $5.value
+  let slow = 10 * $6.value
+  let found = quick + first * (middle + second * slow / 100) / 100
+  let apart = quick + first * middle / 100 + second * slow / 100
+  let direct = quick + first * slow / 100
+  require apart != direct and found != middle
+  text = "Every access to a memory first looks in a small cache, which takes [`" ++ str(quick) ++ "`] nanosecond" ++ cond(quick = 1, "", "s") ++ ". On a miss there, [`" ++ str(first)
+         ++ "`] per cent of all accesses, it looks in a larger cache, which takes [`" ++ str(middle) ++ "`] nanoseconds more. Of the accesses that come to the larger cache [`" ++ str(second)
+         ++ "`] per cent miss there too, and go on to the main memory, which takes another [`" ++ str(slow) ++ "`] nanoseconds. Find the average time of an access, in nanoseconds."
+  answer_value = found
+  mistake rates_not_multiplied answer_value = apart
+  mistake second_cache_forgotten answer_value = direct
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

@@ -1,0 +1,261 @@
+# ==========================================================================
+#  Trigonometric identities
+#
+#  One value found from another by an identity, without finding the angle:
+#  the cosine of a double angle, the largest value of a sin x + b cos x,
+#  the four sum and difference formulas read from right to left, sin 2x
+#  from sin x + cos x, the squares of the sine and cosine of half an angle,
+#  a product from the cosines of a sum and a difference, the tangent of a
+#  double angle, the sine and cosine of a triple angle, the sum of fourth
+#  or sixth powers, and the sine and cosine from the tangent of half the
+#  angle. It goes on from trigonometry.rhm and inverse_trig.rhm.
+#
+#  Every value given is a fraction, and so is every answer, but for an
+#  angle asked for in degrees. An identity that has a square in it gives
+#  one answer whatever the quadrant, so no question has to name one. A
+#  mistaken sine, cosine or product of them beyond 1 is not listed.
+#
+#  Twenty mistakes are looked for: reversing the signs, leaving out the
+#  1, multiplying the value and not the angle, adding the two
+#  coefficients, leaving out the square root, taking the larger
+#  coefficient, exchanging the sum and the difference, giving the angle
+#  for the other function, giving the product and not twice it, giving the
+#  square or the product of the other functions, leaving out the half,
+#  multiplying the two values, adding the square where it is to be taken
+#  away, exchanging 3 and 4, squaring for cubing, taking the sum of powers
+#  to be 1, taking the whole square away, giving the other function, and
+#  leaving out the denominator.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  cos 2x from cos x or sin x, the largest value of a sin x + b cos x,
+#       a sum or difference formula read from right to left
+#    2  sin 2x from sin x + cos x or sin x - cos x, the square of the sine
+#       or cosine of half an angle, cos A cos B or sin A sin B from
+#       cos(A + B) and cos(A - B), tan 2x from tan x
+#    3  sin 3x or cos 3x, the sum of the fourth or of the sixth powers of
+#       sin x and cos x from sin 2x, sin x or cos x from tan(x/2)
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake sign_reversed "takes the two terms of the formula with the opposite signs"
+mistake one_left_out "leaves out the 1 of the formula"
+mistake value_multiplied "multiplies the value, where it is the angle that is multiplied"
+mistake coefficients_added "adds the two coefficients, as if sine and cosine were largest together"
+mistake root_forgotten "adds the squares of the coefficients and does not take the square root"
+mistake larger_coefficient "gives the larger of the two coefficients"
+mistake sum_for_difference "takes the sum of the angles for the difference, or the difference for the sum"
+mistake other_function_angle "gives the angle that fits the other function"
+mistake product_given "gives sin x cos x, not twice the product"
+mistake other_square "gives the square of the other function"
+mistake half_forgotten "leaves out the factor one half"
+mistake other_product "gives the product of the other two functions"
+mistake values_multiplied "multiplies the two values given"
+mistake square_added "adds the square in the denominator, where it is to be taken away"
+mistake three_four_exchanged "exchanges the 3 and the 4 of the formula"
+mistake square_for_cube "squares the value, where it is to be cubed"
+mistake powers_sum_to_one "takes the sum to be 1, as it is for the squares"
+mistake whole_square_taken "takes the whole of the square away from 1, not a part of it"
+mistake other_function "gives the other one of sine and cosine"
+mistake denominator_left_out "leaves out the denominator"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A right-angled triangle with whole sides, its legs in either order.
+synth leg_one on T
+synth leg_two on T
+synth longest on T
+
+# A fraction between -1 and 1 that is not 0, with a denominator up to 10.
+synth part on V
+
+start Q
+
+T -> integer_between(1, 6) integer_between(0, 1) {
+  let short = cond($1.value = 1, 3, cond($1.value = 2, 5, cond($1.value = 3, 8, cond($1.value = 4, 7, cond($1.value = 5, 20, 12)))))
+  let long = cond($1.value = 1, 4, cond($1.value = 2, 12, cond($1.value = 3, 15, cond($1.value = 4, 24, cond($1.value = 5, 21, 35)))))
+  leg_one = cond($2.value = 0, short, long)
+  leg_two = cond($2.value = 0, long, short)
+  longest = cond($1.value = 1, 5, cond($1.value = 2, 13, cond($1.value = 3, 17, cond($1.value = 4, 25, cond($1.value = 5, 29, 37)))))
+}
+
+V -> integer_between(1, 9) integer_between(2, 10) integer_between(0, 1) {
+  require $1.value < $2.value
+  part = cond($3.value = 0, 1, -1) * $1.value / $2.value
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# cos 2x = 2 cos^2 x - 1 = 1 - 2 sin^2 x. The value 1/2 is left out:
+# leaving out the 1 and reversing the signs would come to one number.
+Q -> "double_cosine" V integer_between(0, 1) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($3.value = 0, "cosine_2x_from_cosine", "cosine_2x_from_sine")
+  let v = $2.part
+  let way = cond($3.value = 0, 1, -1)
+  let found = way * (2 * v ^ 2 - 1)
+  require abs(v) != 1 / 2
+  text = "The angle [`x`] has [`" ++ cond($3.value = 0, "\cos", "\sin") ++ " x = " ++ number_latex(v) ++ "`]. Find [`\cos 2x`]."
+  answer_value = found
+  mistake sign_reversed answer_value = -found
+  mistake one_left_out answer_value = cond(2 * v ^ 2 <= 1, way * 2 * v ^ 2, found)
+  mistake value_multiplied answer_value = cond($3.value = 0 and abs(2 * v) <= 1, 2 * v, found)
+}
+
+# The largest value is the square root of a^2 + b^2.
+Q -> "largest" T integer_between(1, 5) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = "largest_value"
+  let a = $2.leg_one * $3.value
+  let b = $2.leg_two * $3.value
+  text = "What is the largest value that [`" ++ str(a) ++ " \sin x " ++ cond($4.value = 0, "+ ", "- ") ++ str(b) ++ " \cos x`] takes?"
+  answer_value = $2.longest * $3.value
+  mistake coefficients_added answer_value = a + b
+  mistake root_forgotten answer_value = a ^ 2 + b ^ 2
+  mistake larger_coefficient answer_value = max(a, b)
+}
+
+# With A = 45, or an answer of 45 degrees, two of the three angles would
+# be the same. The answer is not one of the two angles printed.
+Q -> "combined" integer_between(12, 80) integer_between(5, 70) integer_between(0, 1) integer_between(0, 1) when cost = 1 weight 2 {
+  cost = -1
+  kind = cond($4.value = 0, "combined_sine", "combined_cosine")
+  let a = $2.value
+  let b = $3.value
+  let with_plus = $5.value = 0
+  let found = cond($4.value = 0, cond(with_plus, a + b, a - b), cond(with_plus, a - b, a + b))
+  let other = 2 * a - found
+  require b < a and a + b < 90 and a != 45 and found != 45 and found != b
+  let sa = " " ++ str(a) ++ "^\circ"
+  let sb = " " ++ str(b) ++ "^\circ"
+  text = "For which angle [`x`] between [`0`] and [`90`] degrees is [`"
+         ++ cond($4.value = 0, "\sin x = \sin" ++ sa ++ " \cos" ++ sb ++ cond(with_plus, " + ", " - ") ++ "\cos" ++ sa ++ " \sin" ++ sb,
+                               "\cos x = \cos" ++ sa ++ " \cos" ++ sb ++ cond(with_plus, " + ", " - ") ++ "\sin" ++ sa ++ " \sin" ++ sb)
+         ++ "`]? Give [`x`] in degrees."
+  answer_value = found
+  mistake sum_for_difference answer_value = other
+  mistake other_function_angle answer_value = 90 - found
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# (sin x + cos x)^2 = 1 + sin 2x and (sin x - cos x)^2 = 1 - sin 2x. The
+# value k has k^2 < 2 and is not 1 or -1, where sin 2x would be 0.
+Q -> "squared_sum" integer_between(1, 12) integer_between(2, 10) integer_between(0, 1) integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = cond($5.value = 0, "sine_2x_from_sum", "sine_2x_from_difference")
+  let k = cond($4.value = 0, 1, -1) * $2.value / $3.value
+  let way = cond($5.value = 0, 1, -1)
+  let found = way * (k ^ 2 - 1)
+  require k ^ 2 < 2 and k ^ 2 != 1
+  text = "The angle [`x`] has [`\sin x " ++ cond($5.value = 0, "+", "-") ++ " \cos x = " ++ number_latex(k) ++ "`]. Find [`\sin 2x`]."
+  answer_value = found
+  mistake sign_reversed answer_value = -found
+  mistake one_left_out answer_value = cond(k ^ 2 <= 1, way * k ^ 2, found)
+  mistake product_given answer_value = found / 2
+}
+
+# sin^2(x/2) = (1 - cos x) / 2 and cos^2(x/2) = (1 + cos x) / 2. The value
+# at which the square of the other function is the right answer without
+# its half is left out.
+Q -> "half_angle" V integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = cond($3.value = 0, "half_angle_sine", "half_angle_cosine")
+  let c = $2.part
+  let way = cond($3.value = 0, -1, 1)
+  let found = (1 + way * c) / 2
+  require way * c != -1 / 3
+  text = "The angle [`x`] has [`\cos x = " ++ number_latex(c) ++ "`]. Find [`" ++ cond($3.value = 0, "\sin", "\cos") ++ "^2 \frac{x}{2}`]."
+  answer_value = found
+  mistake other_square answer_value = 1 - found
+  mistake half_forgotten answer_value = cond(2 * found <= 1, 2 * found, found)
+}
+
+# cos A cos B is half the sum of cos(A - B) and cos(A + B), and sin A sin B
+# half their difference. No mistake is within 2 per cent of the answer and
+# no two of them are one number.
+Q -> "product" integer_between(3, 12) integer_between(-11, 11) integer_between(-11, 11) integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = cond($5.value = 0, "product_of_cosines", "product_of_sines")
+  let p = $3.value / $2.value
+  let q = $4.value / $2.value
+  let both = cond($5.value = 0, (q + p) / 2, (q - p) / 2)
+  let others = cond($5.value = 0, (q - p) / 2, (q + p) / 2)
+  require abs(p) < 1 and abs(q) < 1 and p != 0 and q != 0 and abs(p) != abs(q)
+  require p * q != others and p * q != 2 * both and others != 2 * both
+  require 50 * abs(p * q - both) > abs(both)
+  text = "Two angles have [`\cos(A + B) = " ++ number_latex(p) ++ "`] and [`\cos(A - B) = " ++ number_latex(q) ++ "`]. Find [`"
+         ++ cond($5.value = 0, "\cos A \cos B", "\sin A \sin B") ++ "`]."
+  answer_value = both
+  mistake half_forgotten answer_value = cond(abs(2 * both) <= 1, 2 * both, both)
+  mistake other_product answer_value = others
+  mistake values_multiplied answer_value = p * q
+}
+
+# tan 2x = 2 t / (1 - t^2). The value t is 1/5 or more, so that leaving
+# the denominator out is seen, and is not 1.
+Q -> "double_tangent" integer_between(1, 9) integer_between(1, 9) integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = "tangent_2x"
+  let t = cond($4.value = 0, 1, -1) * $2.value / $3.value
+  require abs(t) != 1 and abs(t) >= 1 / 5
+  text = "The angle [`x`] has [`\tan x = " ++ number_latex(t) ++ "`]. Find [`\tan 2x`]."
+  answer_value = 2 * t / (1 - t ^ 2)
+  mistake value_multiplied answer_value = 2 * t
+  mistake square_added answer_value = 2 * t / (1 + t ^ 2)
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# sin 3x = 3 s - 4 s^3 and cos 3x = 4 c^3 - 3 c.
+Q -> "triple" V integer_between(0, 1) when cost = 3 {
+  cost = -3
+  kind = cond($3.value = 0, "sine_3x", "cosine_3x")
+  let v = $2.part
+  let way = cond($3.value = 0, 1, -1)
+  let found = way * (3 * v - 4 * v ^ 3)
+  let exchanged = way * (4 * v - 3 * v ^ 3)
+  let squared = way * (3 * v - 4 * v ^ 2)
+  text = "The angle [`x`] has [`" ++ cond($3.value = 0, "\sin", "\cos") ++ " x = " ++ number_latex(v) ++ "`]. Find [`" ++ cond($3.value = 0, "\sin", "\cos") ++ " 3x`]."
+  answer_value = found
+  mistake sign_reversed answer_value = -found
+  mistake value_multiplied answer_value = cond(abs(3 * v) <= 1, 3 * v, found)
+  mistake three_four_exchanged answer_value = cond(abs(exchanged) <= 1, exchanged, found)
+  mistake square_for_cube answer_value = cond(abs(squared) <= 1, squared, found)
+}
+
+# sin^4 x + cos^4 x = 1 - s^2 / 2 and sin^6 x + cos^6 x = 1 - 3 s^2 / 4,
+# with s = sin 2x. The value s is 1/4 or more, and the sum is not s.
+Q -> "powers" V integer_between(0, 1) when cost = 3 {
+  cost = -3
+  kind = cond($3.value = 0, "fourth_powers", "sixth_powers")
+  let s = $2.part
+  let found = cond($3.value = 0, 1 - s ^ 2 / 2, 1 - 3 * s ^ 2 / 4)
+  let raised = cond($3.value = 0, "^4 x", "^6 x")
+  require abs(s) >= 1 / 4 and found != abs(s)
+  text = "The angle [`x`] has [`\sin 2x = " ++ number_latex(s) ++ "`]. Find [`\sin" ++ raised ++ " + \cos" ++ raised ++ "`]."
+  answer_value = found
+  mistake powers_sum_to_one answer_value = 1
+  mistake whole_square_taken answer_value = 1 - s ^ 2
+}
+
+# sin x = 2 t / (1 + t^2) and cos x = (1 - t^2) / (1 + t^2).
+Q -> "half_tangent" integer_between(1, 9) integer_between(1, 9) integer_between(0, 1) integer_between(0, 1) when cost = 3 {
+  cost = -3
+  kind = cond($5.value = 0, "sine_from_half_tangent", "cosine_from_half_tangent")
+  let t = cond($4.value = 0, 1, -1) * $2.value / $3.value
+  let above = cond($5.value = 0, 2 * t, 1 - t ^ 2)
+  let found = above / (1 + t ^ 2)
+  require abs(t) != 1 and abs(t) >= 1 / 5
+  text = "The angle [`x`] has [`\tan \frac{x}{2} = " ++ number_latex(t) ++ "`]. Find [`" ++ cond($5.value = 0, "\sin", "\cos") ++ " x`]."
+  answer_value = found
+  mistake other_function answer_value = cond($5.value = 0, 1 - t ^ 2, 2 * t) / (1 + t ^ 2)
+  mistake denominator_left_out answer_value = cond(abs(above) <= 1, above, found)
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

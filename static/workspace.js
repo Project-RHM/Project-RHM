@@ -57,7 +57,8 @@ document.addEventListener('DOMContentLoaded', () => {
         fluids:'Calculus and sequences', logarithmic_scales:'Arithmetic and algebra', radioactivity:'Calculus and sequences',
         refraction:'Calculus and sequences', electromagnetism:'Calculus and sequences', solutions:'Arithmetic and algebra',
         projectiles:'Calculus and sequences', electrostatics:'Calculus and sequences', stoichiometry:'Arithmetic and algebra',
-        clock_calendar:'Arithmetic and algebra'
+        clock_calendar:'Arithmetic and algebra',
+        moments:'Calculus and sequences', trig_identities:'Calculus and sequences', memory_systems:'Other topics'
     };
     const translated = value => window.RhemaI18n?.t(value) || value;
     function updateSelection() {
