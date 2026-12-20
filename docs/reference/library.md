@@ -20,7 +20,7 @@ make `x + 2x \cdot \sin x` cost at least 4.
 
 ## Mistakes
 
-Eighty-nine grammars say what common mistakes lead to (chapter 9 of the tutorial).
+Ninety-two grammars say what common mistakes lead to (chapter 9 of the tutorial).
 `rhema run` lists them under each answer, and none of these grammars asks a
 question in which a mistake changes the working and still gives the right
 answer.
@@ -801,6 +801,59 @@ answer.
 | | `zone_forgotten` | leaves out the difference between the clocks of the two cities |
 | | `zone_reversed` | uses the difference between the clocks the wrong way round |
 | | `first_day_counted` | counts the first date as one of the days that pass |
+| `moments.rhm` | `centimetres_kept` | uses the centimetres as they are, without changing them to metres |
+| | `force_divided` | divides the force by the distance, where it is to be multiplied |
+| | `ratio_inverted` | turns the ratio of the two loads or distances over |
+| | `second_load_forgotten` | leaves out the second load |
+| | `halfway_taken` | puts both loads halfway between the places where they stand |
+| | `other_support` | gives the force of the other support |
+| | `load_halved` | shares the load equally between the two supports |
+| | `sine_forgotten` | leaves out the sine, as if the force were at right angles |
+| | `cosine_used` | uses the cosine of the angle, where the sine is needed |
+| | `middle_taken` | takes the point in the middle |
+| | `total_not_divided` | does not divide by the whole mass |
+| | `beam_weight_forgotten` | leaves out the weight of the beam |
+| | `whole_beam_weight` | puts the whole weight of the beam on the one support |
+| | `weight_at_end` | puts the weight of the beam at its far end |
+| | `middle_from_end` | measures the middle of the beam from its end, not from the pivot |
+| | `measured_from_join` | measures the middle of the second rectangle from the join, not from the left edge |
+| `trig_identities.rhm` | `sign_reversed` | takes the two terms of the formula with the opposite signs |
+| | `one_left_out` | leaves out the 1 of the formula |
+| | `value_multiplied` | multiplies the value, where it is the angle that is multiplied |
+| | `coefficients_added` | adds the two coefficients, as if sine and cosine were largest together |
+| | `root_forgotten` | adds the squares of the coefficients and does not take the square root |
+| | `larger_coefficient` | gives the larger of the two coefficients |
+| | `sum_for_difference` | takes the sum of the angles for the difference, or the difference for the sum |
+| | `other_function_angle` | gives the angle that fits the other function |
+| | `product_given` | gives sin x cos x, not twice the product |
+| | `other_square` | gives the square of the other function |
+| | `half_forgotten` | leaves out the factor one half |
+| | `other_product` | gives the product of the other two functions |
+| | `values_multiplied` | multiplies the two values given |
+| | `square_added` | adds the square in the denominator, where it is to be taken away |
+| | `three_four_exchanged` | exchanges the 3 and the 4 of the formula |
+| | `square_for_cube` | squares the value, where it is to be cubed |
+| | `powers_sum_to_one` | takes the sum to be 1, as it is for the squares |
+| | `whole_square_taken` | takes the whole of the square away from 1, not a part of it |
+| | `other_function` | gives the other one of sine and cosine |
+| | `denominator_left_out` | leaves out the denominator |
+| `memory_systems.rhm` | `hits_and_misses` | takes the hits for the misses, or the misses for the hits |
+| | `cache_time_forgotten` | leaves out the time of the cache itself |
+| | `prefix_forgotten` | leaves out the prefix of the size, as if it were a number of bytes |
+| | `bits_addressed` | gives every bit an address of its own, not every byte |
+| | `thousand_bytes` | takes 1 KiB for 1000 bytes |
+| | `offset_forgotten` | leaves out the offset |
+| | `bytes_indexed` | gives every byte of the cache an index, not every block |
+| | `tag_and_index` | gives the bits of the index for those of the tag, or the other way round |
+| | `address_for_block` | uses the address itself, not the number of its memory block |
+| | `memory_block_given` | gives the number of the memory block |
+| | `offset_given` | gives the place within the block or the page |
+| | `whole_address_added` | adds the whole virtual address, not the offset alone |
+| | `blocks_stay` | takes a block that was read once to stay in the cache |
+| | `other_replacement` | uses the other rule: oldest for least recently used, or the other way round |
+| | `first_loads_not_counted` | does not count the first three page faults, which fill the empty frames |
+| | `rates_not_multiplied` | takes the second rate as a share of all accesses |
+| | `second_cache_forgotten` | goes to the memory after every miss of the first cache |
 
 The mistakes of `calculus.rhm` concern its derivative questions; an
 integral question lists none. `power_term_by_term` is declared in

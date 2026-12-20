@@ -428,6 +428,18 @@ is announced one version before the removal.
   to 3 and a default budget of 2, uses the existing builtins only,
   declares fourteen mistakes, and has a test that finds its answers again
   from the printed question. The library now has 138 files.
+- **Three more question types (a twenty-sixth batch).** `moments.rhm`:
+  the moment of a force, a plank on a pivot, the forces of the supports of
+  a beam, and the centre of mass of two loads or two rectangles.
+  `trig_identities.rhm`: double, half and triple angles, sums and products
+  of sines and cosines, the largest value of a sin x + b cos x, and the
+  tangent of half an angle. `memory_systems.rhm`: the average time of an
+  access, the parts of an address, the misses of a direct-mapped cache,
+  and page faults by two rules of replacement. Each has fixed forms at
+  prices 1 to 3 and a default budget of 2, uses the existing builtins
+  only, and has a test that finds its answers again from the printed
+  question. All three declare mistakes, fifty-three in all. The library
+  now has 141 files.
 - **Changed.** `--count` with a negative number is an error of the command
   line (status 2); it was `rhema: error: List.init`. The "not run through
   WeBWorK" line of the summary is said only where PG was written. In the

@@ -157,6 +157,9 @@ attribute, or by the budget.
 | `electrostatics.rhm` | 1 the force between two charges, the field of a charge, a field from the force on a charge; 2 the force when two charges move apart or closer, the potential of a charge, the field between two plates or the force it puts on a charge; 3 the net force on a charge between two others, the point where the field of two charges is zero, the speed a charge gains across a voltage | 2 | Numeric |
 | `stoichiometry.rhm` | 1 the molar mass of a compound, the moles of a substance from the moles of another, the volume of a gas from its moles or its moles from its volume; 2 the mass of a product from the mass of a reactant, the volume of a gas made from a mass, the percentage yield; 3 the mass of product from the reactant that runs out or the mass of the other reactant left over, the mass made at a given yield | 2 | Numeric |
 | `clock_calendar.rhm` | 1 the minutes between two times of one day, the angle that a hand of a clock turns through; 2 the minutes from one day to the next, the days between two dates, how far a clock is out after some days, the leap years in a stretch of years; 3 the angle between the hands of a clock, the time of a flight between two cities, the day of the week of a later date | 2 | Numeric |
+| `moments.rhm` | 1 the moment of a force, the distance or the mass of a load that balances another one; 2 a load that balances two others, the force of a support of a light beam, the moment of a force at an angle, the centre of mass of two loads; 3 the force of a support of a heavy beam, the load that keeps a heavy beam level on a pivot, the centre of mass of two rectangles | 2 | Numeric |
+| `trig_identities.rhm` | 1 cos 2x from cos x or sin x, the largest value of a sin x + b cos x, a sum or difference formula read from right to left; 2 sin 2x from sin x + cos x or sin x - cos x, the square of the sine or cosine of half an angle, cos A cos B or sin A sin B from cos(A + B) and cos(A - B), tan 2x from tan x; 3 sin 3x or cos 3x, the sum of the fourth or of the sixth powers, sin x or cos x from tan(x/2) | 2 | Numeric |
+| `memory_systems.rhm` | 1 the average time of an access, the bits of an address, the blocks of a cache; 2 the bits of the tag or of the index, the cache block of an address, a physical address from a virtual one; 3 the misses or the hits of a direct-mapped cache, the page faults with three frames, the average time with two caches | 2 | Numeric |
 <!-- --8<-- [end:tables] -->
 
 ## The five general types added on this branch
@@ -1810,9 +1813,51 @@ is checked on every combination of numbers. A sweep of 20,000 questions at
 each price found voyages across midnight for which two mistakes give one
 number; they are not asked now.
 
+## The twenty-sixth batch: moments, trigonometric identities, computer memory
+
+Three fixed-form grammars, each with a default budget of 2. They needed no
+change to the engine, and all three declare mistakes.
+
+**Moments and centres of mass** (`moments.rhm`) goes on from `forces.rhm`
+and `units.rhm`: the moment of a force on a spanner, at right angles or at
+an angle whose sine is printed; a plank on a pivot with one or two loads
+on one side; the force of a support of a light or a heavy beam; the load
+that keeps a heavy beam level on a pivot that is not at its middle; and
+the centre of mass of two loads and of a sheet made of two rectangles. No
+question needs the strength of gravity.
+
+**Trigonometric identities** (`trig_identities.rhm`) goes on from
+`trigonometry.rhm` and `inverse_trig.rhm`: one value is given, as a
+fraction, and another is found from it by an identity, without finding the
+angle. An answer never depends on the quadrant, so no question has to name
+one. A mistaken sine or cosine beyond 1 is not listed.
+
+**Computer memory and caches** (`memory_systems.rhm`) goes on from
+`machine_numbers.rhm` and `hashing.rhm`: the average time of an access
+through one cache or two, the bits of an address and of its tag and
+index, the cache block an address goes to, a virtual address turned into a
+physical one, the misses and hits of a direct-mapped cache, and the page
+faults when the least recently used page or the oldest page is replaced.
+The two rules of replacement give different numbers in every question.
+
+```
+cost 1   48 kg at 60 cm left of the pivot: the load at 120 cm right, in kg   24
+cost 2   cos(A+B) = 4/5 and cos(A-B) = -3/10: cos A cos B                   1/4
+cost 3   pages 4, 5, 3, 1, 5, 2, 5, 2 in three frames, the oldest replaced    6
+```
+
+The tests read the numbers back from the printed question and find the
+answer in another way: beams are cut into pieces of half a metre, sheets
+into small squares, and the load or the point for which nothing turns is
+searched for by halving; the angle that a question does not ask for is
+found, and the sine or cosine asked about is taken of it, with no identity
+used; and caches and frames are really filled, read by read. Each mistake
+is found again by doing what its description says, and each listed one has
+to be far enough from the right answer for WeBWorK to tell them apart.
+
 ## Mistakes the library looks for
 
-Eighty-nine grammars say what common mistakes lead to. `rhema run` lists them
+Ninety-two grammars say what common mistakes lead to. `rhema run` lists them
 under each answer, and none of these grammars asks a question in which a
 mistake changes the working and still gives the right answer (section 9 of
 `RHEMA_LANGUAGE_EXTENSIONS.md`).
@@ -2593,6 +2638,59 @@ mistake changes the working and still gives the right answer (section 9 of
 | | `zone_forgotten` | leaves out the difference between the clocks of the two cities |
 | | `zone_reversed` | uses the difference between the clocks the wrong way round |
 | | `first_day_counted` | counts the first date as one of the days that pass |
+| `moments.rhm` | `centimetres_kept` | uses the centimetres as they are, without changing them to metres |
+| | `force_divided` | divides the force by the distance, where it is to be multiplied |
+| | `ratio_inverted` | turns the ratio of the two loads or distances over |
+| | `second_load_forgotten` | leaves out the second load |
+| | `halfway_taken` | puts both loads halfway between the places where they stand |
+| | `other_support` | gives the force of the other support |
+| | `load_halved` | shares the load equally between the two supports |
+| | `sine_forgotten` | leaves out the sine, as if the force were at right angles |
+| | `cosine_used` | uses the cosine of the angle, where the sine is needed |
+| | `middle_taken` | takes the point in the middle |
+| | `total_not_divided` | does not divide by the whole mass |
+| | `beam_weight_forgotten` | leaves out the weight of the beam |
+| | `whole_beam_weight` | puts the whole weight of the beam on the one support |
+| | `weight_at_end` | puts the weight of the beam at its far end |
+| | `middle_from_end` | measures the middle of the beam from its end, not from the pivot |
+| | `measured_from_join` | measures the middle of the second rectangle from the join, not from the left edge |
+| `trig_identities.rhm` | `sign_reversed` | takes the two terms of the formula with the opposite signs |
+| | `one_left_out` | leaves out the 1 of the formula |
+| | `value_multiplied` | multiplies the value, where it is the angle that is multiplied |
+| | `coefficients_added` | adds the two coefficients, as if sine and cosine were largest together |
+| | `root_forgotten` | adds the squares of the coefficients and does not take the square root |
+| | `larger_coefficient` | gives the larger of the two coefficients |
+| | `sum_for_difference` | takes the sum of the angles for the difference, or the difference for the sum |
+| | `other_function_angle` | gives the angle that fits the other function |
+| | `product_given` | gives sin x cos x, not twice the product |
+| | `other_square` | gives the square of the other function |
+| | `half_forgotten` | leaves out the factor one half |
+| | `other_product` | gives the product of the other two functions |
+| | `values_multiplied` | multiplies the two values given |
+| | `square_added` | adds the square in the denominator, where it is to be taken away |
+| | `three_four_exchanged` | exchanges the 3 and the 4 of the formula |
+| | `square_for_cube` | squares the value, where it is to be cubed |
+| | `powers_sum_to_one` | takes the sum to be 1, as it is for the squares |
+| | `whole_square_taken` | takes the whole of the square away from 1, not a part of it |
+| | `other_function` | gives the other one of sine and cosine |
+| | `denominator_left_out` | leaves out the denominator |
+| `memory_systems.rhm` | `hits_and_misses` | takes the hits for the misses, or the misses for the hits |
+| | `cache_time_forgotten` | leaves out the time of the cache itself |
+| | `prefix_forgotten` | leaves out the prefix of the size, as if it were a number of bytes |
+| | `bits_addressed` | gives every bit an address of its own, not every byte |
+| | `thousand_bytes` | takes 1 KiB for 1000 bytes |
+| | `offset_forgotten` | leaves out the offset |
+| | `bytes_indexed` | gives every byte of the cache an index, not every block |
+| | `tag_and_index` | gives the bits of the index for those of the tag, or the other way round |
+| | `address_for_block` | uses the address itself, not the number of its memory block |
+| | `memory_block_given` | gives the number of the memory block |
+| | `offset_given` | gives the place within the block or the page |
+| | `whole_address_added` | adds the whole virtual address, not the offset alone |
+| | `blocks_stay` | takes a block that was read once to stay in the cache |
+| | `other_replacement` | uses the other rule: oldest for least recently used, or the other way round |
+| | `first_loads_not_counted` | does not count the first three page faults, which fill the empty frames |
+| | `rates_not_multiplied` | takes the second rate as a share of all accesses |
+| | `second_cache_forgotten` | goes to the memory after every miss of the first cache |
 
 An integral question of `calculus.rhm`, a modulus question of `complex.rhm`
 and a factoring question list none: their answers are not computed from the

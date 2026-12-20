@@ -1,0 +1,254 @@
+# ==========================================================================
+#  Moments and centres of mass
+#
+#  Forces that turn things: the moment of a force on a spanner, a plank on
+#  a pivot with one or two loads on one side, a light and a heavy beam on
+#  two supports, a force that acts at an angle, a heavy beam on a pivot
+#  that is not at its middle, and the centre of mass of two loads and of a
+#  sheet made of two rectangles. It goes on from forces.rhm and units.rhm.
+#
+#  A plank or a beam lies level and at rest. "Light" means that its own
+#  weight is left out, and the weight of a uniform beam acts at its middle.
+#  No question needs the strength of gravity: loads on a plank are given
+#  by their masses, and forces in newtons. Where an angle is needed its
+#  sine is printed, and it comes from a right-angled triangle with whole
+#  sides.
+#
+#  Sixteen mistakes are looked for: leaving the centimetres, dividing by
+#  the distance, turning the ratio over, leaving out the second load,
+#  putting both loads halfway between, giving the force of the other
+#  support, sharing the load equally, leaving out the sine, using the
+#  cosine, taking the middle, not dividing by the whole mass, leaving out
+#  the weight of the beam, putting all of it on one support, putting it at
+#  the far end, measuring its middle from the wrong point, and measuring
+#  the second rectangle from the join.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the moment of a force, the distance or the mass of a load that
+#       balances another one
+#    2  a load that balances two others, the force of a support of a light
+#       beam, the moment of a force at an angle, the centre of mass of two
+#       loads
+#    3  the force of a support of a heavy beam, the load that keeps a
+#       heavy beam level, the centre of mass of two rectangles
+# ==========================================================================
+
+attribute cost = 2 split
+
+let plank = "A light plank rests on a pivot at its middle. "
+
+mistake centimetres_kept "uses the centimetres as they are, without changing them to metres"
+mistake force_divided "divides the force by the distance, where it is to be multiplied"
+mistake ratio_inverted "turns the ratio of the two loads or distances over"
+mistake second_load_forgotten "leaves out the second load"
+mistake halfway_taken "puts both loads halfway between the places where they stand"
+mistake other_support "gives the force of the other support"
+mistake load_halved "shares the load equally between the two supports"
+mistake sine_forgotten "leaves out the sine, as if the force were at right angles"
+mistake cosine_used "uses the cosine of the angle, where the sine is needed"
+mistake middle_taken "takes the point in the middle"
+mistake total_not_divided "does not divide by the whole mass"
+mistake beam_weight_forgotten "leaves out the weight of the beam"
+mistake whole_beam_weight "puts the whole weight of the beam on the one support"
+mistake weight_at_end "puts the weight of the beam at its far end"
+mistake middle_from_end "measures the middle of the beam from its end, not from the pivot"
+mistake measured_from_join "measures the middle of the second rectangle from the join, not from the left edge"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A right-angled triangle with whole sides, its legs in either order.
+synth opposite on T
+synth adjacent on T
+synth longest on T
+
+start Q
+
+T -> integer_between(1, 4) integer_between(0, 1) {
+  let short = cond($1.value = 1, 3, cond($1.value = 2, 5, cond($1.value = 3, 8, 7)))
+  let long = cond($1.value = 1, 4, cond($1.value = 2, 12, cond($1.value = 3, 15, 24)))
+  opposite = cond($2.value = 0, short, long)
+  adjacent = cond($2.value = 0, long, short)
+  longest = cond($1.value = 1, 5, cond($1.value = 2, 13, cond($1.value = 3, 17, 25)))
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+Q -> "spanner" integer_between(2, 16) integer_between(12, 45) when cost = 1 {
+  cost = -1
+  kind = "moment"
+  let force = 5 * $2.value
+  text = "A force of [`" ++ str(force) ++ "`] newtons acts at right angles to a spanner, [`" ++ str($3.value)
+         ++ "`] centimetres from the nut. Find the moment of the force about the nut, in newton metres."
+  answer_value = force * $3.value / 100
+  mistake centimetres_kept answer_value = force * $3.value
+  mistake force_divided answer_value = 100 * force / $3.value
+}
+
+# The loads are k b and k a, at the distances 10 a and 10 b.
+Q -> "balance" integer_between(2, 12) integer_between(2, 12) integer_between(1, 5) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = cond($5.value = 0, "balance_distance", "balance_mass")
+  let a = $2.value
+  let b = $3.value
+  let k = $4.value
+  require a != b
+  text = plank ++ "A load of [`" ++ str(k * b) ++ "`] kilograms stands on it [`" ++ str(10 * a) ++ "`] centimetres to the left of the pivot. "
+         ++ cond($5.value = 0, "How many centimetres to the right of the pivot must a load of [`" ++ str(k * a) ++ "`] kilograms stand to keep the plank level?",
+                               "What load, in kilograms, keeps the plank level when it stands [`" ++ str(10 * b) ++ "`] centimetres to the right of the pivot?")
+  answer_value = cond($5.value = 0, 10 * b, k * a)
+  mistake ratio_inverted answer_value = cond($5.value = 0, 10 * a * a / b, k * b * b / a)
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# The answer is a whole number of tens of centimetres, at most 150. Putting
+# both loads halfway between is right where the loads or their distances
+# are equal, so it has to be more than 2 per cent away from the answer.
+Q -> "two_loads" integer_between(2, 9) integer_between(2, 9) integer_between(2, 12) integer_between(2, 12) integer_between(2, 20) when cost = 2 weight 8 {
+  cost = -2
+  kind = "two_loads"
+  let m = $2.value
+  let n = $3.value
+  let a = $4.value
+  let b = $5.value
+  let third = $6.value
+  let turning = m * a + n * b
+  let halfway = (m + n) * (a + b) / 2
+  require turning % third = 0 and turning <= 15 * third
+  require turning != a * third and turning != b * third
+  require halfway != m * a and 50 * abs(halfway - turning) > turning
+  text = plank ++ "A load of [`" ++ str(m) ++ "`] kilograms stands on it [`" ++ str(10 * a) ++ "`] centimetres to the left of the pivot, and a load of [`" ++ str(n)
+         ++ "`] kilograms [`" ++ str(10 * b) ++ "`] centimetres to the left. How many centimetres to the right of the pivot must a load of [`" ++ str(third)
+         ++ "`] kilograms stand to keep the plank level?"
+  answer_value = 10 * turning / third
+  mistake second_load_forgotten answer_value = 10 * m * a / third
+  mistake halfway_taken answer_value = 10 * halfway / third
+}
+
+# A load k L at x metres from the left end of a beam of L metres puts k x
+# on the right support and k (L - x) on the left one. It does not stand in
+# the middle.
+Q -> "light_beam" integer_between(3, 12) integer_between(1, 11) integer_between(4, 60) integer_between(0, 1) when cost = 2 weight 2 {
+  cost = -2
+  kind = cond($5.value = 0, "light_beam_left", "light_beam_right")
+  let long = $2.value
+  let x = $3.value
+  let k = $4.value
+  require x < long and 2 * x != long
+  text = "A light beam [`" ++ str(long) ++ "`] metres long rests on a support at each end. A load that weighs [`" ++ str(k * long) ++ "`] newtons stands on it [`" ++ str(x)
+         ++ "`] metre" ++ cond(x = 1, "", "s") ++ " from the left end. Find the force, in newtons, with which the support at the " ++ cond($5.value = 0, "left", "right") ++ " end holds the beam up."
+  answer_value = cond($5.value = 0, k * (long - x), k * x)
+  mistake other_support answer_value = cond($5.value = 0, k * x, k * (long - x))
+  mistake load_halved answer_value = k * long / 2
+}
+
+# The force is a multiple of the longest side, so that its part at right
+# angles to the spanner is whole. Where the moment would be the sine that
+# is printed, the question is not asked.
+Q -> "slanted" T integer_between(2, 8) integer_between(2, 9) when cost = 2 {
+  cost = -2
+  kind = "moment_at_angle"
+  let force = $3.value * $2.longest
+  let far = 5 * $4.value
+  require force * far != 100
+  text = "A force of [`" ++ str(force) ++ "`] newtons acts on a spanner [`" ++ str(far) ++ "`] centimetres from the nut. The angle [`\theta`] between the force and the spanner is acute, with [`\sin \theta = "
+         ++ number_latex($2.opposite / $2.longest) ++ "`]. Find the moment of the force about the nut, in newton metres."
+  answer_value = $3.value * $2.opposite * far / 100
+  mistake sine_forgotten answer_value = force * far / 100
+  mistake cosine_used answer_value = $3.value * $2.adjacent * far / 100
+  mistake centimetres_kept answer_value = $3.value * $2.opposite * far
+}
+
+# The centre of mass is not at 0, and the point in the middle, which is
+# right for equal loads, is not within 2 per cent of it.
+Q -> "two_masses" integer_between(2, 12) integer_between(2, 12) integer_between(-9, 15) integer_between(-9, 15) when cost = 2 weight 2 {
+  cost = -2
+  kind = "centre_of_two"
+  let m = $2.value
+  let n = $3.value
+  let p = $4.value
+  let q = $5.value
+  let turning = m * p + n * q
+  let centre = turning / (m + n)
+  require p < q and turning != 0
+  require 50 * abs((p + q) / 2 - centre) > abs(centre)
+  require turning != (p + q) / 2 and turning * (m + n) != n * p + m * q
+  text = "A load of [`" ++ str(m) ++ "`] kilograms is at the point [`x = " ++ str(p) ++ "`] of a line and a load of [`" ++ str(n) ++ "`] kilograms at [`x = " ++ str(q)
+         ++ "`]. Find the value of [`x`] at their centre of mass."
+  answer_value = centre
+  mistake middle_taken answer_value = (p + q) / 2
+  mistake ratio_inverted answer_value = (n * p + m * q) / (m + n)
+  mistake total_not_divided answer_value = turning
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# As for a light beam, with half the weight of the beam on each support.
+# The answer is not one of the two weights printed, and no two mistakes
+# give one force.
+Q -> "heavy_beam" integer_between(3, 12) integer_between(1, 11) integer_between(4, 60) integer_between(4, 40) integer_between(0, 1) when cost = 3 weight 2 {
+  cost = -3
+  kind = cond($6.value = 0, "heavy_beam_left", "heavy_beam_right")
+  let long = $2.value
+  let x = $3.value
+  let half = 5 * $5.value
+  let near = cond($6.value = 0, $4.value * (long - x), $4.value * x)
+  let far = $4.value * long - near
+  require x < long and 2 * x != long
+  require near + half != near + far and near + half != 2 * half
+  require far + half != near and far != near + half
+  text = "A uniform beam is [`" ++ str(long) ++ "`] metres long, weighs [`" ++ str(2 * half) ++ "`] newtons and rests on a support at each end. A load that weighs [`" ++ str(near + far)
+         ++ "`] newtons stands on it [`" ++ str(x) ++ "`] metre" ++ cond(x = 1, "", "s") ++ " from the left end. Find the force, in newtons, with which the support at the "
+         ++ cond($6.value = 0, "left", "right") ++ " end holds the beam up."
+  answer_value = near + half
+  mistake beam_weight_forgotten answer_value = near
+  mistake whole_beam_weight answer_value = near + 2 * half
+  mistake other_support answer_value = far + half
+}
+
+# A beam of 2 c metres with its pivot p metres from the left end has its
+# middle c - p metres to the right of the pivot. The load is whole and is
+# not the mass of the beam.
+Q -> "pivot" integer_between(2, 8) integer_between(1, 7) integer_between(4, 60) when cost = 3 {
+  cost = -3
+  kind = "heavy_beam_on_pivot"
+  let c = $2.value
+  let p = $3.value
+  let mass = $4.value
+  require p < c and c != 2 * p and mass * (c - p) % p = 0
+  text = "A uniform beam is [`" ++ str(2 * c) ++ "`] metres long and has a mass of [`" ++ str(mass) ++ "`] kilograms. It rests on a pivot [`" ++ str(p) ++ "`] metre" ++ cond(p = 1, "", "s")
+         ++ " from its left end. What load, in kilograms, must stand at the left end to keep the beam level?"
+  answer_value = mass * (c - p) / p
+  mistake weight_at_end answer_value = mass * (2 * c - p) / p
+  mistake middle_from_end answer_value = mass * c / p
+}
+
+# Two rectangles of widths a and b and heights g and h. The point in the
+# middle, which is right for equal heights, is not within 2 per cent of the
+# centre of mass, and the answer is not a side that is printed.
+Q -> "plates" integer_between(2, 12) integer_between(2, 12) integer_between(2, 12) integer_between(2, 12) when cost = 3 {
+  cost = -3
+  kind = "centre_of_rectangles"
+  let a = $2.value
+  let g = $3.value
+  let b = $4.value
+  let h = $5.value
+  let whole = a * g + b * h
+  let centre = (a * g * a / 2 + b * h * (a + b / 2)) / whole
+  let from_join = (a * g * a / 2 + b * h * b / 2) / whole
+  require 50 * abs((a + b) / 2 - centre) > centre
+  require centre != a and centre != b and centre != g and centre != h
+  text = "A uniform flat sheet is made of two rectangles that stand side by side on one line. The left one is [`" ++ str(a) ++ "`] centimetres wide and [`" ++ str(g)
+         ++ "`] centimetres high, and the right one, which touches it, is [`" ++ str(b) ++ "`] centimetres wide and [`" ++ str(h)
+         ++ "`] centimetres high. How many centimetres from the left edge of the sheet is its centre of mass?"
+  answer_value = centre
+  mistake middle_taken answer_value = (a + b) / 2
+  mistake measured_from_join answer_value = from_join
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

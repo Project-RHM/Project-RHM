@@ -44,6 +44,7 @@ this document is in `DIFFICULTY_BUDGET.zh.md`.
 | `refraction.rhm`, `electromagnetism.rhm`, `solutions.rhm` | fixed forms at prices 1 to 3 | 2 | QUESTION_TYPES.md |
 | `projectiles.rhm`, `electrostatics.rhm`, `stoichiometry.rhm` | fixed forms at prices 1 to 3 | 2 | QUESTION_TYPES.md |
 | `clock_calendar.rhm` | fixed forms at prices 1 to 3 | 2 | QUESTION_TYPES.md |
+| `moments.rhm`, `trig_identities.rhm`, `memory_systems.rhm` | fixed forms at prices 1 to 3 | 2 | QUESTION_TYPES.md |
 | `partial_fractions.rhm`, `taylor.rhm`, `inequality.rhm`, `partial_derivatives.rhm`, `row_reduction.rhm`, `base_conversion.rhm`, `definite_integral.rhm` | fixed forms at prices 1 to 3, questions built from priced parts at 4 to 8 | 2 | 12 |
 
 > **Sets in the language.** Since the `set` declaration

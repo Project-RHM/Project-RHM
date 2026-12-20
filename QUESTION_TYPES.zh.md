@@ -148,6 +148,9 @@
 | `electrostatics.rhm` | 1 两个电荷之间的力、一个电荷产生的电场、由电荷受到的力求电场；2 两个电荷移远或移近之后的力、一个电荷的电势、两块平行板之间的电场或它对电荷的力；3 夹在两个电荷之间的电荷受到的合力、两个电荷的电场为零的那一点、电荷经过一段电压后获得的速率 | 2 | Numeric |
 | `stoichiometry.rhm` | 1 化合物的摩尔质量、由一种物质的物质的量求另一种的物质的量、由物质的量求气体的体积或由体积求物质的量；2 由反应物的质量求产物的质量、由质量求生成气体的体积、产率；3 由先用完的反应物求产物的质量或另一种反应物剩下的质量、一定产率下得到的质量 | 2 | Numeric |
 | `clock_calendar.rhm` | 1 同一天两个时刻之间的分钟数、钟表的一根指针转过的角度；2 从一天到第二天的分钟数、两个日期之间的天数、走时不准的钟几天后差多少、一段年份里的闰年数；3 钟表两根指针之间的夹角、两座城市之间的飞行时间、之后某个日期是星期几 | 2 | Numeric |
+| `moments.rhm` | 1 力矩、与另一物体平衡的物体的距离或质量；2 与两个物体平衡的物体的位置、轻质横梁一个支座的力、斜着作用的力的力矩、两个物体的质心；3 有重量的横梁一个支座的力、使支点上的横梁保持水平的物体、两个矩形的质心 | 2 | Numeric |
+| `trig_identities.rhm` | 1 由 cos x 或 sin x 求 cos 2x、a sin x + b cos x 的最大值、逆用和角或差角公式；2 由 sin x + cos x 或 sin x - cos x 求 sin 2x、半角的正弦或余弦的平方、由 cos(A + B) 和 cos(A - B) 求 cos A cos B 或 sin A sin B、由 tan x 求 tan 2x；3 sin 3x 或 cos 3x、四次方和或六次方和、由 tan(x/2) 求 sin x 或 cos x | 2 | Numeric |
+| `memory_systems.rhm` | 1 平均访问时间、地址的位数、缓存的块数；2 标记或索引的位数、一个地址对应的缓存块、由虚拟地址求物理地址；3 直接映射缓存的未命中或命中次数、三个页框时的缺页次数、两级缓存的平均访问时间 | 2 | Numeric |
 
 ## 本分支新增的五种通用题型
 
@@ -669,9 +672,27 @@ cost 3   the smaller angle between the hands at 4:16, in degrees            32
 
 测试从印出的题目里把数读回来，然后让时间真的走过去：钟一分钟一分钟地走，日历一天一天地翻，指针从 12:00 开始往前拨，年份一个一个地看。每种错误都按照它的说明真的做一遍，并且必须与正确答案相差足够远，使 WeBWorK 能把它们区分开；这一点对每一组数都检查过。对每个价格各 20,000 道题做的一次扫描发现，有些跨过午夜的航程会让两种错误得到同一个数，这样的题现在不出。
 
+## 第二十六批：力矩、三角恒等式、计算机内存
+
+三个固定形式的文法，默认预算都是 2。它们不需要改动引擎，并且都声明了常见错误。
+
+**力矩与质心**（`moments.rhm`）接着 `forces.rhm` 和 `units.rhm`：扳手上的力的力矩，力可以与扳手垂直，也可以斜着作用，这时题目印出夹角的正弦；支点上的木板，一侧有一个或两个物体；轻质横梁或有重量的横梁一个支座的力；支点不在中点时，使有重量的横梁保持水平的物体；以及两个物体的质心和由两个矩形拼成的薄板的质心。没有一道题需要用到重力加速度。
+
+**三角恒等式**（`trig_identities.rhm`）接着 `trigonometry.rhm` 和 `inverse_trig.rhm`：题目以分数给出一个值，用恒等式求出另一个值，不需要求出角。答案从不依赖于角所在的象限，所以题目不必说明象限。超出 1 的错误正弦或余弦值不列出。
+
+**计算机内存与缓存**（`memory_systems.rhm`）接着 `machine_numbers.rhm` 和 `hashing.rhm`：经过一级或两级缓存的平均访问时间，地址的位数以及其中标记和索引的位数，一个地址对应的缓存块，把虚拟地址换成物理地址，直接映射缓存的未命中和命中次数，以及置换最近最少使用的页或最早装入的页时的缺页次数。每道缺页题里，两种置换规则得到的次数都不同。
+
+```
+cost 1   48 kg at 60 cm left of the pivot: the load at 120 cm right, in kg   24
+cost 2   cos(A+B) = 4/5 and cos(A-B) = -3/10: cos A cos B                   1/4
+cost 3   pages 4, 5, 3, 1, 5, 2, 5, 2 in three frames, the oldest replaced    6
+```
+
+测试从印出的题目里把数读回来，再用另一种办法求答案：把横梁切成半米长的小段，把薄板切成小方块，用二分法寻找使一切都不转动的物体或点；把题目没有问的那个角求出来，直接取所问的正弦或余弦，不用任何恒等式；让缓存和页框真的一次一次地装入和读取。每种错误都按照它的说明真的做一遍，列出的每一个都必须与正确答案相差足够远，使 WeBWorK 能把它们区分开。
+
 ## 文法库考查的错误
 
-有八十九个文法说明了常见错误会导致什么答案。`rhema run` 会把它们列在每个答案下面；这些文法不会出这样的题：错误已经改变了演算过程，答案却仍然正确（见 `RHEMA_LANGUAGE_EXTENSIONS.zh.md` 第 9 节）。
+有九十二个文法说明了常见错误会导致什么答案。`rhema run` 会把它们列在每个答案下面；这些文法不会出这样的题：错误已经改变了演算过程，答案却仍然正确（见 `RHEMA_LANGUAGE_EXTENSIONS.zh.md` 第 9 节）。
 
 | 文法 | 错误 | 学生的做法 |
 |---|---|---|
@@ -1449,6 +1470,59 @@ cost 3   the smaller angle between the hands at 4:16, in degrees            32
 | | `zone_forgotten` | 漏掉两座城市的时差 |
 | | `zone_reversed` | 把时差用反了 |
 | | `first_day_counted` | 把起始日期也算作经过的一天 |
+| `moments.rhm` | `centimetres_kept` | 直接用厘米计算，没有换成米 |
+| | `force_divided` | 用力除以距离，其实应该相乘 |
+| | `ratio_inverted` | 把两个物体的质量之比或距离之比弄反了 |
+| | `second_load_forgotten` | 漏掉第二个物体 |
+| | `halfway_taken` | 把两个物体都放在它们位置的正中间 |
+| | `other_support` | 给出另一个支座的力 |
+| | `load_halved` | 把重物平分给两个支座 |
+| | `sine_forgotten` | 漏掉正弦，好像力与扳手垂直 |
+| | `cosine_used` | 该用正弦的地方用了余弦 |
+| | `middle_taken` | 取正中间的点 |
+| | `total_not_divided` | 没有除以总质量 |
+| | `beam_weight_forgotten` | 漏掉横梁自身的重量 |
+| | `whole_beam_weight` | 把横梁的全部重量都放在这一个支座上 |
+| | `weight_at_end` | 把横梁的重量放在它较远的一端 |
+| | `middle_from_end` | 从横梁的一端量到它的中点，而不是从支点量起 |
+| | `measured_from_join` | 从接缝处量第二个矩形的中点，而不是从左边缘量起 |
+| `trig_identities.rhm` | `sign_reversed` | 把公式中两项的符号取反了 |
+| | `one_left_out` | 漏掉公式里的 1 |
+| | `value_multiplied` | 乘的是函数值，其实倍数在角上 |
+| | `coefficients_added` | 把两个系数相加，好像正弦和余弦同时达到最大 |
+| | `root_forgotten` | 把两个系数的平方相加，没有开平方 |
+| | `larger_coefficient` | 给出两个系数中较大的一个 |
+| | `sum_for_difference` | 把两角之和当作两角之差，或者反过来 |
+| | `other_function_angle` | 给出适合另一个函数的角 |
+| | `product_given` | 给出 sin x cos x，而不是它的两倍 |
+| | `other_square` | 给出另一个函数的平方 |
+| | `half_forgotten` | 漏掉因子二分之一 |
+| | `other_product` | 给出另外两个函数的乘积 |
+| | `values_multiplied` | 把给出的两个值相乘 |
+| | `square_added` | 在分母里加上平方，其实应该减去 |
+| | `three_four_exchanged` | 把公式里的 3 和 4 互换 |
+| | `square_for_cube` | 该取立方的地方取了平方 |
+| | `powers_sum_to_one` | 认为和等于 1，就像平方和那样 |
+| | `whole_square_taken` | 从 1 里减去整个平方，而不是它的一部分 |
+| | `other_function` | 给出正弦和余弦中的另一个 |
+| | `denominator_left_out` | 漏掉分母 |
+| `memory_systems.rhm` | `hits_and_misses` | 把命中当作未命中，或者反过来 |
+| | `cache_time_forgotten` | 漏掉缓存本身的时间 |
+| | `prefix_forgotten` | 漏掉容量单位的前缀，好像那就是字节数 |
+| | `bits_addressed` | 给每一位一个地址，而不是每个字节 |
+| | `thousand_bytes` | 把 1 KiB 当作 1000 字节 |
+| | `offset_forgotten` | 漏掉偏移量 |
+| | `bytes_indexed` | 给缓存的每个字节一个索引，而不是每个块 |
+| | `tag_and_index` | 把索引的位数当作标记的位数，或者反过来 |
+| | `address_for_block` | 用了地址本身，而不是它所在内存块的编号 |
+| | `memory_block_given` | 给出内存块的编号 |
+| | `offset_given` | 给出在块内或页内的位置 |
+| | `whole_address_added` | 加上整个虚拟地址，而不是只加偏移量 |
+| | `blocks_stay` | 认为读过一次的块会一直留在缓存里 |
+| | `other_replacement` | 用了另一种置换规则：该用最近最少使用时用了先进先出，或者反过来 |
+| | `first_loads_not_counted` | 没有计入最初填满空页框的三次缺页 |
+| | `rates_not_multiplied` | 把第二个比例当作占全部访问的比例 |
+| | `second_cache_forgotten` | 第一级缓存每次未命中之后都直接访问内存 |
 
 `calculus.rhm` 的积分题、`complex.rhm` 的求模题以及因式分解题不列出任何错误：它们的答案不是由这些错误所改变的值算出来的。从第六批起的文法里，一种错误只列在可能犯这种错误的题型下面：没有乘积项的曲线谈不上漏用乘积法则，只有给出转移矩阵的题才可能把矩阵读反。
 
