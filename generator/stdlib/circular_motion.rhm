@@ -1,0 +1,236 @@
+# ==========================================================================
+#  Circular motion and gravitation
+#
+#  Things that go round: the speed of a point of a wheel, the acceleration
+#  and the force that keep something on a circle, a ball on a string, the
+#  top of a circle and the crest of a hill; and the force that holds the
+#  planets: how it falls with the distance, gravity on and above a planet,
+#  the periods of two moons, and the point between two bodies where their
+#  forces are equal. It goes on from forces.rhm and kinematics.rhm.
+#
+#  No question needs the number pi or the constant of gravitation: turning
+#  is given in radians per second, and gravitation is asked about by
+#  comparing. Where a weight is needed the strength of gravity is printed,
+#  10 metres per second squared.
+#
+#  Fourteen mistakes are looked for: leaving the centimetres, leaving the
+#  speed unsquared, taking the half of the kinetic energy, leaving out the
+#  mass, letting the force grow with the distance, letting it fall with the
+#  distance and not its square, leaving out the radius, not taking the
+#  root, dividing by the radius, measuring from the ground, leaving out the
+#  weight, counting it the wrong way, taking the period in proportion to
+#  the distance, and measuring from the other body.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the speed of a point of a wheel, the acceleration on a bend, a
+#       force of gravitation at another distance
+#    2  the force that keeps a car on a bend, the greatest speed of a ball
+#       on a string, gravity on another planet, gravity above the ground
+#    3  the pull of a string at the lowest or the highest point of a
+#       circle, the push of the road at the top of a hill, the period of a
+#       second moon, the point where two forces of gravitation are equal
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake centimetres_kept "uses the centimetres as they are, without changing them to metres"
+mistake speed_not_squared "leaves the speed as it is, where its square is needed"
+mistake half_taken "takes half of it, as if it were a kinetic energy"
+mistake mass_forgotten "leaves out the mass, and gives the acceleration"
+mistake force_grows "lets the force grow with the distance, where it falls"
+mistake distance_not_squared "lets gravitation fall with the distance, not with its square"
+mistake radius_forgotten "leaves out the radius of the planet"
+mistake root_forgotten "gives the square of the speed"
+mistake radius_divided "divides by the radius, where it is to be multiplied"
+mistake height_for_distance "measures from the ground, not from the centre of the planet"
+mistake weight_forgotten "leaves out the weight"
+mistake weight_wrong_way "counts the weight the wrong way"
+mistake period_with_distance "takes the period to grow in proportion to the distance"
+mistake other_body "gives the distance from the other body"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+start Q
+
+# ---- Price 1 --------------------------------------------------------------
+
+Q -> "wheel" integer_between(2, 30) integer_between(5, 60) when cost = 1 {
+  cost = -1
+  kind = "wheel_speed"
+  text = "A wheel turns at [`" ++ str($2.value) ++ "`] radians per second. Find the speed, in metres per second, of a point [`" ++ str($3.value) ++ "`] centimetres from its centre."
+  answer_value = $2.value * $3.value / 100
+  mistake centimetres_kept answer_value = $2.value * $3.value
+}
+
+# With a speed equal to the radius the acceleration would be the same number
+# too.
+Q -> "bend" integer_between(4, 30) integer_between(4, 40) when cost = 1 {
+  cost = -1
+  kind = "acceleration"
+  let radius = 5 * $3.value
+  let found = $2.value * $2.value / radius
+  require radius != $2.value
+  text = "A car goes round a bend of radius [`" ++ str(radius) ++ "`] metres at a steady [`" ++ str($2.value) ++ "`] metres per second. Find its acceleration, in metres per second squared."
+  answer_value = found
+  mistake speed_not_squared answer_value = $2.value / radius
+  mistake half_taken answer_value = found / 2
+}
+
+# The force is k m^2, so that the answer is whole.
+Q -> "further" integer_between(1, 30) integer_between(2, 6) when cost = 1 {
+  cost = -1
+  kind = "force_further_away"
+  let times = $3.value
+  require $2.value != times
+  text = "Two bodies attract each other by gravitation with a force of [`" ++ str($2.value * times * times) ++ "`] newtons. With what force, in newtons, do they attract each other when the distance between their centres is [`"
+         ++ str(times) ++ "`] times as large?"
+  answer_value = $2.value
+  mistake distance_not_squared answer_value = $2.value * times
+  mistake force_grows answer_value = $2.value * times ^ 4
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+Q -> "car" integer_between(8, 20) integer_between(4, 25) integer_between(4, 30) when cost = 2 {
+  cost = -2
+  kind = "force_on_bend"
+  let mass = 100 * $2.value
+  let speed = $3.value
+  let radius = 5 * $4.value
+  let found = mass * speed * speed / radius
+  require radius != speed and found != mass
+  text = "A car of [`" ++ str(mass) ++ "`] kilograms goes round a level bend of radius [`" ++ str(radius) ++ "`] metres at a steady [`" ++ str(speed)
+         ++ "`] metres per second. Find the force, in newtons, that keeps it on the bend."
+  answer_value = found
+  mistake speed_not_squared answer_value = mass * speed / radius
+  mistake half_taken answer_value = found / 2
+  mistake mass_forgotten answer_value = found / mass
+}
+
+# The force is chosen so that the greatest speed is whole.
+Q -> "string" integer_between(1, 6) integer_between(2, 5) integer_between(2, 12) when cost = 2 {
+  cost = -2
+  kind = "greatest_speed"
+  let mass = $2.value
+  let radius = $3.value
+  let speed = $4.value
+  let force = mass * speed * speed / radius
+  require speed != radius and speed != mass and speed != force
+  require (mass * speed * speed) % radius = 0
+  text = "A ball of [`" ++ str(mass) ++ "`] kilogram" ++ cond(mass = 1, "", "s") ++ " goes round on smooth level ice at the end of a string [`" ++ str(radius)
+         ++ "`] metres long. The string breaks when it is pulled with more than [`" ++ str(force) ++ "`] newtons. Find the greatest speed of the ball, in metres per second."
+  answer_value = speed
+  mistake root_forgotten answer_value = speed * speed
+  mistake radius_divided answer_value = speed / radius
+}
+
+# A planet as heavy as p Earths, with q times the radius.
+Q -> "planet" integer_between(2, 60) integer_between(2, 6) when cost = 2 {
+  cost = -2
+  kind = "gravity_on_planet"
+  let p = $2.value
+  let q = $3.value
+  let found = 10 * p / (q * q)
+  require found >= 1 and found <= 40 and found != p and found != q and found != 10
+  text = "A planet has [`" ++ str(p) ++ "`] times the mass of the Earth and [`" ++ str(q) ++ "`] times its radius. The strength of gravity on the ground of the Earth is [`10`] metres per second squared. What is it on the ground of the planet, in metres per second squared?"
+  answer_value = found
+  mistake distance_not_squared answer_value = 10 * p / q
+  mistake radius_forgotten answer_value = 10 * p
+}
+
+# The height is not the radius, where measuring from the ground would give
+# the gravity there.
+Q -> "above" integer_between(2, 9) integer_between(1, 12) integer_between(4, 25) when cost = 2 {
+  cost = -2
+  kind = "gravity_above_ground"
+  let radius = $2.value
+  let height = $3.value
+  let ground = $4.value
+  let share = radius / (radius + height)
+  require radius != height
+  text = "A planet has a radius of [`" ++ str(1000 * radius) ++ "`] kilometres, and the strength of gravity on its ground is [`" ++ str(ground)
+         ++ "`] metres per second squared. What is it [`" ++ str(1000 * height) ++ "`] kilometres above the ground, in metres per second squared?"
+  answer_value = ground * share * share
+  mistake distance_not_squared answer_value = ground * share
+  mistake height_for_distance answer_value = ground * radius * radius / (height * height)
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# At the lowest point the string holds the weight as well, at the highest
+# the weight does a part of its work. There the ball has to be quick enough
+# for the string to be pulled at all.
+Q -> "round" integer_between(1, 6) integer_between(1, 5) integer_between(3, 15) integer_between(0, 1) when cost = 3 weight 2 {
+  cost = -3
+  kind = cond($5.value = 0, "string_at_bottom", "string_at_top")
+  let mass = $2.value
+  let radius = $3.value
+  let speed = $4.value
+  let turning = mass * speed * speed / radius
+  let weight_of = 10 * mass
+  let found = cond($5.value = 0, turning + weight_of, turning - weight_of)
+  require turning > weight_of
+  require found != mass and found != speed and found != radius and found != 10
+  text = "A ball of [`" ++ str(mass) ++ "`] kilogram" ++ cond(mass = 1, "", "s") ++ " goes round in an upright circle at the end of a string [`" ++ str(radius) ++ "`] metre" ++ cond(radius = 1, "", "s")
+         ++ " long. At the " ++ cond($5.value = 0, "lowest", "highest") ++ " point its speed is [`" ++ str(speed)
+         ++ "`] metres per second. With what force, in newtons, does the string pull the ball there? Take [`10`] metres per second squared for the strength of gravity."
+  answer_value = found
+  mistake weight_forgotten answer_value = turning
+  mistake weight_wrong_way answer_value = cond($5.value = 0, turning - weight_of, turning + weight_of)
+}
+
+# The car keeps to the road, so the road still pushes. Its push is not
+# within 2 per cent of the force that leaving out the weight gives.
+Q -> "hill" integer_between(8, 20) integer_between(4, 25) integer_between(4, 30) when cost = 3 {
+  cost = -3
+  kind = "top_of_hill"
+  let mass = 100 * $2.value
+  let speed = $3.value
+  let radius = 5 * $4.value
+  let turning = mass * speed * speed / radius
+  let found = 10 * mass - turning
+  require found > 0 and 50 * abs(found - turning) > found and found != mass
+  text = "A car of [`" ++ str(mass) ++ "`] kilograms drives over the top of a hill, where the road is part of an upright circle of radius [`" ++ str(radius) ++ "`] metres, at [`" ++ str(speed)
+         ++ "`] metres per second. With what force, in newtons, does the road push the car up there? Take [`10`] metres per second squared for the strength of gravity."
+  answer_value = found
+  mistake weight_forgotten answer_value = turning
+  mistake weight_wrong_way answer_value = 10 * mass + turning
+}
+
+# The square of the period goes as the cube of the distance: at k^2 times
+# the distance the period is k^3 times as long.
+Q -> "moons" integer_between(2, 30) integer_between(2, 5) integer_between(1, 40) when cost = 3 {
+  cost = -3
+  kind = "period_of_moon"
+  let days = $2.value
+  let k = $3.value
+  let near = 10 * $4.value
+  text = "Two moons go round a planet in circles, one [`" ++ str(near) ++ "`] thousand kilometres from its centre and the other [`" ++ str(near * k * k) ++ "`] thousand kilometres. The nearer one takes [`" ++ str(days)
+         ++ "`] days to go round once. How many days does the other one take?"
+  answer_value = days * k ^ 3
+  mistake period_with_distance answer_value = days * k * k
+}
+
+# The masses go as a^2 and b^2, so the distances from them as a and b.
+Q -> "between" integer_between(1, 7) integer_between(1, 7) integer_between(1, 5) integer_between(1, 40) when cost = 3 {
+  cost = -3
+  kind = "equal_pulls"
+  let a = $2.value
+  let b = $3.value
+  let k = $4.value
+  let apart = (a + b) * $5.value
+  let found = a * $5.value
+  require a != b and found != k * a * a and found != k * b * b
+  text = "Two bodies with masses in the ratio [`" ++ str(k * a * a) ++ " : " ++ str(k * b * b) ++ "`] are [`" ++ str(apart)
+         ++ "`] thousand kilometres apart. A small stone between them, on the line that joins their centres, is pulled equally strongly by both. How many thousand kilometres is it from the first body?"
+  answer_value = found
+  mistake distance_not_squared answer_value = apart * a * a / (a * a + b * b)
+  mistake other_body answer_value = apart - found
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

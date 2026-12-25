@@ -440,6 +440,18 @@ is announced one version before the removal.
   only, and has a test that finds its answers again from the printed
   question. All three declare mistakes, fifty-three in all. The library
   now has 141 files.
+- **Three more question types (a twenty-seventh batch).**
+  `circular_motion.rhm`: speed, acceleration and force on a circle, a ball
+  on a string, the top of a hill, gravity on and above a planet, and the
+  periods of two moons. `ip_networks.rhm`: the room in a network, its
+  mask, its first and last address, the prefix it needs, a network cut
+  into smaller ones, and the route of a packet. `bearings.rhm`: the
+  bearing back and after a turn, angles between bearings, legs at right
+  angles, the way home, and lengths and areas on a map. Each has fixed
+  forms at prices 1 to 3 and a default budget of 2, uses the existing
+  builtins only, and has a test that finds its answers again from the
+  printed question. All three declare mistakes, forty-seven in all. The
+  library now has 144 files.
 - **Changed.** `--count` with a negative number is an error of the command
   line (status 2); it was `rhema: error: List.init`. The "not run through
   WeBWorK" line of the summary is said only where PG was written. In the

@@ -1,0 +1,230 @@
+# ==========================================================================
+#  Bearings and maps
+#
+#  Finding the way: the bearing back, a turn to one side, the angle between
+#  two bearings and at a turn of the way, how far north or east a flight
+#  leads, two legs at right angles, the way home after two equal legs, and
+#  lengths and areas on a map. It goes on from triangles.rhm and
+#  proportion.rhm.
+#
+#  A bearing is an angle measured clockwise from north, from 0 up to 360
+#  degrees, and is printed with three figures. The distances are short
+#  enough for the ground to be flat. Where a triangle has to be worked out
+#  it is right-angled with whole sides, or has two equal sides.
+#
+#  Fourteen mistakes are looked for: taking the bearing from 360 or from 180
+#  degrees, turning to the other side, not taking off or adding a full
+#  turn, taking the centimetres for metres, giving the angle the long way
+#  round, giving the way north for the way east, adding the two distances,
+#  not taking the root, using the scale of a length for an area, giving the
+#  turn for the angle, giving the way out, going back along the last leg,
+#  and leaving out the time.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the bearing back, the bearing after a turn, a distance from a map
+#       and a length on it
+#    2  the angle between two bearings, how far north or east a flight
+#       leads, the distance after two legs at right angles, an area from a
+#       map
+#    3  the angle at a turn of the way, the bearing home after two equal
+#       legs, the distance between two ships after some hours
+# ==========================================================================
+
+attribute cost = 2 split
+
+let clockwise = "Bearings are measured clockwise from north. "
+
+mistake taken_from_360 "takes the bearing away from 360 degrees"
+mistake taken_from_180 "takes the bearing away from 180 degrees, where it is to be added"
+mistake other_side "turns to the other side"
+mistake full_turn_kept "leaves the full turn in, or a bearing below 0"
+mistake centimetres_as_metres "takes 1000 centimetres for a kilometre, as if they were metres"
+mistake long_way_round "gives the angle the long way round"
+mistake north_and_east "gives the way north for the way east, or the other way round"
+mistake distances_added "adds the two distances, as if they lay on one line"
+mistake root_forgotten "does not take the root"
+mistake scale_not_squared "uses the scale of a length for an area"
+mistake turn_given "gives the turn, not the angle between the two legs"
+mistake way_out_given "gives the bearing from the start, not the one back to it"
+mistake last_leg_reversed "goes back along the last leg"
+mistake time_forgotten "leaves out the time"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A bearing, as it is printed.
+synth degrees on B
+synth printed on B
+
+# A right-angled triangle with whole sides, its legs in either order.
+synth one on T
+synth other on T
+synth longest on T
+
+# The scale of a map, 1 to so many.
+synth many on M
+
+start Q
+
+B -> integer_between(1, 359) {
+  degrees = $1.value
+  printed = "[`" ++ cond($1.value < 10, "00", cond($1.value < 100, "0", "")) ++ str($1.value) ++ "^\circ`]"
+}
+
+T -> integer_between(1, 4) integer_between(0, 1) {
+  let short = cond($1.value = 1, 3, cond($1.value = 2, 5, cond($1.value = 3, 8, 7)))
+  let long = cond($1.value = 1, 4, cond($1.value = 2, 12, cond($1.value = 3, 15, 24)))
+  one = cond($2.value = 0, short, long)
+  other = cond($2.value = 0, long, short)
+  longest = cond($1.value = 1, 5, cond($1.value = 2, 13, cond($1.value = 3, 17, 25)))
+}
+
+M -> integer_between(1, 5) {
+  many = cond($1.value = 1, 20000, cond($1.value = 2, 25000, cond($1.value = 3, 40000, cond($1.value = 4, 50000, 250000))))
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+# Due east and due west 360 less the bearing is the bearing back.
+Q -> "back" B when cost = 1 {
+  cost = -1
+  kind = "bearing_back"
+  let b = $2.degrees
+  require b != 90 and b != 180 and b != 270
+  text = clockwise ++ "The bearing of [`B`] from [`A`] is " ++ $2.printed ++ ". Find the bearing of [`A`] from [`B`], in degrees."
+  answer_value = cond(b < 180, b + 180, b - 180)
+  mistake taken_from_360 answer_value = 360 - b
+  mistake taken_from_180 answer_value = cond(b < 180, 180 - b, answer_value)
+}
+
+Q -> "turn" B integer_between(10, 170) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = "bearing_after_turn"
+  let turned = cond($4.value = 0, $2.degrees + $3.value, $2.degrees - $3.value)
+  let found = (turned + 360) % 360
+  let mirrored = (cond($4.value = 0, $2.degrees - $3.value, $2.degrees + $3.value) + 360) % 360
+  require found != 0 and found != $3.value and mirrored != turned
+  text = clockwise ++ "A ship sails on a bearing of " ++ $2.printed ++ " and turns [`" ++ str($3.value) ++ "^\circ`] to the " ++ cond($4.value = 0, "right", "left") ++ ". Find its new bearing, in degrees."
+  answer_value = found
+  mistake other_side answer_value = mirrored
+  mistake full_turn_kept answer_value = turned
+}
+
+# A length on the map is asked for only where the distance is whole.
+Q -> "map" M integer_between(2, 30) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = cond($4.value = 0, "distance_from_map", "length_on_map")
+  let true_length = $3.value * $2.many / 100000
+  require $4.value = 0 or true_length % 1 = 0
+  text = "A map has the scale [`1 : " ++ str($2.many) ++ "`]. "
+         ++ cond($4.value = 0, "Two villages are [`" ++ str($3.value) ++ "`] centimetres apart on the map. How many kilometres apart are they?",
+                               "Two villages are [`" ++ str(true_length) ++ "`] kilometres apart. How many centimetres apart are they on the map?")
+  answer_value = cond($4.value = 0, true_length, $3.value)
+  mistake centimetres_as_metres answer_value = cond($4.value = 0, 100 * true_length, $3.value / 100)
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+Q -> "between" B B when cost = 2 {
+  cost = -2
+  kind = "angle_between"
+  let apart = abs($2.degrees - $3.degrees)
+  let found = min(apart, 360 - apart)
+  require found >= 10 and found <= 170 and found != $2.degrees and found != $3.degrees
+  text = clockwise ++ "From a tower [`T`] the bearing of a church [`A`] is " ++ $2.printed ++ " and that of a windmill [`B`] is " ++ $3.printed ++ ". Find the angle [`ATB`], in degrees. It is less than [`180^\circ`]."
+  answer_value = found
+  mistake long_way_round answer_value = 360 - found
+}
+
+# The sine is given for the way north and the cosine for the way east, so
+# the other one has to be found first.
+Q -> "flight" T integer_between(1, 12) integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = cond($4.value = 0, "way_north", "way_east")
+  let far = $2.longest * $3.value
+  text = clockwise ++ "An aircraft flies [`" ++ str(far) ++ "`] kilometres on a bearing [`\theta`] between [`0^\circ`] and [`90^\circ`], with [`" ++ cond($4.value = 0, "\sin", "\cos") ++ " \theta = \frac{" ++ str($2.other) ++ "}{" ++ str($2.longest)
+         ++ "}`]. How many kilometres further " ++ cond($4.value = 0, "north", "east") ++ " is it then?"
+  answer_value = $2.one * $3.value
+  mistake north_and_east answer_value = $2.other * $3.value
+}
+
+Q -> "legs" B T integer_between(1, 6) integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = "two_legs"
+  let k = $4.value
+  let second = ($2.degrees + cond($5.value = 0, 90, 270)) % 360
+  let found = $3.longest * k
+  require found != $2.degrees and found != second
+  text = clockwise ++ "A ship sails [`" ++ str($3.one * k) ++ "`] kilometres on a bearing of " ++ $2.printed ++ " and then [`" ++ str($3.other * k) ++ "`] kilometres on a bearing of [`"
+         ++ cond(second < 10, "00", cond(second < 100, "0", "")) ++ str(second) ++ "^\circ`]. How many kilometres is it from where it started?"
+  answer_value = found
+  mistake distances_added answer_value = ($3.one + $3.other) * k
+  mistake root_forgotten answer_value = found * found
+}
+
+Q -> "area" M integer_between(2, 60) when cost = 2 {
+  cost = -2
+  kind = "area_from_map"
+  let side = $2.many / 100000
+  text = "A map has the scale [`1 : " ++ str($2.many) ++ "`]. A lake covers [`" ++ str($3.value) ++ "`] square centimetres of the map. What is its area, in square kilometres?"
+  answer_value = $3.value * side * side
+  mistake scale_not_squared answer_value = $3.value * side
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# The angle and the turn add up to half a turn.
+Q -> "corner" B B when cost = 3 {
+  cost = -3
+  kind = "angle_at_corner"
+  let apart = abs($2.degrees - $3.degrees)
+  let turned = min(apart, 360 - apart)
+  let found = 180 - turned
+  require turned >= 10 and turned <= 170 and turned != 90
+  require found != $2.degrees and found != $3.degrees
+  text = clockwise ++ "A path leads from [`A`] to [`B`] on a bearing of " ++ $2.printed ++ " and from [`B`] on to [`C`] on a bearing of " ++ $3.printed ++ ". Find the angle [`ABC`], in degrees. It is less than [`180^\circ`]."
+  answer_value = found
+  mistake turn_given answer_value = turned
+  mistake long_way_round answer_value = 360 - found
+}
+
+# With two equal legs the way out lies halfway between their bearings. The
+# second leg turns by an even number of degrees, to the right or the left.
+# Due north is not asked for: it could be given as 0 or as 360 degrees.
+Q -> "home" B integer_between(5, 75) integer_between(0, 1) integer_between(2, 30) when cost = 3 {
+  cost = -3
+  kind = "way_home"
+  let half = cond($4.value = 0, $3.value, 0 - $3.value)
+  let second = ($2.degrees + 2 * half + 360) % 360
+  let out = ($2.degrees + half + 360) % 360
+  let home = (out + 180) % 360
+  let last_back = (second + 180) % 360
+  require home > 0
+  require home != $5.value and home != $2.degrees and home != second
+  text = clockwise ++ "A ship sails [`" ++ str($5.value) ++ "`] kilometres on a bearing of " ++ $2.printed ++ " and then another [`" ++ str($5.value) ++ "`] kilometres on a bearing of [`"
+         ++ cond(second < 10, "00", cond(second < 100, "0", "")) ++ str(second) ++ "^\circ`]. On what bearing, in degrees, must it sail to go straight back to where it started?"
+  answer_value = home
+  mistake way_out_given answer_value = out
+  mistake last_leg_reversed answer_value = last_back
+}
+
+Q -> "ships" B T integer_between(1, 4) integer_between(2, 5) integer_between(0, 1) when cost = 3 {
+  cost = -3
+  kind = "two_ships"
+  let k = $4.value
+  let hours = $5.value
+  let second = ($2.degrees + cond($6.value = 0, 90, 270)) % 360
+  let found = $3.longest * k * hours
+  require found != $2.degrees and found != second
+  text = clockwise ++ "Two ships leave a port together. One sails at [`" ++ str($3.one * k) ++ "`] kilometres per hour on a bearing of " ++ $2.printed ++ ", the other at [`" ++ str($3.other * k) ++ "`] kilometres per hour on a bearing of [`"
+         ++ cond(second < 10, "00", cond(second < 100, "0", "")) ++ str(second) ++ "^\circ`]. How many kilometres apart are they after [`" ++ str(hours) ++ "`] hours?"
+  answer_value = found
+  mistake distances_added answer_value = ($3.one + $3.other) * k * hours
+  mistake time_forgotten answer_value = $3.longest * k
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

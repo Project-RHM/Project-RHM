@@ -160,6 +160,9 @@ attribute, or by the budget.
 | `moments.rhm` | 1 the moment of a force, the distance or the mass of a load that balances another one; 2 a load that balances two others, the force of a support of a light beam, the moment of a force at an angle, the centre of mass of two loads; 3 the force of a support of a heavy beam, the load that keeps a heavy beam level on a pivot, the centre of mass of two rectangles | 2 | Numeric |
 | `trig_identities.rhm` | 1 cos 2x from cos x or sin x, the largest value of a sin x + b cos x, a sum or difference formula read from right to left; 2 sin 2x from sin x + cos x or sin x - cos x, the square of the sine or cosine of half an angle, cos A cos B or sin A sin B from cos(A + B) and cos(A - B), tan 2x from tan x; 3 sin 3x or cos 3x, the sum of the fourth or of the sixth powers, sin x or cos x from tan(x/2) | 2 | Numeric |
 | `memory_systems.rhm` | 1 the average time of an access, the bits of an address, the blocks of a cache; 2 the bits of the tag or of the index, the cache block of an address, a physical address from a virtual one; 3 the misses or the hits of a direct-mapped cache, the page faults with three frames, the average time with two caches | 2 | Numeric |
+| `circular_motion.rhm` | 1 the speed of a point of a wheel, the acceleration on a bend, a force of gravitation at another distance; 2 the force that keeps a car on a bend, the greatest speed of a ball on a string, gravity on another planet or above the ground; 3 the pull of a string at the lowest or highest point of a circle, the push of the road at the top of a hill, the period of a second moon, the point where two forces of gravitation are equal | 2 | Numeric |
+| `ip_networks.rhm` | 1 the computers a network has room for, a number of its mask, the networks of one size in a larger one; 2 a number of the first or last address of a network, the longest prefix for so many computers, the prefix after a cut; 3 the addresses left after three networks are cut out, the number of the network an address lies in, the route of a packet | 2 | Numeric |
+| `bearings.rhm` | 1 the bearing back, the bearing after a turn, a distance from a map or a length on it; 2 the angle between two bearings, how far north or east a flight leads, the distance after two legs at right angles, an area from a map; 3 the angle at a turn of the way, the bearing home after two equal legs, the distance between two ships | 2 | Numeric |
 <!-- --8<-- [end:tables] -->
 
 ## The five general types added on this branch
@@ -1855,9 +1858,53 @@ used; and caches and frames are really filled, read by read. Each mistake
 is found again by doing what its description says, and each listed one has
 to be far enough from the right answer for WeBWorK to tell them apart.
 
+## The twenty-seventh batch: circular motion, IP networks, bearings
+
+Three fixed-form grammars, each with a default budget of 2. They needed no
+change to the engine, and all three declare mistakes.
+
+**Circular motion and gravitation** (`circular_motion.rhm`) goes on from
+`forces.rhm` and `kinematics.rhm`: the speed, the acceleration and the
+force of something on a circle, a ball on a string, the top of a circle
+and the crest of a hill; and how gravitation falls with the distance,
+gravity on and above a planet, the periods of two moons, and the point
+between two bodies where their forces are equal. No question needs the
+number pi or the constant of gravitation.
+
+**IP networks** (`ip_networks.rhm`) goes on from `base_conversion.rhm` and
+`memory_systems.rhm`: the room in a network, its mask, its first and last
+address, the prefix it needs, a network cut into smaller ones, and the
+route with the longest prefix. Every address starts with 10, which is kept
+for private use, and every network printed starts where a network of its
+size can. Where the two addresses that no computer can have matter, the
+question says so.
+
+**Bearings and maps** (`bearings.rhm`) goes on from `triangles.rhm` and
+`proportion.rhm`: the bearing back, a turn, the angle between two bearings
+and at a corner of the way, how far north or east a flight leads, two legs
+at right angles, the way home after two equal legs, and lengths and areas
+on a map. A bearing is printed with three figures.
+
+```
+cost 1   the bearing of B from A is 063 degrees: that of A from B          243
+cost 2   10.30.52.72/21: the third number of its network's first address    48
+cost 3   moons at 270 and 2430 thousand km, the nearer taking 4 days       108
+```
+
+The tests read the numbers back from the printed question and find the
+answer in another way: a thing on a circle is put where it is a moment
+before and after, and its acceleration is read off those places;
+gravitation is the slope of its potential, and a speed or a point is
+searched for by halving; the addresses of a network are walked through one
+by one, and prefixes are found by trying them; ways are laid end to end on
+a plane, and bearings and angles are read off the places reached. Each
+mistake is found again by doing what its description says, and each listed
+one has to be far enough from the right answer for WeBWorK to tell them
+apart.
+
 ## Mistakes the library looks for
 
-Ninety-two grammars say what common mistakes lead to. `rhema run` lists them
+Ninety-five grammars say what common mistakes lead to. `rhema run` lists them
 under each answer, and none of these grammars asks a question in which a
 mistake changes the working and still gives the right answer (section 9 of
 `RHEMA_LANGUAGE_EXTENSIONS.md`).
@@ -2691,6 +2738,53 @@ mistake changes the working and still gives the right answer (section 9 of
 | | `first_loads_not_counted` | does not count the first three page faults, which fill the empty frames |
 | | `rates_not_multiplied` | takes the second rate as a share of all accesses |
 | | `second_cache_forgotten` | goes to the memory after every miss of the first cache |
+| `circular_motion.rhm` | `centimetres_kept` | uses the centimetres as they are, without changing them to metres |
+| | `speed_not_squared` | leaves the speed as it is, where its square is needed |
+| | `half_taken` | takes half of it, as if it were a kinetic energy |
+| | `mass_forgotten` | leaves out the mass, and gives the acceleration |
+| | `force_grows` | lets the force grow with the distance, where it falls |
+| | `distance_not_squared` | lets gravitation fall with the distance, not with its square |
+| | `radius_forgotten` | leaves out the radius of the planet |
+| | `root_forgotten` | gives the square of the speed |
+| | `radius_divided` | divides by the radius, where it is to be multiplied |
+| | `height_for_distance` | measures from the ground, not from the centre of the planet |
+| | `weight_forgotten` | leaves out the weight |
+| | `weight_wrong_way` | counts the weight the wrong way |
+| | `period_with_distance` | takes the period to grow in proportion to the distance |
+| | `other_body` | gives the distance from the other body |
+| `ip_networks.rhm` | `kept_counted` | counts the two addresses that no computer can have |
+| | `prefix_for_rest` | uses the length of the prefix, not the number of the bits after it |
+| | `mask_reversed` | gives the bits after the prefix, not those of the prefix |
+| | `block_size_given` | gives the size of the block of addresses |
+| | `difference_given` | gives the difference of the two prefixes |
+| | `doubled` | multiplies the difference by 2, where 2 is to be raised to it |
+| | `starts_at_zero` | takes every network to start at 0 |
+| | `ends_at_255` | takes every network to end at 255 |
+| | `next_network` | gives the start of the next network |
+| | `place_given` | gives the place of the address within the network |
+| | `other_end` | gives the first address for the last one, or the last for the first |
+| | `rest_given` | gives the number of the bits after the prefix |
+| | `one_bit_short` | takes one bit too few |
+| | `bits_taken_off` | takes the bits off the prefix, where they are to be added |
+| | `last_forgotten` | leaves out the last of the three networks |
+| | `third_number_forgotten` | looks at the last number of the address only |
+| | `counted_from_one` | counts the networks from 1, not from 0 |
+| | `first_that_fits` | takes the first route in the table that fits |
+| | `widest_taken` | takes the route with the shortest prefix that fits |
+| `bearings.rhm` | `taken_from_360` | takes the bearing away from 360 degrees |
+| | `taken_from_180` | takes the bearing away from 180 degrees, where it is to be added |
+| | `other_side` | turns to the other side |
+| | `full_turn_kept` | leaves the full turn in, or a bearing below 0 |
+| | `centimetres_as_metres` | takes 1000 centimetres for a kilometre, as if they were metres |
+| | `long_way_round` | gives the angle the long way round |
+| | `north_and_east` | gives the way north for the way east, or the other way round |
+| | `distances_added` | adds the two distances, as if they lay on one line |
+| | `root_forgotten` | does not take the root |
+| | `scale_not_squared` | uses the scale of a length for an area |
+| | `turn_given` | gives the turn, not the angle between the two legs |
+| | `way_out_given` | gives the bearing from the start, not the one back to it |
+| | `last_leg_reversed` | goes back along the last leg |
+| | `time_forgotten` | leaves out the time |
 
 An integral question of `calculus.rhm`, a modulus question of `complex.rhm`
 and a factoring question list none: their answers are not computed from the
