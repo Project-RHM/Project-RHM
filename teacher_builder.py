@@ -88,6 +88,7 @@ TITLES = {
     "projectiles": "Projectiles", "electrostatics": "Electric charges and fields", "stoichiometry": "Reacting quantities",
     "clock_calendar": "Clocks and calendars",
     "moments": "Moments and centres of mass", "trig_identities": "Trigonometric identities", "memory_systems": "Computer memory and caches",
+    "circular_motion": "Circular motion and gravitation", "ip_networks": "IP networks", "bearings": "Bearings and maps",
 }
 
 

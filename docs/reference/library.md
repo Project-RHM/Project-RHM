@@ -20,7 +20,7 @@ make `x + 2x \cdot \sin x` cost at least 4.
 
 ## Mistakes
 
-Ninety-two grammars say what common mistakes lead to (chapter 9 of the tutorial).
+Ninety-five grammars say what common mistakes lead to (chapter 9 of the tutorial).
 `rhema run` lists them under each answer, and none of these grammars asks a
 question in which a mistake changes the working and still gives the right
 answer.
@@ -854,6 +854,53 @@ answer.
 | | `first_loads_not_counted` | does not count the first three page faults, which fill the empty frames |
 | | `rates_not_multiplied` | takes the second rate as a share of all accesses |
 | | `second_cache_forgotten` | goes to the memory after every miss of the first cache |
+| `circular_motion.rhm` | `centimetres_kept` | uses the centimetres as they are, without changing them to metres |
+| | `speed_not_squared` | leaves the speed as it is, where its square is needed |
+| | `half_taken` | takes half of it, as if it were a kinetic energy |
+| | `mass_forgotten` | leaves out the mass, and gives the acceleration |
+| | `force_grows` | lets the force grow with the distance, where it falls |
+| | `distance_not_squared` | lets gravitation fall with the distance, not with its square |
+| | `radius_forgotten` | leaves out the radius of the planet |
+| | `root_forgotten` | gives the square of the speed |
+| | `radius_divided` | divides by the radius, where it is to be multiplied |
+| | `height_for_distance` | measures from the ground, not from the centre of the planet |
+| | `weight_forgotten` | leaves out the weight |
+| | `weight_wrong_way` | counts the weight the wrong way |
+| | `period_with_distance` | takes the period to grow in proportion to the distance |
+| | `other_body` | gives the distance from the other body |
+| `ip_networks.rhm` | `kept_counted` | counts the two addresses that no computer can have |
+| | `prefix_for_rest` | uses the length of the prefix, not the number of the bits after it |
+| | `mask_reversed` | gives the bits after the prefix, not those of the prefix |
+| | `block_size_given` | gives the size of the block of addresses |
+| | `difference_given` | gives the difference of the two prefixes |
+| | `doubled` | multiplies the difference by 2, where 2 is to be raised to it |
+| | `starts_at_zero` | takes every network to start at 0 |
+| | `ends_at_255` | takes every network to end at 255 |
+| | `next_network` | gives the start of the next network |
+| | `place_given` | gives the place of the address within the network |
+| | `other_end` | gives the first address for the last one, or the last for the first |
+| | `rest_given` | gives the number of the bits after the prefix |
+| | `one_bit_short` | takes one bit too few |
+| | `bits_taken_off` | takes the bits off the prefix, where they are to be added |
+| | `last_forgotten` | leaves out the last of the three networks |
+| | `third_number_forgotten` | looks at the last number of the address only |
+| | `counted_from_one` | counts the networks from 1, not from 0 |
+| | `first_that_fits` | takes the first route in the table that fits |
+| | `widest_taken` | takes the route with the shortest prefix that fits |
+| `bearings.rhm` | `taken_from_360` | takes the bearing away from 360 degrees |
+| | `taken_from_180` | takes the bearing away from 180 degrees, where it is to be added |
+| | `other_side` | turns to the other side |
+| | `full_turn_kept` | leaves the full turn in, or a bearing below 0 |
+| | `centimetres_as_metres` | takes 1000 centimetres for a kilometre, as if they were metres |
+| | `long_way_round` | gives the angle the long way round |
+| | `north_and_east` | gives the way north for the way east, or the other way round |
+| | `distances_added` | adds the two distances, as if they lay on one line |
+| | `root_forgotten` | does not take the root |
+| | `scale_not_squared` | uses the scale of a length for an area |
+| | `turn_given` | gives the turn, not the angle between the two legs |
+| | `way_out_given` | gives the bearing from the start, not the one back to it |
+| | `last_leg_reversed` | goes back along the last leg |
+| | `time_forgotten` | leaves out the time |
 
 The mistakes of `calculus.rhm` concern its derivative questions; an
 integral question lists none. `power_term_by_term` is declared in

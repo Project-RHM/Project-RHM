@@ -58,7 +58,8 @@ document.addEventListener('DOMContentLoaded', () => {
         refraction:'Calculus and sequences', electromagnetism:'Calculus and sequences', solutions:'Arithmetic and algebra',
         projectiles:'Calculus and sequences', electrostatics:'Calculus and sequences', stoichiometry:'Arithmetic and algebra',
         clock_calendar:'Arithmetic and algebra',
-        moments:'Calculus and sequences', trig_identities:'Calculus and sequences', memory_systems:'Other topics'
+        moments:'Calculus and sequences', trig_identities:'Calculus and sequences', memory_systems:'Other topics',
+        circular_motion:'Calculus and sequences', ip_networks:'Other topics', bearings:'Other topics'
     };
     const translated = value => window.RhemaI18n?.t(value) || value;
     function updateSelection() {

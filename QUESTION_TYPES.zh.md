@@ -151,6 +151,9 @@
 | `moments.rhm` | 1 力矩、与另一物体平衡的物体的距离或质量；2 与两个物体平衡的物体的位置、轻质横梁一个支座的力、斜着作用的力的力矩、两个物体的质心；3 有重量的横梁一个支座的力、使支点上的横梁保持水平的物体、两个矩形的质心 | 2 | Numeric |
 | `trig_identities.rhm` | 1 由 cos x 或 sin x 求 cos 2x、a sin x + b cos x 的最大值、逆用和角或差角公式；2 由 sin x + cos x 或 sin x - cos x 求 sin 2x、半角的正弦或余弦的平方、由 cos(A + B) 和 cos(A - B) 求 cos A cos B 或 sin A sin B、由 tan x 求 tan 2x；3 sin 3x 或 cos 3x、四次方和或六次方和、由 tan(x/2) 求 sin x 或 cos x | 2 | Numeric |
 | `memory_systems.rhm` | 1 平均访问时间、地址的位数、缓存的块数；2 标记或索引的位数、一个地址对应的缓存块、由虚拟地址求物理地址；3 直接映射缓存的未命中或命中次数、三个页框时的缺页次数、两级缓存的平均访问时间 | 2 | Numeric |
+| `circular_motion.rhm` | 1 轮子上一点的速度、转弯时的加速度、另一距离处的引力；2 使汽车转弯的力、绳端小球的最大速度、另一行星表面或离地一定高度处的重力加速度；3 竖直圆周最低点或最高点处绳的拉力、坡顶处路面的支持力、另一颗卫星的周期、两个引力相等的点 | 2 | Numeric |
+| `ip_networks.rhm` | 1 一个网络能容纳的计算机台数、子网掩码中的一个数、大网络中某种大小的网络个数；2 网络首地址或末地址中的一个数、容纳若干台计算机的最长前缀、划分之后的前缀；3 划出三个网络之后剩下的地址数、一个地址所在网络的编号、数据包所走的路由 | 2 | Numeric |
+| `bearings.rhm` | 1 反方位角、转向之后的方位角、由地图求实际距离或图上长度；2 两个方位角之间的夹角、飞行向北或向东的路程、两段互相垂直的航程之后的距离、由地图求面积；3 路线拐角处的角、两段等长航程之后返回起点的方位角、两艘船之间的距离 | 2 | Numeric |
 
 ## 本分支新增的五种通用题型
 
@@ -690,9 +693,27 @@ cost 3   pages 4, 5, 3, 1, 5, 2, 5, 2 in three frames, the oldest replaced    6
 
 测试从印出的题目里把数读回来，再用另一种办法求答案：把横梁切成半米长的小段，把薄板切成小方块，用二分法寻找使一切都不转动的物体或点；把题目没有问的那个角求出来，直接取所问的正弦或余弦，不用任何恒等式；让缓存和页框真的一次一次地装入和读取。每种错误都按照它的说明真的做一遍，列出的每一个都必须与正确答案相差足够远，使 WeBWorK 能把它们区分开。
 
+## 第二十七批：圆周运动、IP 网络、方位角
+
+三个固定形式的文法，默认预算都是 2。它们不需要改动引擎，并且都声明了常见错误。
+
+**圆周运动与万有引力**（`circular_motion.rhm`）接着 `forces.rhm` 和 `kinematics.rhm`：沿圆周运动的物体的速度、加速度和所受的力，绳端的小球，竖直圆周的最高点和坡顶；以及引力如何随距离减小，行星表面和离地一定高度处的重力加速度，两颗卫星的周期，两个天体之间引力相等的点。没有一道题需要用到圆周率或引力常数。
+
+**IP 网络**（`ip_networks.rhm`）接着 `base_conversion.rhm` 和 `memory_systems.rhm`：网络能容纳多少台计算机，它的子网掩码、首地址和末地址，它需要的前缀，把一个网络划分成更小的网络，以及按最长前缀选择路由。所有地址都以 10 开头，这一段地址专供内部网络使用；题目印出的每个网络，都从这种大小的网络可以开始的地址开始。凡是需要考虑两个不能分配给计算机的地址时，题目都会说明。
+
+**方位角与地图**（`bearings.rhm`）接着 `triangles.rhm` 和 `proportion.rhm`：反方位角，转向，两个方位角之间的夹角和路线拐角处的角，飞行向北或向东的路程，两段互相垂直的航程，两段等长航程之后的返程，以及地图上的长度和面积。方位角都以三位数字印出。
+
+```
+cost 1   the bearing of B from A is 063 degrees: that of A from B          243
+cost 2   10.30.52.72/21: the third number of its network's first address    48
+cost 3   moons at 270 and 2430 thousand km, the nearer taking 4 days       108
+```
+
+测试从印出的题目里把数读回来，再用另一种办法求答案：取圆周上的物体在前后片刻所在的位置，由这些位置得出加速度；把引力作为势能的斜率来求，用二分法寻找速度或位置；把网络的地址一个一个地走一遍，逐个尝试前缀；在平面上把各段路首尾相接，再由到达的位置读出方位角和角度。每种错误都按照它的说明真的做一遍，列出的每一个都必须与正确答案相差足够远，使 WeBWorK 能把它们区分开。
+
 ## 文法库考查的错误
 
-有九十二个文法说明了常见错误会导致什么答案。`rhema run` 会把它们列在每个答案下面；这些文法不会出这样的题：错误已经改变了演算过程，答案却仍然正确（见 `RHEMA_LANGUAGE_EXTENSIONS.zh.md` 第 9 节）。
+有九十五个文法说明了常见错误会导致什么答案。`rhema run` 会把它们列在每个答案下面；这些文法不会出这样的题：错误已经改变了演算过程，答案却仍然正确（见 `RHEMA_LANGUAGE_EXTENSIONS.zh.md` 第 9 节）。
 
 | 文法 | 错误 | 学生的做法 |
 |---|---|---|
@@ -1523,6 +1544,53 @@ cost 3   pages 4, 5, 3, 1, 5, 2, 5, 2 in three frames, the oldest replaced    6
 | | `first_loads_not_counted` | 没有计入最初填满空页框的三次缺页 |
 | | `rates_not_multiplied` | 把第二个比例当作占全部访问的比例 |
 | | `second_cache_forgotten` | 第一级缓存每次未命中之后都直接访问内存 |
+| `circular_motion.rhm` | `centimetres_kept` | 直接用厘米计算，没有换成米 |
+| | `speed_not_squared` | 该用速度平方的地方直接用了速度 |
+| | `half_taken` | 多乘了二分之一，好像在求动能 |
+| | `mass_forgotten` | 漏掉质量，给出的是加速度 |
+| | `force_grows` | 认为引力随距离增大，其实它会减小 |
+| | `distance_not_squared` | 认为引力与距离成反比，而不是与距离的平方成反比 |
+| | `radius_forgotten` | 漏掉行星的半径 |
+| | `root_forgotten` | 给出速度的平方，没有开平方 |
+| | `radius_divided` | 除以半径，其实应该相乘 |
+| | `height_for_distance` | 从地面量起，而不是从行星的中心量起 |
+| | `weight_forgotten` | 漏掉重力 |
+| | `weight_wrong_way` | 把重力的方向弄反了 |
+| | `period_with_distance` | 认为周期与距离成正比 |
+| | `other_body` | 给出到另一个天体的距离 |
+| `ip_networks.rhm` | `kept_counted` | 把不能分配给计算机的两个地址也算了进去 |
+| | `prefix_for_rest` | 用了前缀的长度，而不是前缀之后的位数 |
+| | `mask_reversed` | 给出前缀之后的位，而不是前缀的位 |
+| | `block_size_given` | 给出地址块的大小 |
+| | `difference_given` | 给出两个前缀长度之差 |
+| | `doubled` | 把差乘以 2，其实应该求 2 的这么多次方 |
+| | `starts_at_zero` | 认为每个网络都从 0 开始 |
+| | `ends_at_255` | 认为每个网络都到 255 结束 |
+| | `next_network` | 给出下一个网络的开头 |
+| | `place_given` | 给出地址在网络内的位置 |
+| | `other_end` | 把首地址当作末地址，或者反过来 |
+| | `rest_given` | 给出前缀之后的位数 |
+| | `one_bit_short` | 少取了一位 |
+| | `bits_taken_off` | 从前缀长度里减去这些位，其实应该加上 |
+| | `last_forgotten` | 漏掉三个网络中的最后一个 |
+| | `third_number_forgotten` | 只看地址的最后一个数 |
+| | `counted_from_one` | 从 1 开始给网络编号，而不是从 0 开始 |
+| | `first_that_fits` | 取表中第一条匹配的路由 |
+| | `widest_taken` | 取匹配的路由中前缀最短的一条 |
+| `bearings.rhm` | `taken_from_360` | 用 360 度减去方位角 |
+| | `taken_from_180` | 用 180 度减去方位角，其实应该相加 |
+| | `other_side` | 转向了另一侧 |
+| | `full_turn_kept` | 没有去掉一整圈，或者留下了小于 0 的方位角 |
+| | `centimetres_as_metres` | 把 1000 厘米当作一千米，好像厘米就是米 |
+| | `long_way_round` | 给出绕远一侧的角 |
+| | `north_and_east` | 把向北的路程当作向东的路程，或者反过来 |
+| | `distances_added` | 把两段距离相加，好像它们在一条直线上 |
+| | `root_forgotten` | 没有开平方 |
+| | `scale_not_squared` | 把长度的比例尺用在面积上 |
+| | `turn_given` | 给出转过的角，而不是两段路之间的夹角 |
+| | `way_out_given` | 给出从起点出发的方位角，而不是返回起点的方位角 |
+| | `last_leg_reversed` | 沿最后一段路原路返回 |
+| | `time_forgotten` | 漏掉时间 |
 
 `calculus.rhm` 的积分题、`complex.rhm` 的求模题以及因式分解题不列出任何错误：它们的答案不是由这些错误所改变的值算出来的。从第六批起的文法里，一种错误只列在可能犯这种错误的题型下面：没有乘积项的曲线谈不上漏用乘积法则，只有给出转移矩阵的题才可能把矩阵读反。
 
