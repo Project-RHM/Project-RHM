@@ -1,0 +1,248 @@
+# ==========================================================================
+#  Scheduling
+#
+#  Which job is done when: how long jobs wait that are done in the order in
+#  which they came or the shortest first, a processor that is shared in
+#  turns, tasks that come again and again, a program on several processors,
+#  jobs for two machines, and the time that a project with tasks in order
+#  needs. It goes on from memory_systems.rhm and stacks_queues.rhm.
+#
+#  A job waits from the time it comes to the time it is started. Changing
+#  from one job to the next takes no time unless the question gives it.
+#
+#  Sixteen mistakes are looked for: counting the time that a job runs,
+#  leaving out the division, giving the share of the switches, taking the
+#  switch out of the turn, adding the times and the periods first, taking
+#  the mean of two shares, keeping the order, leaving out when the jobs
+#  came, sharing the serial part, leaving it out, letting each job run to
+#  its end, giving the wait, adding all the tasks, taking the shortest way,
+#  giving the jobs out in turn, and halving the work.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the mean wait of three jobs that come together, the share of the
+#       time that is of use when a processor is shared, the load of two
+#       tasks that come again and again
+#    2  the mean wait of four jobs, the shortest first, the mean wait of
+#       jobs that come one after the other, the time of a program on
+#       several processors
+#    3  the end of a job when a processor is shared in turns, the least time
+#       for a project, the end of the work on two machines
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake run_time_counted "counts the time that the jobs run, not only the time that they wait"
+mistake total_not_divided "gives the total, and does not divide it by the number of jobs"
+mistake switch_share "gives the share of the time that the switches take"
+mistake switch_inside "takes the switch out of the turn, where it comes on top of it"
+mistake sums_divided "adds the times and the periods first, and then divides"
+mistake shares_averaged "takes the mean of the two shares, where they are to be added"
+mistake order_kept "does the jobs in the order in which they are given"
+mistake arrivals_forgotten "works as if all the jobs came at time 0"
+mistake serial_part_shared "shares out the whole program, the part too that one processor must do"
+mistake serial_part_left_out "leaves out the part that one processor must do"
+mistake run_to_end "lets every job run to its end once it is started"
+mistake wait_given "gives the time that the job waits, not the time at which it ends"
+mistake tasks_added "adds up all the tasks, as if none could be done beside another"
+mistake shortest_way "takes the shortest way through the tasks, not the longest"
+mistake given_out_in_turn "gives the jobs to the two machines in turn"
+mistake work_halved "shares the work equally, as if a job could be split"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+start Q
+
+# ---- Price 1 --------------------------------------------------------------
+
+# The first job does not wait, the second waits for one and the third for
+# two. The mistakes meet where the third needs 3 a + b.
+Q -> "together" integer_between(2, 40) integer_between(2, 40) integer_between(2, 40) when cost = 1 {
+  cost = -1
+  kind = "mean_wait_in_order"
+  let a = $2.value
+  let b = $3.value
+  let c = $4.value
+  let found = (2 * a + b) / 3
+  require c != 3 * a + b
+  require found != a and found != b and found != c
+  text = "Three jobs come to a processor at the same time. They need [`" ++ str(a) ++ "`], [`" ++ str(b) ++ "`] and [`" ++ str(c) ++ "`] milliseconds, and they are done one after the other in this order. Find the mean time that a job waits before it is started, in milliseconds."
+  answer_value = found
+  mistake run_time_counted answer_value = found + (a + b + c) / 3
+  mistake total_not_divided answer_value = 2 * a + b
+}
+
+# The turn is less than 9 times the switch, so that the mistakes are seen.
+Q -> "turns" integer_between(4, 60) integer_between(1, 12) when cost = 1 {
+  cost = -1
+  kind = "share_of_use"
+  let turn = $2.value
+  let switch = $3.value
+  require turn > switch and turn < 9 * switch
+  text = "A processor is shared by many jobs. Each one in its turn runs for [`" ++ str(turn) ++ "`] milliseconds, and after each turn the switch to the next job takes [`" ++ str(switch) ++ "`] millisecond" ++ cond(switch = 1, "", "s")
+         ++ ". For what percentage of the time does the processor run jobs?"
+  answer_value = 100 * turn / (turn + switch)
+  mistake switch_share answer_value = 100 * switch / (turn + switch)
+  mistake switch_inside answer_value = 100 * (turn - switch) / turn
+}
+
+# Where the two periods or the two shares are alike, the mistakes meet.
+Q -> "periodic" integer_between(2, 20) integer_between(4, 20) integer_between(2, 20) integer_between(4, 20) when cost = 1 weight 2 {
+  cost = -1
+  kind = "load_of_tasks"
+  let one = $2.value
+  let every = 5 * $3.value
+  let two = $4.value
+  let each = 5 * $5.value
+  let found = 100 * (one / every + two / each)
+  let sums = 100 * (one + two) / (every + each)
+  require found <= 100 and found != every and found != each
+  require 2 * sums != found
+  text = "A processor has two tasks that come again and again. One needs [`" ++ str(one) ++ "`] milliseconds in every [`" ++ str(every) ++ "`] milliseconds, and the other [`" ++ str(two) ++ "`] milliseconds in every [`" ++ str(each)
+         ++ "`] milliseconds. For what percentage of the time is the processor busy?"
+  answer_value = found
+  mistake sums_divided answer_value = sums
+  mistake shares_averaged answer_value = found / 2
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# The four times are put in order by comparing pairs. The order given is
+# more than 2 per cent worse than the best one.
+Q -> "shortest" integer_between(2, 30) integer_between(2, 30) integer_between(2, 30) integer_between(2, 30) when cost = 2 {
+  cost = -2
+  kind = "mean_wait_shortest_first"
+  let a = $2.value
+  let b = $3.value
+  let c = $4.value
+  let d = $5.value
+  let first = min(min(a, b), min(c, d))
+  let last = max(max(a, b), max(c, d))
+  let x = max(min(a, b), min(c, d))
+  let y = min(max(a, b), max(c, d))
+  let found = (3 * first + 2 * min(x, y) + max(x, y)) / 4
+  let kept = (3 * a + 2 * b + c) / 4
+  let ends = found + (a + b + c + d) / 4
+  require 50 * (kept - found) > found and kept != ends
+  require found != a and found != b and found != c and found != d
+  text = "Four jobs come to a processor at the same time. They need [`" ++ str(a) ++ "`], [`" ++ str(b) ++ "`], [`" ++ str(c) ++ "`] and [`" ++ str(d) ++ "`] milliseconds, and the shortest is always done first. Find the mean time that a job waits before it is started, in milliseconds."
+  answer_value = found
+  mistake order_kept answer_value = kept
+  mistake run_time_counted answer_value = ends
+}
+
+Q -> "arriving" integer_between(3, 30) integer_between(2, 30) integer_between(2, 30) integer_between(1, 20) integer_between(1, 20) when cost = 2 {
+  cost = -2
+  kind = "mean_wait_arriving"
+  let a = $2.value
+  let b = $3.value
+  let c = $4.value
+  let second = $5.value
+  let third = second + $6.value
+  let second_starts = max(a, second)
+  let third_starts = max(second_starts + b, third)
+  let found = (second_starts - second + third_starts - third) / 3
+  let together = (2 * a + b) / 3
+  let ends = found + (a + b + c) / 3
+  require found > 0 and together != ends
+  require found != a and found != b and found != c and found != second and found != third
+  text = "Three jobs come to a processor at the times [`0`], [`" ++ str(second) ++ "`] and [`" ++ str(third) ++ "`], in milliseconds. They need [`" ++ str(a) ++ "`], [`" ++ str(b) ++ "`] and [`" ++ str(c)
+         ++ "`] milliseconds, and they are done in the order in which they come. Find the mean time that a job waits before it is started, in milliseconds."
+  answer_value = found
+  mistake arrivals_forgotten answer_value = together
+  mistake run_time_counted answer_value = ends
+}
+
+Q -> "parallel" integer_between(1, 30) integer_between(10, 19) integer_between(2, 16) when cost = 2 {
+  cost = -2
+  kind = "time_on_processors"
+  let whole = 20 * $2.value
+  let percent = 5 * $3.value
+  let n = $4.value
+  let shared = whole * percent / (100 * n)
+  let found = whole * (100 - percent) / 100 + shared
+  require found != n and found != percent
+  text = "A program takes [`" ++ str(whole) ++ "`] seconds on one processor. A part of it, [`" ++ str(percent) ++ "`] per cent of this time, can be shared equally among several processors, and the rest must be done by one alone. How many seconds does it take on [`" ++ str(n) ++ "`] processors?"
+  answer_value = found
+  mistake serial_part_shared answer_value = whole / n
+  mistake serial_part_left_out answer_value = shared
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# The job asked about ends in its round n. By then each job before it has
+# had n turns and each one after it n - 1, or as much as it needed.
+Q -> "round_robin" integer_between(2, 5) integer_between(1, 16) integer_between(1, 16) integer_between(1, 16) integer_between(1, 3) when cost = 3 weight 2 {
+  cost = -3
+  kind = "end_in_turns"
+  let turn = $2.value
+  let a = $3.value
+  let b = $4.value
+  let c = $5.value
+  let asked = $6.value
+  let own = cond(asked = 1, a, cond(asked = 2, b, c))
+  let rounds = (own + turn - 1 - (own + turn - 1) % turn) / turn
+  let full = rounds * turn
+  let less = full - turn
+  let others = cond(asked = 1, min(b, less) + min(c, less), cond(asked = 2, min(a, full) + min(c, less), min(a, full) + min(b, full)))
+  let found = own + others
+  let to_end = cond(asked = 1, a, cond(asked = 2, a + b, a + b + c))
+  require found != to_end and others != to_end
+  require found != a and found != b and found != c
+  text = "The jobs [`A`], [`B`] and [`C`] come to a processor at time [`0`], and need [`" ++ str(a) ++ "`], [`" ++ str(b) ++ "`] and [`" ++ str(c) ++ "`] millisecond" ++ cond(c = 1, "", "s") ++ ". They take turns in the order [`A`], [`B`], [`C`], and again from [`A`]. In a turn a job runs for [`" ++ str(turn)
+         ++ "`] milliseconds, or less if it ends sooner, and then the next job that is not done runs at once. At what time, in milliseconds, does job [`" ++ cond(asked = 1, "A", cond(asked = 2, "B", "C")) ++ "`] end?"
+  answer_value = found
+  mistake run_to_end answer_value = to_end
+  mistake wait_given answer_value = others
+}
+
+# The ways through the tasks are A C E, A D E and B D E.
+Q -> "project" integer_between(2, 20) integer_between(2, 20) integer_between(2, 20) integer_between(2, 20) integer_between(2, 20) when cost = 3 {
+  cost = -3
+  kind = "time_of_project"
+  let a = $2.value
+  let b = $3.value
+  let c = $4.value
+  let d = $5.value
+  let e = $6.value
+  let longest = max(a + c, max(a, b) + d) + e
+  let shortest = min(a + c, min(a, b) + d) + e
+  require longest != shortest
+  text = "A project has five tasks. [`A`] takes [`" ++ str(a) ++ "`] days, [`B`] [`" ++ str(b) ++ "`], [`C`] [`" ++ str(c) ++ "`], [`D`] [`" ++ str(d) ++ "`] and [`E`] [`" ++ str(e)
+         ++ "`] days. [`C`] can start when [`A`] is done, [`D`] when [`A`] and [`B`] are done, and [`E`] when [`C`] and [`D`] are done. Any number of tasks can be done at the same time. What is the least number of days for the whole project?"
+  answer_value = longest
+  mistake tasks_added answer_value = a + b + c + d + e
+  mistake shortest_way answer_value = shortest
+}
+
+# Each job goes to the machine that is free first, so it is added to the
+# smaller of the two loads. If they are alike it does not matter which.
+Q -> "machines" integer_between(2, 20) integer_between(2, 20) integer_between(2, 20) integer_between(2, 20) integer_between(2, 20) when cost = 3 weight 2 {
+  cost = -3
+  kind = "end_on_two_machines"
+  let a = $2.value
+  let b = $3.value
+  let c = $4.value
+  let d = $5.value
+  let e = $6.value
+  let low = min(a, b) + c
+  let high = max(a, b)
+  let lower = min(low, high) + d
+  let higher = max(low, high)
+  let found = max(min(lower, higher) + e, max(lower, higher))
+  let in_turn = max(a + c + e, b + d)
+  let half = (a + b + c + d + e) / 2
+  require found != in_turn and found != half and in_turn != half
+  require found != a and found != b and found != c and found != d and found != e
+  text = "Two machines are free at time [`0`]. Five jobs that need [`" ++ str(a) ++ "`], [`" ++ str(b) ++ "`], [`" ++ str(c) ++ "`], [`" ++ str(d) ++ "`] and [`" ++ str(e)
+         ++ "`] minutes are started in this order, each one on the machine that is free first. After how many minutes are all the jobs done?"
+  answer_value = found
+  mistake given_out_in_turn answer_value = in_turn
+  mistake work_halved answer_value = half
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

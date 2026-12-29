@@ -164,6 +164,7 @@
         'Clocks and calendars':'时钟与日历',
         'Moments and centres of mass':'力矩与质心', 'Trigonometric identities':'三角恒等式', 'Computer memory and caches':'计算机内存与缓存',
         'Circular motion and gravitation':'圆周运动与万有引力', 'IP networks':'IP 网络', 'Bearings and maps':'方位角与地图',
+        'Genetics':'遗传学', 'Simple machines':'简单机械', 'Scheduling':'调度',
         'Arithmetic and algebra':'算术与代数', 'Logic and sets':'逻辑与集合',
         'Calculus and sequences':'微积分与数列', 'Vectors and linear algebra':'向量与线性代数',
         'Other topics':'其他题型', 'No matching question types':'没有匹配的题型',

@@ -452,6 +452,16 @@ is announced one version before the removal.
   builtins only, and has a test that finds its answers again from the
   printed question. All three declare mistakes, forty-seven in all. The
   library now has 144 files.
+- **Three more question types (a twenty-eighth batch).** `genetics.rhm`:
+  crosses of one gene and of two, the bases of DNA and RNA, the share of
+  an allele, carriers in a population, families, and linked genes.
+  `simple_machines.rhm`: gears, tackles, winches and ramps, with and
+  without losses. `scheduling.rhm`: how long jobs wait, a processor shared
+  in turns, periodic tasks, a program on several processors, the time of a
+  project, and jobs for two machines. Each has fixed forms at prices 1 to
+  3 and a default budget of 2, uses the existing builtins only, and has a
+  test that finds its answers again from the printed question. All three
+  declare mistakes, fifty in all. The library now has 147 files.
 - **Changed.** `--count` with a negative number is an error of the command
   line (status 2); it was `rhema: error: List.init`. The "not run through
   WeBWorK" line of the summary is said only where PG was written. In the

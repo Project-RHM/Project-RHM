@@ -1,0 +1,208 @@
+# ==========================================================================
+#  Genetics
+#
+#  Counting with genes: the offspring of a cross of one gene or of two, the
+#  bases of a stretch of DNA and of a messenger RNA, the share of an allele
+#  in a population, carriers by the Hardy-Weinberg rule, children of whom so
+#  many show a trait, the risk of a child with an ill aunt or uncle, and the
+#  recombination of two linked genes. It goes on from probability.rhm and
+#  discrete_distributions.rhm.
+#
+#  Capital A stands for a dominant allele and small a for the recessive one:
+#  AA and Aa show the dominant trait, and only aa shows the recessive one.
+#  Numbers of offspring are those expected, and are whole.
+#
+#  Nineteen mistakes are looked for: counting the other trait, counting the
+#  pure ones among the carriers, working as if both parents were carriers,
+#  giving the share of the partner base, not halving what is left, leaving
+#  out the stop codon, counting one base to an amino acid, leaving the
+#  carriers out or counting them whole, looking at the first gene only,
+#  taking the ratio 9 : 3 : 3 : 1 for every cross, leaving out the factor 2,
+#  not taking the root, giving those without the allele, leaving out the
+#  orders, not using that the woman is healthy, leaving out the quarter,
+#  counting one class of recombinants, and comparing them with the others.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the offspring of a cross of one gene, the share of a base in DNA,
+#       the bases that code for a protein
+#    2  the share of an allele, the offspring of a cross of two genes, the
+#       carriers in a population
+#    3  so many children of a family with a trait, the risk of a child whose
+#       aunt or uncle is ill, the recombination of two genes
+# ==========================================================================
+
+attribute cost = 2 split
+
+let dominance = "The allele [`A`] is dominant over [`a`]. "
+
+mistake other_trait "counts those that show the other trait"
+mistake pure_counted_too "counts all that show the dominant trait, the pure ones too"
+mistake both_carriers "works as if both parents were carriers"
+mistake partner_given "gives the share of the base that it is paired with"
+mistake rest_not_halved "gives the other two bases together"
+mistake stop_forgotten "leaves out the stop codon"
+mistake one_base_each "counts one base for an amino acid, not three"
+mistake carriers_left_out "leaves out the alleles that the carriers have"
+mistake carriers_counted_whole "counts a carrier as if it had the allele twice"
+mistake first_gene_only "looks at the first gene only"
+mistake same_ratio_always "takes the ratio 9 : 3 : 3 : 1, which needs two parents that carry both genes"
+mistake two_forgotten "leaves out the factor 2, though the allele can come from either parent"
+mistake root_not_taken "takes the share of the ill for the share of the allele"
+mistake free_of_it "gives those who do not have the allele at all"
+mistake orders_forgotten "works out one order of the children only"
+mistake health_not_used "takes one half, and does not use that the woman is healthy"
+mistake quarter_forgotten "leaves out that only one child in four of two carriers is ill"
+mistake one_class_only "counts one of the two classes of recombinants"
+mistake compared_with_others "divides by the other offspring, not by all"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+start Q
+
+# ---- Price 1 --------------------------------------------------------------
+
+# Of four offspring of two carriers one is AA, two are Aa and one is aa; of
+# a carrier and aa one half is Aa and one half aa.
+Q -> "cross" integer_between(4, 90) integer_between(1, 5) when cost = 1 weight 2 {
+  cost = -1
+  let k = $2.value
+  let form = $3.value
+  kind = cond(form = 1, "carriers_dominant", cond(form = 2, "carriers_recessive", cond(form = 3, "carriers_again", cond(form = 4, "test_cross_dominant", "test_cross_recessive"))))
+  text = dominance ++ "A plant [`Aa`] is crossed with a plant [`" ++ cond(form < 4, "Aa", "aa") ++ "`]. Of [`" ++ str(4 * k) ++ "`] offspring, how many are expected to "
+         ++ cond(form = 1 or form = 4, "show the dominant trait?", cond(form = 3, "have the genotype [`Aa`]?", "show the recessive trait?"))
+  answer_value = cond(form = 1, 3 * k, cond(form = 2, k, 2 * k))
+  mistake other_trait answer_value = cond(form = 1, k, cond(form = 2, 3 * k, answer_value))
+  mistake pure_counted_too answer_value = cond(form = 3, 3 * k, answer_value)
+  mistake both_carriers answer_value = cond(form = 4, 3 * k, cond(form = 5, k, answer_value))
+}
+
+# A is as frequent as T, and G as C. Where a base makes up a quarter, or
+# where the two answers would meet, there is nothing to ask.
+Q -> "bases" integer_between(11, 39) integer_between(1, 4) when cost = 1 {
+  cost = -1
+  kind = "share_of_base"
+  let x = $2.value
+  require x != 25
+  text = "In a piece of double-stranded DNA [`" ++ str(x) ++ "`] per cent of the bases are " ++ cond($3.value = 1, "adenine", cond($3.value = 2, "thymine", cond($3.value = 3, "guanine", "cytosine")))
+         ++ ". What percentage of the bases are " ++ cond($3.value = 1, "guanine", cond($3.value = 2, "cytosine", cond($3.value = 3, "adenine", "thymine"))) ++ "?"
+  answer_value = 50 - x
+  mistake partner_given answer_value = x
+  mistake rest_not_halved answer_value = 100 - 2 * x
+}
+
+Q -> "codons" integer_between(20, 320) when cost = 1 {
+  cost = -1
+  kind = "coding_bases"
+  text = "A protein is built as a chain of [`" ++ str($2.value) ++ "`] amino acids. How many bases has the part of the messenger RNA that codes for it, from the codon of the first amino acid to the stop codon, with both of these counted?"
+  answer_value = 3 * $2.value + 3
+  mistake stop_forgotten answer_value = 3 * $2.value
+  mistake one_base_each answer_value = $2.value + 1
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+Q -> "alleles" integer_between(2, 60) integer_between(2, 60) integer_between(2, 60) when cost = 2 {
+  cost = -2
+  kind = "share_of_allele"
+  let pure = $2.value
+  let carry = $3.value
+  let without = $4.value
+  let all = pure + carry + without
+  text = "Of the plants in a field [`" ++ str(pure) ++ "`] have the genotype [`AA`], [`" ++ str(carry) ++ "`] have [`Aa`] and [`" ++ str(without)
+         ++ "`] have [`aa`]. What fraction of all the alleles of this gene in the field are [`A`]?"
+  answer_value = (2 * pure + carry) / (2 * all)
+  mistake carriers_left_out answer_value = pure / all
+  mistake carriers_counted_whole answer_value = (pure + carry) / all
+}
+
+# Each gene is crossed Aa with Aa or Aa with aa, and its shares are
+# multiplied.
+Q -> "two_genes" integer_between(1, 30) integer_between(0, 1) integer_between(0, 1) integer_between(0, 1) integer_between(0, 1) when cost = 2 {
+  cost = -2
+  kind = cond($3.value = 0 and $4.value = 0, "two_genes_carriers", "two_genes_mixed")
+  let many = 16 * $2.value
+  let one = cond($3.value = 1, 1 / 2, cond($5.value = 0, 3 / 4, 1 / 4))
+  let two = cond($4.value = 1, 1 / 2, cond($6.value = 0, 3 / 4, 1 / 4))
+  let usual = cond($5.value = 0, 3 / 4, 1 / 4) * cond($6.value = 0, 3 / 4, 1 / 4)
+  text = "The alleles [`A`] and [`B`] of two genes are dominant over [`a`] and [`b`], and the genes are inherited independently. A plant [`AaBb`] is crossed with a plant [`"
+         ++ cond($3.value = 0, "Aa", "aa") ++ cond($4.value = 0, "Bb", "bb") ++ "`]. Of [`" ++ str(many) ++ "`] offspring, how many are expected to show the "
+         ++ cond($5.value = 0, "dominant", "recessive") ++ " trait of the first gene and the " ++ cond($6.value = 0, "dominant", "recessive") ++ " trait of the second?"
+  answer_value = many * one * two
+  mistake first_gene_only answer_value = many * one
+  mistake same_ratio_always answer_value = many * usual
+}
+
+# One in k^2 is ill, so the allele has the share 1 / k.
+Q -> "hardy" integer_between(4, 12) integer_between(3, 60) when cost = 2 {
+  cost = -2
+  kind = "carriers_in_population"
+  let k = $2.value
+  let m = $3.value
+  text = "An illness is shown only by people who have a recessive allele twice. In a population in Hardy-Weinberg equilibrium one person in [`" ++ str(k * k) ++ "`] has it. How many of [`" ++ str(k * k * m)
+         ++ "`] people are expected to be carriers, with the allele once?"
+  answer_value = 2 * (k - 1) * m
+  mistake two_forgotten answer_value = (k - 1) * m
+  mistake root_not_taken answer_value = 2 * m * (k * k - 1) / (k * k)
+  mistake free_of_it answer_value = (k - 1) * (k - 1) * m
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# With a carrier and aa both traits are equally likely, and with as many
+# children of either kind they give one number. Where the exchanged traits
+# lead to the same number as a single order, that number is listed once.
+Q -> "family" integer_between(3, 6) integer_between(1, 5) integer_between(0, 1) integer_between(0, 1) when cost = 3 {
+  cost = -3
+  kind = cond($4.value = 0, "family_of_carriers", "family_with_carrier")
+  let n = $2.value
+  let k = $3.value
+  let ill = cond($4.value = 0, 1 / 4, 1 / 2)
+  let p = cond($5.value = 0, ill, 1 - ill)
+  let single = p ^ k * (1 - p) ^ (n - k)
+  let turned = choose(n, k) * (1 - p) ^ k * p ^ (n - k)
+  require k < n
+  text = dominance ++ "The parents of a family have the genotypes [`Aa`] and [`" ++ cond($4.value = 0, "Aa", "aa") ++ "`], and they have [`" ++ str(n) ++ "`] children. What is the probability that exactly [`" ++ str(k)
+         ++ "`] of the children show" ++ cond(k = 1, "s", "") ++ " the " ++ cond($5.value = 0, "recessive", "dominant") ++ " trait?"
+  answer_value = choose(n, k) * single
+  mistake orders_forgotten answer_value = single
+  mistake other_trait answer_value = cond(turned = single, answer_value, turned)
+}
+
+# A healthy child of two carriers is a carrier with probability 2/3.
+Q -> "sister" integer_between(10, 90) integer_between(0, 1) when cost = 3 {
+  cost = -3
+  kind = "risk_of_child"
+  text = "An illness is shown only by people who have a recessive allele twice. A woman is healthy, and so are her parents, but her " ++ cond($3.value = 0, "brother", "sister") ++ " has the illness. Her husband is healthy and is a carrier with probability [`\frac{1}{"
+         ++ str($2.value) ++ "}`]. What is the probability that their first child has the illness?"
+  answer_value = 1 / (6 * $2.value)
+  mistake health_not_used answer_value = 1 / (8 * $2.value)
+  mistake quarter_forgotten answer_value = 2 / (3 * $2.value)
+}
+
+# There are 100 t offspring, r t of them recombinants, which are split in
+# two classes about as large as each other; so are the rest.
+Q -> "linked" integer_between(2, 10) integer_between(4, 40) integer_between(0, 30) integer_between(0, 30) when cost = 3 {
+  cost = -3
+  kind = "recombination"
+  let t = $2.value
+  let r = $3.value
+  let fresh = r * t
+  let old = 100 * t - fresh
+  let c = (fresh - fresh % 2) / 2 - $4.value % 5
+  let d = fresh - c
+  let a = (old - old % 2) / 2 - $5.value
+  let b = old - a
+  require c >= 2 and a != r and b != r and c != r and d != r
+  text = "A plant got the alleles [`A`] and [`B`] of two linked genes from one parent and [`a`] and [`b`] from the other. It is crossed with a plant [`aabb`]. Of the offspring [`" ++ str(a) ++ "`] are [`AaBb`], [`" ++ str(b) ++ "`] are [`aabb`], [`"
+         ++ str(c) ++ "`] are [`Aabb`] and [`" ++ str(d) ++ "`] are [`aaBb`]. What percentage of the offspring are recombinants?"
+  answer_value = r
+  mistake one_class_only answer_value = c / t
+  mistake compared_with_others answer_value = 100 * fresh / old
+}
+
+prompt "{Q.text}"
+answer Q.answer_value

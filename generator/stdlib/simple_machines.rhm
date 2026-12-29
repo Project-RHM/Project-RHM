@@ -1,0 +1,236 @@
+# ==========================================================================
+#  Simple machines
+#
+#  Gears, tackles, winches and ramps: how fast a gear is turned by another
+#  one, the force and the rope that a tackle needs, the force on the crank
+#  of a winch, how much of the work is of use, and what two gears, a winch
+#  with gears or two machines one behind the other come to. It goes on from
+#  moments.rhm, work_energy.rhm and proportion.rhm.
+#
+#  A tackle has a number of ropes that hold the load, all pulled alike.
+#  Friction is left out unless the question gives an efficiency or a
+#  friction, and loads are given by their weights in newtons. Where a mass
+#  has to be lifted the strength of gravity is printed, 10 metres per second
+#  squared.
+#
+#  Fifteen mistakes are looked for: turning a ratio over, multiplying by the
+#  ropes for the force or dividing by them for the rope, giving the share
+#  that is lost, comparing the forces and not the work, leaving out the
+#  efficiency or multiplying by it, leaving out the second pair of gears,
+#  leaving out the gears, letting the gears work the wrong way, adding what
+#  is to be taken away, taking the base of a ramp for its height, taking the
+#  mean of two efficiencies, leaving out the second one, and taking the mass
+#  for the weight.
+#
+#  Difficulty is the budget `cost`. Every form is fixed, so each is offered
+#  at its price alone:
+#
+#    1  the speed of a gear, the force or the rope of a tackle, the force on
+#       the crank of a winch, an efficiency
+#    2  the speed after two pairs of gears, the force of a tackle with an
+#       efficiency, the efficiency of a ramp
+#    3  the force on the crank of a winch with gears, the friction on a
+#       ramp, the time to lift a load with a motor and a winch
+# ==========================================================================
+
+attribute cost = 2 split
+
+mistake ratio_inverted "turns the ratio over"
+mistake ropes_multiplied "multiplies by the number of ropes, where it is to be divided"
+mistake ropes_divided "divides by the number of ropes, where it is to be multiplied"
+mistake lost_share "gives the share of the work that is lost"
+mistake forces_compared "compares the two forces, and leaves out how far they act"
+mistake efficiency_forgotten "leaves out the efficiency"
+mistake efficiency_multiplied "multiplies by the efficiency, where it is to be divided"
+mistake second_pair_forgotten "leaves out the second pair of gears"
+mistake gears_forgotten "leaves out the gears"
+mistake gears_wrong_way "lets the gears make the work harder, not easier"
+mistake friction_added "adds the pull of the weight, where it is to be taken away"
+mistake base_for_height "takes the base of the ramp for its height"
+mistake efficiencies_averaged "takes the mean of the two efficiencies, where they are to be multiplied"
+mistake second_efficiency_forgotten "leaves out the second efficiency"
+mistake mass_for_weight "takes the mass for the weight"
+
+synth kind on Q
+synth text on Q
+synth answer_value on Q
+
+# A right-angled triangle with whole sides, its legs in either order.
+synth height on T
+synth base on T
+synth longest on T
+
+start Q
+
+T -> integer_between(1, 4) integer_between(0, 1) {
+  let short = cond($1.value = 1, 3, cond($1.value = 2, 5, cond($1.value = 3, 8, 7)))
+  let long = cond($1.value = 1, 4, cond($1.value = 2, 12, cond($1.value = 3, 15, 24)))
+  height = cond($2.value = 0, short, long)
+  base = cond($2.value = 0, long, short)
+  longest = cond($1.value = 1, 5, cond($1.value = 2, 13, cond($1.value = 3, 17, 25)))
+}
+
+# ---- Price 1 --------------------------------------------------------------
+
+Q -> "gear" integer_between(10, 60) integer_between(10, 60) integer_between(3, 60) when cost = 1 {
+  cost = -1
+  kind = "speed_of_gear"
+  let turns = 10 * $4.value
+  let found = turns * $2.value / $3.value
+  require 20 * abs($2.value - $3.value) > $3.value
+  require found != $2.value and found != $3.value
+  text = "A gear with [`" ++ str($2.value) ++ "`] teeth turns [`" ++ str(turns) ++ "`] times a minute and drives a gear with [`" ++ str($3.value) ++ "`] teeth. How many times a minute does the second gear turn?"
+  answer_value = found
+  mistake ratio_inverted answer_value = turns * $3.value / $2.value
+}
+
+Q -> "tackle" integer_between(2, 6) integer_between(10, 90) integer_between(2, 15) integer_between(0, 1) when cost = 1 {
+  cost = -1
+  kind = cond($5.value = 0, "force_of_tackle", "rope_of_tackle")
+  let ropes = $2.value
+  let load = 10 * $3.value
+  let up = $4.value
+  let found = cond($5.value = 0, load / ropes, ropes * up)
+  text = "The load of a tackle hangs on [`" ++ str(ropes) ++ "`] parts of one rope, which all pull alike. There is no friction. "
+         ++ cond($5.value = 0, "With what force, in newtons, must the end of the rope be pulled to hold a load that weighs [`" ++ str(load) ++ "`] newtons?",
+                               "How many metres of rope must be pulled in to lift the load by [`" ++ str(up) ++ "`] metres?")
+  answer_value = found
+  mistake ropes_multiplied answer_value = cond($5.value = 0, load * ropes, answer_value)
+  mistake ropes_divided answer_value = cond($5.value = 0, answer_value, up / ropes)
+}
+
+Q -> "winch" integer_between(10, 90) integer_between(4, 15) integer_between(20, 60) when cost = 1 {
+  cost = -1
+  kind = "force_on_crank"
+  let load = 10 * $2.value
+  let found = load * $3.value / $4.value
+  require found != $4.value
+  text = "A rope that carries a load of [`" ++ str(load) ++ "`] newtons is wound on a drum with a radius of [`" ++ str($3.value) ++ "`] centimetres. The drum is turned by a crank [`" ++ str($4.value)
+         ++ "`] centimetres long. There is no friction. With what force, in newtons, must the end of the crank be pushed to hold the load?"
+  answer_value = found
+  mistake ratio_inverted answer_value = load * $4.value / $3.value
+}
+
+# At one half as much is lost as is of use.
+Q -> "useful" integer_between(5, 90) integer_between(5, 19) when cost = 1 {
+  cost = -1
+  kind = "efficiency"
+  let used = 20 * $2.value
+  let of_use = $2.value * $3.value
+  let found = 5 * $3.value
+  require $3.value != 10 and found != used and found != of_use
+  text = "To lift a load a machine is given [`" ++ str(used) ++ "`] joules of work, and the load gains [`" ++ str(of_use) ++ "`] joules of energy. Find the efficiency of the machine, as a percentage."
+  answer_value = found
+  mistake lost_share answer_value = 100 - found
+  mistake ratio_inverted answer_value = 100 * used / of_use
+}
+
+# ---- Price 2 --------------------------------------------------------------
+
+# Two small gears drive two larger ones.
+Q -> "train" integer_between(10, 24) integer_between(30, 60) integer_between(10, 24) integer_between(30, 60) integer_between(10, 90) when cost = 2 {
+  cost = -2
+  kind = "speed_of_gear_train"
+  let turns = 10 * $6.value
+  let found = turns * $2.value * $4.value / ($3.value * $5.value)
+  require found != $2.value and found != $3.value and found != $4.value and found != $5.value
+  text = "A gear with [`" ++ str($2.value) ++ "`] teeth turns [`" ++ str(turns) ++ "`] times a minute and drives a gear with [`" ++ str($3.value) ++ "`] teeth. On the shaft of the second gear sits a third one with [`" ++ str($4.value)
+         ++ "`] teeth, which drives a fourth one with [`" ++ str($5.value) ++ "`] teeth. How many times a minute does the fourth gear turn?"
+  answer_value = found
+  mistake second_pair_forgotten answer_value = turns * $2.value / $3.value
+  mistake ratio_inverted answer_value = turns * $3.value * $5.value / ($2.value * $4.value)
+}
+
+# With two parts of rope and one half of the work lost the force would be
+# the load.
+Q -> "worn_tackle" integer_between(2, 6) integer_between(10, 90) integer_between(11, 19) when cost = 2 {
+  cost = -2
+  kind = "force_of_worn_tackle"
+  let ropes = $2.value
+  let load = 10 * $3.value
+  let percent = 5 * $4.value
+  let found = 100 * load / (ropes * percent)
+  require found != percent and found != ropes
+  text = "The load of a tackle hangs on [`" ++ str(ropes) ++ "`] parts of one rope. The tackle has an efficiency of [`" ++ str(percent) ++ "`] per cent. With what force, in newtons, must the end of the rope be pulled to lift a load that weighs [`" ++ str(load)
+         ++ "`] newtons?"
+  answer_value = found
+  mistake efficiency_forgotten answer_value = load / ropes
+  mistake efficiency_multiplied answer_value = load * percent / (100 * ropes)
+}
+
+# The box is pulled with a little more than the force that would do without
+# friction.
+Q -> "ramp" integer_between(3, 12) integer_between(1, 6) integer_between(10, 80) integer_between(5, 90) when cost = 2 {
+  cost = -2
+  kind = "efficiency_of_ramp"
+  let far = $2.value
+  let up = $3.value
+  let load = 10 * $4.value
+  let pull = (load * up - load * up % far) / far + $5.value
+  let found = 100 * load * up / (pull * far)
+  require 2 * up <= far and found >= 40 and found <= 95 and abs(found - 50) >= 1
+  text = "A box that weighs [`" ++ str(load) ++ "`] newtons is pulled up a ramp [`" ++ str(far) ++ "`] metres long to a height of [`" ++ str(up) ++ "`] metre" ++ cond(up = 1, "", "s") ++ ". The pull along the ramp is [`" ++ str(pull)
+         ++ "`] newtons. Find the efficiency of the ramp, as a percentage."
+  answer_value = found
+  mistake lost_share answer_value = 100 - found
+  mistake forces_compared answer_value = 100 * load / pull
+}
+
+# ---- Price 3 --------------------------------------------------------------
+
+# The crank sits on the small gear and the drum on the large one.
+Q -> "geared_winch" integer_between(20, 200) integer_between(4, 15) integer_between(20, 60) integer_between(10, 24) integer_between(30, 72) when cost = 3 {
+  cost = -3
+  kind = "crank_of_geared_winch"
+  let load = 10 * $2.value
+  let plain_force = load * $3.value / $4.value
+  let found = plain_force * $5.value / $6.value
+  require found != $3.value and found != $4.value and found != $5.value and found != $6.value
+  text = "A rope that carries a load of [`" ++ str(load) ++ "`] newtons is wound on a drum with a radius of [`" ++ str($3.value) ++ "`] centimetres. On the shaft of the drum sits a gear with [`" ++ str($6.value)
+         ++ "`] teeth, which is driven by a gear with [`" ++ str($5.value) ++ "`] teeth on the shaft of a crank [`" ++ str($4.value) ++ "`] centimetres long. There is no friction. With what force, in newtons, must the end of the crank be pushed to hold the load?"
+  answer_value = found
+  mistake gears_forgotten answer_value = plain_force
+  mistake gears_wrong_way answer_value = plain_force * $6.value / $5.value
+}
+
+# The load is w times the length of the ramp, so its pull along the ramp is
+# w times the height. A friction below 0 is not listed.
+Q -> "rough_ramp" T integer_between(5, 40) integer_between(10, 300) when cost = 3 {
+  cost = -3
+  kind = "friction_on_ramp"
+  let w = $3.value
+  let friction = $4.value
+  let pull = $2.height * w + friction
+  let mistaken = pull - $2.base * w
+  require friction != $2.height and friction != $2.base and friction != $2.longest and friction != $2.longest * w
+  text = "A ramp is [`" ++ str($2.longest) ++ "`] metres long, and its base is [`" ++ str($2.base) ++ "`] metres long on level ground. A box that weighs [`" ++ str($2.longest * w) ++ "`] newtons is pulled up the ramp at a steady speed by a force of [`" ++ str(pull)
+         ++ "`] newtons along it. Find the force of friction on the box, in newtons."
+  answer_value = friction
+  mistake friction_added answer_value = pull + $2.height * w
+  mistake base_for_height answer_value = cond(mistaken > 0, mistaken, answer_value)
+}
+
+# With two efficiencies alike the mean would be the one of the motor.
+Q -> "motor" integer_between(2, 40) integer_between(3, 30) integer_between(1, 20) integer_between(10, 19) integer_between(10, 19) when cost = 3 {
+  cost = -3
+  kind = "time_to_lift"
+  let mass = 10 * $2.value
+  let up = $3.value
+  let power = 100 * $4.value
+  let one = 5 * $5.value
+  let two = 5 * $6.value
+  let ideal = 10 * mass * up / power
+  let found = ideal * 10000 / (one * two)
+  require one != two
+  require found >= 2 and found <= 300 and found != up and found != mass
+  require found != one and found != two and found != power
+  text = "A motor that takes [`" ++ str(power) ++ "`] watts has an efficiency of [`" ++ str(one) ++ "`] per cent. It drives a winch with an efficiency of [`" ++ str(two) ++ "`] per cent, which lifts a load of [`" ++ str(mass) ++ "`] kilograms by [`" ++ str(up)
+         ++ "`] metres. How many seconds does this take? Take [`10`] metres per second squared for the strength of gravity."
+  answer_value = found
+  mistake efficiencies_averaged answer_value = ideal * 200 / (one + two)
+  mistake second_efficiency_forgotten answer_value = ideal * 100 / one
+  mistake mass_for_weight answer_value = found / 10
+}
+
+prompt "{Q.text}"
+answer Q.answer_value
