@@ -154,6 +154,9 @@
 | `circular_motion.rhm` | 1 轮子上一点的速度、转弯时的加速度、另一距离处的引力；2 使汽车转弯的力、绳端小球的最大速度、另一行星表面或离地一定高度处的重力加速度；3 竖直圆周最低点或最高点处绳的拉力、坡顶处路面的支持力、另一颗卫星的周期、两个引力相等的点 | 2 | Numeric |
 | `ip_networks.rhm` | 1 一个网络能容纳的计算机台数、子网掩码中的一个数、大网络中某种大小的网络个数；2 网络首地址或末地址中的一个数、容纳若干台计算机的最长前缀、划分之后的前缀；3 划出三个网络之后剩下的地址数、一个地址所在网络的编号、数据包所走的路由 | 2 | Numeric |
 | `bearings.rhm` | 1 反方位角、转向之后的方位角、由地图求实际距离或图上长度；2 两个方位角之间的夹角、飞行向北或向东的路程、两段互相垂直的航程之后的距离、由地图求面积；3 路线拐角处的角、两段等长航程之后返回起点的方位角、两艘船之间的距离 | 2 | Numeric |
+| `genetics.rhm` | 1 一对基因杂交的后代、DNA 中一种碱基的比例、编码一种蛋白质的碱基数；2 等位基因频率、两对基因杂交的后代、群体中的携带者人数；3 一个家庭中恰有若干个孩子表现某种性状的概率、姨母或舅舅患病的孩子的患病风险、两个基因的重组率 | 2 | Numeric |
+| `simple_machines.rhm` | 1 齿轮的转速、滑轮组的拉力或拉绳长度、绞车摇柄上的力、机械效率；2 经过两对齿轮之后的转速、已知效率的滑轮组的拉力、斜面的效率；3 带齿轮的绞车摇柄上的力、斜面上的摩擦力、电动机带动绞车提升重物的时间 | 2 | Numeric |
+| `scheduling.rhm` | 1 三个作业的平均等待时间、处理器轮流运行作业时的有效时间比例、两个周期任务的处理器利用率；2 最短作业优先或作业先后到达时的平均等待时间、程序在多个处理器上的运行时间；3 时间片轮转时一个作业的结束时刻、完成一个项目的最短时间、两台机器完成全部作业的时间 | 2 | Numeric |
 
 ## 本分支新增的五种通用题型
 
@@ -711,9 +714,27 @@ cost 3   moons at 270 and 2430 thousand km, the nearer taking 4 days       108
 
 测试从印出的题目里把数读回来，再用另一种办法求答案：取圆周上的物体在前后片刻所在的位置，由这些位置得出加速度；把引力作为势能的斜率来求，用二分法寻找速度或位置；把网络的地址一个一个地走一遍，逐个尝试前缀；在平面上把各段路首尾相接，再由到达的位置读出方位角和角度。每种错误都按照它的说明真的做一遍，列出的每一个都必须与正确答案相差足够远，使 WeBWorK 能把它们区分开。
 
+## 第二十八批：遗传学、简单机械、调度
+
+三个固定形式的文法，默认预算都是 2。它们不需要改动引擎，并且都声明了常见错误。
+
+**遗传学**（`genetics.rhm`）接着 `probability.rhm` 和 `discrete_distributions.rhm`：一对和两对基因的杂交，DNA 和信使 RNA 的碱基，等位基因频率，用哈迪-温伯格定律求携带者人数，恰有若干个孩子表现某种性状的概率，姨母或舅舅患病的孩子的患病风险，以及两个连锁基因的重组率。后代的数目都是期望值，并且都是整数。
+
+**简单机械**（`simple_machines.rhm`）接着 `moments.rhm`、`work_energy.rhm` 和 `proportion.rhm`：齿轮、滑轮组、绞车和斜面，有的考虑损耗，有的不考虑，以及带动绞车的电动机。重物以重力给出；唯一给出质量的那种题会印出重力加速度。
+
+**调度**（`scheduling.rhm`）接着 `memory_systems.rhm` 和 `stacks_queues.rhm`：作业按到达顺序或按最短作业优先处理时要等多久，轮流使用的处理器，周期任务，多个处理器上的程序，完成一个项目的时间，以及分给两台机器的作业。
+
+```
+cost 1   Aa crossed with aa, 188 offspring: those with the dominant trait   94
+cost 2   jobs of 2, 11, 22 and 17 ms, the shortest first: the mean wait    45/4
+cost 3   jobs of 9, 15, 5, 16 and 5 minutes on two machines: all done at    30
+```
+
+测试从印出的题目里把数读回来，再用另一种办法求答案：列出两个亲本所能传下的全部组合，把有若干个孩子的所有家庭逐一走一遍；真的写出 DNA 和 RNA 的链，再数碱基；让机械移动一小段距离，寻找使输入的功与输出的功相符的力；按时间一步一步地观察处理器和机器，并从所有顺序中找出最好的一种，来核对最短作业优先。每种错误都按照它的说明真的做一遍，列出的每一个都必须与正确答案相差足够远，使 WeBWorK 能把它们区分开。
+
 ## 文法库考查的错误
 
-有九十五个文法说明了常见错误会导致什么答案。`rhema run` 会把它们列在每个答案下面；这些文法不会出这样的题：错误已经改变了演算过程，答案却仍然正确（见 `RHEMA_LANGUAGE_EXTENSIONS.zh.md` 第 9 节）。
+有九十八个文法说明了常见错误会导致什么答案。`rhema run` 会把它们列在每个答案下面；这些文法不会出这样的题：错误已经改变了演算过程，答案却仍然正确（见 `RHEMA_LANGUAGE_EXTENSIONS.zh.md` 第 9 节）。
 
 | 文法 | 错误 | 学生的做法 |
 |---|---|---|
@@ -1591,6 +1612,56 @@ cost 3   moons at 270 and 2430 thousand km, the nearer taking 4 days       108
 | | `way_out_given` | 给出从起点出发的方位角，而不是返回起点的方位角 |
 | | `last_leg_reversed` | 沿最后一段路原路返回 |
 | | `time_forgotten` | 漏掉时间 |
+| `genetics.rhm` | `other_trait` | 数的是表现另一种性状的后代 |
+| | `pure_counted_too` | 把所有表现显性性状的后代都数进去，包括纯合子 |
+| | `both_carriers` | 当作两个亲本都是携带者来计算 |
+| | `partner_given` | 给出与它配对的碱基的比例 |
+| | `rest_not_halved` | 给出另外两种碱基合起来的比例 |
+| | `stop_forgotten` | 漏掉终止密码子 |
+| | `one_base_each` | 每个氨基酸只算一个碱基，而不是三个 |
+| | `carriers_left_out` | 漏掉携带者所带的等位基因 |
+| | `carriers_counted_whole` | 把携带者当作带有两个这种等位基因 |
+| | `first_gene_only` | 只看第一个基因 |
+| | `same_ratio_always` | 一律套用 9 : 3 : 3 : 1，其实这要求两个亲本都携带两个基因的隐性等位基因 |
+| | `two_forgotten` | 漏掉因子 2，其实这个等位基因可以来自父母中的任何一方 |
+| | `root_not_taken` | 把患者的比例当作等位基因的频率 |
+| | `free_of_it` | 给出完全不带这个等位基因的人数 |
+| | `orders_forgotten` | 只算了孩子的一种排列顺序 |
+| | `health_not_used` | 取二分之一，没有用到这位女性是健康的这一条件 |
+| | `quarter_forgotten` | 漏掉两个携带者的孩子中只有四分之一患病 |
+| | `one_class_only` | 只数了两类重组后代中的一类 |
+| | `compared_with_others` | 除以其余后代的数目，而不是全部后代的数目 |
+| `simple_machines.rhm` | `ratio_inverted` | 把比值弄反了 |
+| | `ropes_multiplied` | 乘以绳子的段数，其实应该相除 |
+| | `ropes_divided` | 除以绳子的段数，其实应该相乘 |
+| | `lost_share` | 给出损失的功所占的比例 |
+| | `forces_compared` | 只比较两个力，漏掉它们作用的距离 |
+| | `efficiency_forgotten` | 漏掉效率 |
+| | `efficiency_multiplied` | 乘以效率，其实应该相除 |
+| | `second_pair_forgotten` | 漏掉第二对齿轮 |
+| | `gears_forgotten` | 漏掉齿轮 |
+| | `gears_wrong_way` | 把齿轮的作用弄反，使它更费力而不是更省力 |
+| | `friction_added` | 把重力沿斜面的分力加上，其实应该减去 |
+| | `base_for_height` | 把斜面的底边长当作高度 |
+| | `efficiencies_averaged` | 取两个效率的平均值，其实应该相乘 |
+| | `second_efficiency_forgotten` | 漏掉第二个效率 |
+| | `mass_for_weight` | 把质量当作重力 |
+| `scheduling.rhm` | `run_time_counted` | 把作业运行的时间也算了进去，而不是只算等待的时间 |
+| | `total_not_divided` | 给出总和，没有除以作业的个数 |
+| | `switch_share` | 给出切换所占的时间比例 |
+| | `switch_inside` | 把切换时间从运行时间里扣除，其实它是另外加上的 |
+| | `sums_divided` | 先把运行时间和周期分别相加，再相除 |
+| | `shares_averaged` | 取两个比例的平均值，其实应该相加 |
+| | `order_kept` | 按题目给出的顺序处理作业 |
+| | `arrivals_forgotten` | 当作所有作业都在时刻 0 到达 |
+| | `serial_part_shared` | 把整个程序都分摊给各处理器，包括只能由一个处理器完成的部分 |
+| | `serial_part_left_out` | 漏掉只能由一个处理器完成的部分 |
+| | `run_to_end` | 让每个作业一旦开始就运行到结束 |
+| | `wait_given` | 给出作业等待的时间，而不是它结束的时刻 |
+| | `tasks_added` | 把所有任务的时间相加，好像它们都不能同时进行 |
+| | `shortest_way` | 取任务之间最短的路径，而不是最长的 |
+| | `given_out_in_turn` | 把作业轮流分给两台机器 |
+| | `work_halved` | 把工作量平均分成两份，好像作业可以拆开 |
 
 `calculus.rhm` 的积分题、`complex.rhm` 的求模题以及因式分解题不列出任何错误：它们的答案不是由这些错误所改变的值算出来的。从第六批起的文法里，一种错误只列在可能犯这种错误的题型下面：没有乘积项的曲线谈不上漏用乘积法则，只有给出转移矩阵的题才可能把矩阵读反。
 

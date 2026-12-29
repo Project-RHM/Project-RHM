@@ -163,6 +163,9 @@ attribute, or by the budget.
 | `circular_motion.rhm` | 1 the speed of a point of a wheel, the acceleration on a bend, a force of gravitation at another distance; 2 the force that keeps a car on a bend, the greatest speed of a ball on a string, gravity on another planet or above the ground; 3 the pull of a string at the lowest or highest point of a circle, the push of the road at the top of a hill, the period of a second moon, the point where two forces of gravitation are equal | 2 | Numeric |
 | `ip_networks.rhm` | 1 the computers a network has room for, a number of its mask, the networks of one size in a larger one; 2 a number of the first or last address of a network, the longest prefix for so many computers, the prefix after a cut; 3 the addresses left after three networks are cut out, the number of the network an address lies in, the route of a packet | 2 | Numeric |
 | `bearings.rhm` | 1 the bearing back, the bearing after a turn, a distance from a map or a length on it; 2 the angle between two bearings, how far north or east a flight leads, the distance after two legs at right angles, an area from a map; 3 the angle at a turn of the way, the bearing home after two equal legs, the distance between two ships | 2 | Numeric |
+| `genetics.rhm` | 1 the offspring of a cross of one gene, the share of a base in DNA, the bases that code for a protein; 2 the share of an allele, the offspring of a cross of two genes, the carriers in a population; 3 so many children of a family with a trait, the risk of a child with an ill aunt or uncle, the recombination of two genes | 2 | Numeric |
+| `simple_machines.rhm` | 1 the speed of a gear, the force or the rope of a tackle, the force on the crank of a winch, an efficiency; 2 the speed after two pairs of gears, the force of a tackle with an efficiency, the efficiency of a ramp; 3 the force on the crank of a winch with gears, the friction on a ramp, the time to lift a load with a motor and a winch | 2 | Numeric |
+| `scheduling.rhm` | 1 the mean wait of three jobs, the share of the time that is of use when a processor is shared, the load of two periodic tasks; 2 the mean wait with the shortest job first or with jobs that come one after the other, the time of a program on several processors; 3 the end of a job when a processor is shared in turns, the least time for a project, the end of the work on two machines | 2 | Numeric |
 <!-- --8<-- [end:tables] -->
 
 ## The five general types added on this branch
@@ -1902,9 +1905,50 @@ mistake is found again by doing what its description says, and each listed
 one has to be far enough from the right answer for WeBWorK to tell them
 apart.
 
+## The twenty-eighth batch: genetics, simple machines, scheduling
+
+Three fixed-form grammars, each with a default budget of 2. They needed no
+change to the engine, and all three declare mistakes.
+
+**Genetics** (`genetics.rhm`) goes on from `probability.rhm` and
+`discrete_distributions.rhm`: crosses of one gene and of two, the bases of
+DNA and of a messenger RNA, the share of an allele, carriers by the
+Hardy-Weinberg rule, so many children with a trait, the risk of a child
+with an ill aunt or uncle, and the recombination of two linked genes.
+Numbers of offspring are those expected, and are whole.
+
+**Simple machines** (`simple_machines.rhm`) goes on from `moments.rhm`,
+`work_energy.rhm` and `proportion.rhm`: gears, tackles, winches and ramps,
+with and without losses, and a motor that drives a winch. Loads are given
+by their weights; the one question that gives a mass prints the strength
+of gravity.
+
+**Scheduling** (`scheduling.rhm`) goes on from `memory_systems.rhm` and
+`stacks_queues.rhm`: how long jobs wait in the order in which they come or
+with the shortest first, a processor shared in turns, periodic tasks, a
+program on several processors, the time of a project, and jobs for two
+machines.
+
+```
+cost 1   Aa crossed with aa, 188 offspring: those with the dominant trait   94
+cost 2   jobs of 2, 11, 22 and 17 ms, the shortest first: the mean wait    45/4
+cost 3   jobs of 9, 15, 5, 16 and 5 minutes on two machines: all done at    30
+```
+
+The tests read the numbers back from the printed question and find the
+answer in another way: all pairs of what two parents hand on are listed,
+and every family of so many children is gone through; strands of DNA and
+RNA are built and their bases counted; a machine is moved a little way,
+and the force is searched for that puts in the work that comes out;
+processors and machines are watched one step of time after the other, and
+the shortest job first is found as the best of all the orders. Each
+mistake is found again by doing what its description says, and each listed
+one has to be far enough from the right answer for WeBWorK to tell them
+apart.
+
 ## Mistakes the library looks for
 
-Ninety-five grammars say what common mistakes lead to. `rhema run` lists them
+Ninety-eight grammars say what common mistakes lead to. `rhema run` lists them
 under each answer, and none of these grammars asks a question in which a
 mistake changes the working and still gives the right answer (section 9 of
 `RHEMA_LANGUAGE_EXTENSIONS.md`).
@@ -2785,6 +2829,56 @@ mistake changes the working and still gives the right answer (section 9 of
 | | `way_out_given` | gives the bearing from the start, not the one back to it |
 | | `last_leg_reversed` | goes back along the last leg |
 | | `time_forgotten` | leaves out the time |
+| `genetics.rhm` | `other_trait` | counts those that show the other trait |
+| | `pure_counted_too` | counts all that show the dominant trait, the pure ones too |
+| | `both_carriers` | works as if both parents were carriers |
+| | `partner_given` | gives the share of the base that it is paired with |
+| | `rest_not_halved` | gives the other two bases together |
+| | `stop_forgotten` | leaves out the stop codon |
+| | `one_base_each` | counts one base for an amino acid, not three |
+| | `carriers_left_out` | leaves out the alleles that the carriers have |
+| | `carriers_counted_whole` | counts a carrier as if it had the allele twice |
+| | `first_gene_only` | looks at the first gene only |
+| | `same_ratio_always` | takes the ratio 9 : 3 : 3 : 1, which needs two parents that carry both genes |
+| | `two_forgotten` | leaves out the factor 2, though the allele can come from either parent |
+| | `root_not_taken` | takes the share of the ill for the share of the allele |
+| | `free_of_it` | gives those who do not have the allele at all |
+| | `orders_forgotten` | works out one order of the children only |
+| | `health_not_used` | takes one half, and does not use that the woman is healthy |
+| | `quarter_forgotten` | leaves out that only one child in four of two carriers is ill |
+| | `one_class_only` | counts one of the two classes of recombinants |
+| | `compared_with_others` | divides by the other offspring, not by all |
+| `simple_machines.rhm` | `ratio_inverted` | turns the ratio over |
+| | `ropes_multiplied` | multiplies by the number of ropes, where it is to be divided |
+| | `ropes_divided` | divides by the number of ropes, where it is to be multiplied |
+| | `lost_share` | gives the share of the work that is lost |
+| | `forces_compared` | compares the two forces, and leaves out how far they act |
+| | `efficiency_forgotten` | leaves out the efficiency |
+| | `efficiency_multiplied` | multiplies by the efficiency, where it is to be divided |
+| | `second_pair_forgotten` | leaves out the second pair of gears |
+| | `gears_forgotten` | leaves out the gears |
+| | `gears_wrong_way` | lets the gears make the work harder, not easier |
+| | `friction_added` | adds the pull of the weight, where it is to be taken away |
+| | `base_for_height` | takes the base of the ramp for its height |
+| | `efficiencies_averaged` | takes the mean of the two efficiencies, where they are to be multiplied |
+| | `second_efficiency_forgotten` | leaves out the second efficiency |
+| | `mass_for_weight` | takes the mass for the weight |
+| `scheduling.rhm` | `run_time_counted` | counts the time that the jobs run, not only the time that they wait |
+| | `total_not_divided` | gives the total, and does not divide it by the number of jobs |
+| | `switch_share` | gives the share of the time that the switches take |
+| | `switch_inside` | takes the switch out of the turn, where it comes on top of it |
+| | `sums_divided` | adds the times and the periods first, and then divides |
+| | `shares_averaged` | takes the mean of the two shares, where they are to be added |
+| | `order_kept` | does the jobs in the order in which they are given |
+| | `arrivals_forgotten` | works as if all the jobs came at time 0 |
+| | `serial_part_shared` | shares out the whole program, the part too that one processor must do |
+| | `serial_part_left_out` | leaves out the part that one processor must do |
+| | `run_to_end` | lets every job run to its end once it is started |
+| | `wait_given` | gives the time that the job waits, not the time at which it ends |
+| | `tasks_added` | adds up all the tasks, as if none could be done beside another |
+| | `shortest_way` | takes the shortest way through the tasks, not the longest |
+| | `given_out_in_turn` | gives the jobs to the two machines in turn |
+| | `work_halved` | shares the work equally, as if a job could be split |
 
 An integral question of `calculus.rhm`, a modulus question of `complex.rhm`
 and a factoring question list none: their answers are not computed from the

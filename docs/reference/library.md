@@ -20,7 +20,7 @@ make `x + 2x \cdot \sin x` cost at least 4.
 
 ## Mistakes
 
-Ninety-five grammars say what common mistakes lead to (chapter 9 of the tutorial).
+Ninety-eight grammars say what common mistakes lead to (chapter 9 of the tutorial).
 `rhema run` lists them under each answer, and none of these grammars asks a
 question in which a mistake changes the working and still gives the right
 answer.
@@ -901,6 +901,56 @@ answer.
 | | `way_out_given` | gives the bearing from the start, not the one back to it |
 | | `last_leg_reversed` | goes back along the last leg |
 | | `time_forgotten` | leaves out the time |
+| `genetics.rhm` | `other_trait` | counts those that show the other trait |
+| | `pure_counted_too` | counts all that show the dominant trait, the pure ones too |
+| | `both_carriers` | works as if both parents were carriers |
+| | `partner_given` | gives the share of the base that it is paired with |
+| | `rest_not_halved` | gives the other two bases together |
+| | `stop_forgotten` | leaves out the stop codon |
+| | `one_base_each` | counts one base for an amino acid, not three |
+| | `carriers_left_out` | leaves out the alleles that the carriers have |
+| | `carriers_counted_whole` | counts a carrier as if it had the allele twice |
+| | `first_gene_only` | looks at the first gene only |
+| | `same_ratio_always` | takes the ratio 9 : 3 : 3 : 1, which needs two parents that carry both genes |
+| | `two_forgotten` | leaves out the factor 2, though the allele can come from either parent |
+| | `root_not_taken` | takes the share of the ill for the share of the allele |
+| | `free_of_it` | gives those who do not have the allele at all |
+| | `orders_forgotten` | works out one order of the children only |
+| | `health_not_used` | takes one half, and does not use that the woman is healthy |
+| | `quarter_forgotten` | leaves out that only one child in four of two carriers is ill |
+| | `one_class_only` | counts one of the two classes of recombinants |
+| | `compared_with_others` | divides by the other offspring, not by all |
+| `simple_machines.rhm` | `ratio_inverted` | turns the ratio over |
+| | `ropes_multiplied` | multiplies by the number of ropes, where it is to be divided |
+| | `ropes_divided` | divides by the number of ropes, where it is to be multiplied |
+| | `lost_share` | gives the share of the work that is lost |
+| | `forces_compared` | compares the two forces, and leaves out how far they act |
+| | `efficiency_forgotten` | leaves out the efficiency |
+| | `efficiency_multiplied` | multiplies by the efficiency, where it is to be divided |
+| | `second_pair_forgotten` | leaves out the second pair of gears |
+| | `gears_forgotten` | leaves out the gears |
+| | `gears_wrong_way` | lets the gears make the work harder, not easier |
+| | `friction_added` | adds the pull of the weight, where it is to be taken away |
+| | `base_for_height` | takes the base of the ramp for its height |
+| | `efficiencies_averaged` | takes the mean of the two efficiencies, where they are to be multiplied |
+| | `second_efficiency_forgotten` | leaves out the second efficiency |
+| | `mass_for_weight` | takes the mass for the weight |
+| `scheduling.rhm` | `run_time_counted` | counts the time that the jobs run, not only the time that they wait |
+| | `total_not_divided` | gives the total, and does not divide it by the number of jobs |
+| | `switch_share` | gives the share of the time that the switches take |
+| | `switch_inside` | takes the switch out of the turn, where it comes on top of it |
+| | `sums_divided` | adds the times and the periods first, and then divides |
+| | `shares_averaged` | takes the mean of the two shares, where they are to be added |
+| | `order_kept` | does the jobs in the order in which they are given |
+| | `arrivals_forgotten` | works as if all the jobs came at time 0 |
+| | `serial_part_shared` | shares out the whole program, the part too that one processor must do |
+| | `serial_part_left_out` | leaves out the part that one processor must do |
+| | `run_to_end` | lets every job run to its end once it is started |
+| | `wait_given` | gives the time that the job waits, not the time at which it ends |
+| | `tasks_added` | adds up all the tasks, as if none could be done beside another |
+| | `shortest_way` | takes the shortest way through the tasks, not the longest |
+| | `given_out_in_turn` | gives the jobs to the two machines in turn |
+| | `work_halved` | shares the work equally, as if a job could be split |
 
 The mistakes of `calculus.rhm` concern its derivative questions; an
 integral question lists none. `power_term_by_term` is declared in
